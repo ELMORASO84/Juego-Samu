@@ -25,7 +25,10 @@ Un juego educativo para aprender capitales, continentes, saludos, monedas y dato
 - País misterioso del día, con pistas y racha de detective.
 - Un jefe final por continente (león, cóndor, dragón, lobo y tiburón).
 - Explorador personalizable: trajes, gorros, naves y compañeros que se compran con monedas.
-- Modo Jefe Final del Turbo, selector de continente, racha, escudos, 35 medallas y un Pasaporte.
+- Modo Maestro: escribir la capital (no importan tildes ni mayúsculas).
+- Más modos: Mapa mudo, Banderas al revés, Ríos, montañas y maravillas, Colombia a fondo (32 departamentos) y Récord contra el reloj.
+- Diamantes difíciles de conseguir y cofres misteriosos con objetos exclusivos al azar (raros, épicos y legendarios).
+- Modo Jefe Final del Turbo, selector de continente, racha, escudos, 46 medallas y un Pasaporte.
 - El progreso se guarda en el navegador del dispositivo. Se borra desde **Medallas → Borrar todo el progreso**.
 
 ## Archivos
