@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Rescate Geográfico & Turbo 15</title>
-<meta name="claude:search" content="Juego educativo para niños: aparece la bandera de un país y hay que elegir su capital y su continente; al acertar se desbloquea un dato curioso y se guarda en un pasaporte. Cada tres países llega una ronda relámpago de multiplicaciones del 1 al 15 con temporizador. Estilo arcade de exploradores espaciales, colorido, con botones grandes para tablet y celular, medallas y racha.">
+<meta name="claude:search" content="Juego educativo para niños con los 194 países del mundo: aparece la bandera y hay que elegir capital, continente y saludo o moneda; al acertar se desbloquea un dato curioso, se pinta el país en un mapa del mundo y se guarda en un pasaporte. Incluye rondas relámpago de multiplicaciones del 1 al 15, país misterioso del día, jefes finales por continente y un explorador personalizable con trajes, naves y mascotas. Estilo arcade de exploradores espaciales con botones grandes para celular.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1530a0">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{color-scheme:dark;--bg:#1530a0;--bg2:#0f2380;--card:#fff;--ink:#13204d;--soft:#5a6690;--coral:#ff5a5f;--sun:#ffcc29;--ok:#19c37d;--sky:#4fd1ff;--turbo:#ff6a2b}
+:root{color-scheme:dark;--bg:#1530a0;--card:#fff;--ink:#13204d;--soft:#5a6690;--coral:#ff5a5f;--sun:#ffcc29;--ok:#19c37d;--sky:#4fd1ff;--sea:#0e2478}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;color:#fff;font:17px/1.5 "Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;
@@ -29,14 +29,14 @@ h1,h2,h3{line-height:1.05;margin:0}
 .pill.x2{background:var(--sun);color:var(--ink)}
 .pill.hide{display:none}
 .hud .sp{flex:1}
-.ib{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.14);font-size:22px;display:grid;place-items:center}
+.ib{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.14);font-size:22px;display:grid;place-items:center;flex:none}
 .ib:active{transform:scale(.94)}
-.brand{font-weight:900;letter-spacing:.3px;font-size:16px;color:var(--sun)}
-/* screens */
+.brand{font-weight:900;font-size:16px;color:var(--sun)}
+/* pantallas */
 .screen{display:none;animation:fade .35s ease}
 .screen.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-/* home */
+/* inicio */
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center;padding:16px 0 8px}
 .hero h1{font-size:clamp(32px,7vw,52px);font-weight:900}
 .hero h1 span{color:var(--sun);display:block}
@@ -48,11 +48,17 @@ h1,h2,h3{line-height:1.05;margin:0}
 .orbit .planet::after{width:34%;height:30%;right:10%;bottom:16%;border-radius:60% 40% 50% 50%}
 .ring{position:absolute;inset:0;border:2px dashed rgba(255,255,255,.3);border-radius:50%;animation:spin 28s linear infinite}
 .ring span{position:absolute;font-size:clamp(26px,6vw,38px);transform:translate(-50%,-50%);animation:spin 28s linear infinite reverse}
-.rocket{position:absolute;width:24%;right:2%;top:4%;animation:bob 3s ease-in-out infinite}
+.ship{position:absolute;right:0;top:0;font-size:clamp(40px,10vw,60px);animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.orbit .av{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);width:34%;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(6deg)}}
 .panel{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.14);border-radius:22px;padding:16px;margin-top:14px}
 .panel h3{font-size:18px;margin-bottom:10px;color:var(--sun)}
+.daily{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:linear-gradient(120deg,#7d4ce0,#c23fd1);border:0;border-radius:22px;padding:14px 16px;margin-top:14px;box-shadow:0 6px 0 #4b2a95}
+.daily .q{font-size:50px;line-height:1;flex:none;animation:bob 2.4s ease-in-out infinite}
+.daily b{display:block;font-size:20px}
+.daily small{color:#f2e6ff;font-size:15px}
+.daily.done{background:rgba(255,255,255,.12);box-shadow:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:48px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.14);font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .chip small{font-weight:400;font-size:13px;color:#cdd6ff}
@@ -67,16 +73,17 @@ h1,h2,h3{line-height:1.05;margin:0}
 .tog[aria-pressed=true] .sw::after{left:30px}
 .big{display:block;width:100%;min-height:68px;border-radius:20px;font-size:24px;font-weight:900;background:var(--sun);color:var(--ink);box-shadow:0 6px 0 #c99a00;margin-top:16px;transition:transform .1s}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #c99a00}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.sec{min-height:58px;border-radius:18px;font-size:18px;font-weight:800;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.2)}
+.big:disabled{opacity:.5}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.sec{min-height:60px;border-radius:18px;font-size:18px;font-weight:800;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.2);padding:6px 10px}
 .sec:active{transform:scale(.97)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center}
 .stats div{background:rgba(0,0,0,.18);border-radius:16px;padding:10px 4px}
-.stats b{display:block;font-size:24px;color:var(--sun)}
+.stats b{display:block;font-size:22px;color:var(--sun)}
 .stats span{font-size:13px;color:#cdd6ff}
-.lvl .bar{margin:4px 0 8px}.lvl ul{margin:0;padding-left:20px;color:#dfe5ff;font-size:15px}.lvl li{margin:2px 0}
 .warn{font-size:14px;color:#ffe08a;margin-top:8px}
-/* game */
+.lvl .bar{margin:4px 0 8px}.lvl ul{margin:0;padding-left:20px;color:#dfe5ff;font-size:15px}.lvl li{margin:2px 0}
+/* juego */
 .energy{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
 .energy .lbl{font-weight:800;font-size:14px;white-space:nowrap}
 .bar{flex:1;height:18px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden;border:2px solid rgba(255,255,255,.2)}
@@ -95,22 +102,25 @@ h1,h2,h3{line-height:1.05;margin:0}
 .hint.on{display:block;animation:pop .35s}
 .hint b{color:#b36b00}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
-.opt{min-height:76px;border-radius:20px;background:#eef1ff;color:var(--ink);font-size:clamp(18px,4.4vw,23px);font-weight:800;padding:10px;box-shadow:0 6px 0 #c5cdf2;transition:transform .1s,background .2s;overflow-wrap:anywhere}
+.opt{min-height:76px;border-radius:20px;background:#eef1ff;color:var(--ink);font-size:clamp(17px,4.3vw,22px);font-weight:800;padding:10px;box-shadow:0 6px 0 #c5cdf2;transition:transform .1s,background .2s;overflow-wrap:anywhere;line-height:1.2}
+.opt small{display:block;font-size:14px;font-weight:600;color:var(--soft)}
 .opt:active{transform:translateY(4px);box-shadow:0 2px 0 #c5cdf2}
 .opt.good{background:var(--ok);color:#fff;box-shadow:0 6px 0 #0f8a57;animation:pop .3s}
+.opt.good small{color:#e6fff3}
 .opt.bad{background:#ffd9da;color:#b3262b;box-shadow:0 6px 0 #f2a5a8;animation:shake .4s}
 .opt:disabled{cursor:default}
 .opt.bad:disabled{opacity:.7}
 .opt.glow{animation:glow 1s ease-in-out infinite;background:#fff4cc}
+.opt.fl{font-size:54px;min-height:90px;line-height:1}
 @keyframes glow{50%{box-shadow:0 0 0 6px var(--sun),0 6px 0 #c5cdf2}}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.card.shake{animation:shake .4s}
-/* turbo */
-#turbo{text-align:center}
+.shake{animation:shake .4s}
+/* turbo y jefes */
+#turbo,#boss{text-align:center}
 .tbox{background:linear-gradient(160deg,#ff8a2b,#ff4d4d);border-radius:28px;padding:16px;box-shadow:0 12px 0 rgba(0,0,0,.2)}
 .ttl{font-size:clamp(34px,9vw,56px);font-weight:900;font-style:italic;color:#fff;text-shadow:0 4px 0 #b3261e}
 .ttl span{color:var(--sun)}
-.dots{display:flex;justify-content:center;gap:8px;margin:8px 0}
+.dots{display:flex;justify-content:center;gap:8px;margin:8px 0;flex-wrap:wrap}
 .dots i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.3)}
 .dots i.ok{background:var(--ok);box-shadow:0 0 0 3px #fff}
 .dots i.no{background:#7a1010}
@@ -131,32 +141,63 @@ h1,h2,h3{line-height:1.05;margin:0}
 @keyframes zoom{from{transform:scale(.2) rotate(-10deg);opacity:0}}
 .res{background:#fff;color:var(--ink);border-radius:22px;padding:16px;margin-top:10px;text-align:left}
 .res li{margin:6px 0;font-weight:700}
+.bbox{background:linear-gradient(160deg,#3b1a8f,#a0236a);border-radius:28px;padding:16px;box-shadow:0 12px 0 rgba(0,0,0,.25)}
+.bhead{display:flex;align-items:center;gap:12px;text-align:left}
+.bface{font-size:64px;line-height:1;flex:none}
+.bface.hit{animation:shake .4s;filter:brightness(1.8)}
+.hp{height:20px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;border:2px solid #fff;margin-top:6px}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#ff5a5f,#ffcc29);transition:width .4s}
+.hearts{font-size:24px;letter-spacing:2px}
+.bq{background:#fff;color:var(--ink);border-radius:22px;padding:14px;margin-top:12px}
+.bq .flag{font-size:clamp(90px,24vw,130px)}
+.blist{display:grid;gap:12px}
+.bcard{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.18);border-radius:22px;padding:12px 14px;text-align:left;width:100%}
+.bcard .bface{font-size:54px}
+.bcard b{display:block;font-size:19px}
+.bcard small{color:#cdd6ff;font-size:14px}
+.bcard.win{background:linear-gradient(120deg,rgba(255,204,41,.35),rgba(255,255,255,.1));border-color:var(--sun)}
+.bcard.lock{opacity:.6}
 /* modal */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(5,12,50,.7);display:none;align-items:center;justify-content:center;padding:16px}
 .modal.on{display:flex}
-.mbox{background:#fff;color:var(--ink);border-radius:28px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:20px;text-align:center;animation:zoom .5s cubic-bezier(.3,1.5,.5,1)}
-.mbox .mflag{font-size:90px;line-height:1.1}
+.mbox{background:#fff;color:var(--ink);border-radius:28px;max-width:540px;width:100%;max-height:92vh;overflow:auto;padding:20px;text-align:center;animation:zoom .5s cubic-bezier(.3,1.5,.5,1)}
+.mbox .mflag{font-size:80px;line-height:1.1}
 .mbox h2{font-size:30px;margin:4px 0}
 .stars{font-size:34px;letter-spacing:4px}
 .stars .off{opacity:.2;filter:grayscale(1)}
-.capsule{background:linear-gradient(135deg,#e8fbff,#fff6d6);border:3px solid var(--sky);border-radius:22px;padding:14px;margin:14px 0;text-align:left;position:relative}
+.capsule{background:linear-gradient(135deg,#e8fbff,#fff6d6);border:3px solid var(--sky);border-radius:22px;padding:14px;margin:12px 0;text-align:left}
 .capsule h3{font-size:16px;color:#0b7bb0;margin-bottom:6px}
 .capsule p{margin:0;font-size:18px}
 .facts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:6px}
 .facts span{background:#eef1ff;border-radius:99px;padding:4px 12px;font-weight:700;font-size:15px}
 .gain{font-size:22px;font-weight:900;color:var(--ok)}
 .mbox .big{margin-top:12px}
-/* passport */
+.mbox .map{border-radius:16px;margin-top:10px}
+/* mapa */
+.map{display:block;width:100%;height:auto;background:var(--sea);border-radius:20px}
+.map path,.map circle{stroke:#0e2478;stroke-width:.6;vector-effect:non-scaling-stroke}
+.map .ln{fill:#33449a}
+.map .lock{fill:#4a5fc4}
+.map .got{cursor:pointer}
+.map .hi{fill:#fff!important;stroke:#ff5a5f;stroke-width:2}
+.map .ping{fill:none;stroke:#fff;stroke-width:2.5;animation:ping 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ping{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.mapwrap{position:relative;margin-top:10px}
+.legend{display:grid;gap:8px;margin-top:14px}
+.legend div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.legend .bar{height:14px}
+.legend span:last-child{text-align:right;color:#cdd6ff}
+/* pasaporte y medallas */
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
 .top h2{font-size:clamp(28px,6vw,40px)}
 .cont h3{margin:18px 0 8px;font-size:20px;display:flex;justify-content:space-between;color:var(--sun)}
 .cont h3 small{color:#cdd6ff;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.stamp{background:#fff;color:var(--ink);border-radius:18px;padding:10px 8px;text-align:center;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.stamp .f{font-size:44px;line-height:1.1}
-.stamp b{font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.stamp{background:#fff;color:var(--ink);border-radius:18px;padding:10px 8px;text-align:center;min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.stamp .f{font-size:42px;line-height:1.1}
+.stamp b{font-size:15px;line-height:1.15}
 .stamp small{font-size:13px;color:var(--soft)}
-.stamp .st{font-size:14px}
+.stamp .st{font-size:13px}
 .stamp.lock{background:rgba(255,255,255,.1);color:#cdd6ff;border:2px dashed rgba(255,255,255,.25)}
 .stamp.lock small{color:#b5c0ee}
 .stamp.lock .f{filter:grayscale(1) brightness(.8);opacity:.5}
@@ -170,14 +211,38 @@ h1,h2,h3{line-height:1.05;margin:0}
 .medal.lock small{color:#b5c0ee}
 .danger{margin-top:24px;background:rgba(255,90,95,.2);border:2px solid var(--coral);min-height:52px;border-radius:16px;padding:8px 16px;font-weight:800;width:100%}
 .danger.arm{background:var(--coral)}
-/* toast + confetti */
-.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,420px)}
+/* explorador */
+.avstage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(160deg,#2a8fe0,#1530a0);border-radius:26px;padding:16px}
+.avstage .av{width:130px;height:auto}
+.avstage .bigship{font-size:56px}
+.wallet{font-size:22px;font-weight:900;color:var(--sun)}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0 10px;padding-bottom:4px}
+.tab{flex:none;min-height:46px;padding:6px 16px;border-radius:99px;background:rgba(255,255,255,.14);font-weight:800}
+.tab.on{background:var(--sun);color:var(--ink)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.item{background:#fff;color:var(--ink);border-radius:20px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:140px;justify-content:center;border:4px solid transparent}
+.item .ic{font-size:44px;line-height:1.1;min-height:50px;display:grid;place-items:center}
+.item .sw2{width:46px;height:46px;border-radius:50%;border:3px solid #13204d22}
+.item b{font-size:15px;line-height:1.15}
+.item small{font-size:14px;font-weight:800;color:var(--soft)}
+.item.on{border-color:var(--ok)}
+.item.on small{color:var(--ok)}
+.item.cant{opacity:.55}
+/* reto del día */
+.clues{display:grid;gap:8px;text-align:left;margin:10px 0}
+.clue{background:#f1ecff;border-radius:16px;padding:10px 14px;font-size:16px;animation:pop .35s}
+.clue b{color:#6b3fd0}
+.clue.lock{background:#eee;color:#999}
+/* toast + confeti */
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,420px)}
 .toast div{background:var(--sun);color:var(--ink);font-weight:800;border-radius:18px;padding:10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:toast 3.2s ease forwards;text-align:center}
-@keyframes toast{0%{opacity:0;transform:translateY(-20px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes toast{0%{opacity:0;transform:translateY(20px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
 .conf{position:fixed;width:12px;height:12px;border-radius:3px;pointer-events:none;z-index:70;animation:boom .9s ease-out forwards}
 @keyframes boom{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 .foot{text-align:center;color:#aebaf0;font-size:13px;margin-top:20px}
-@media(max-width:560px){.pill{padding:5px 9px;font-size:15px;gap:4px}.ib{width:42px;height:42px;font-size:20px}.hud .in{padding:8px}.hero{grid-template-columns:1fr}.orbit{max-width:230px;order:-1}.hero{text-align:center}.hud .brand{display:none}.opt{min-height:70px}}
+@media(max-width:560px){.hero{grid-template-columns:1fr;text-align:center}.orbit{max-width:240px;order:-1}.hud .brand{display:none}.opt{min-height:70px}
+ .pill{padding:5px 9px;font-size:15px;gap:4px}.ib{width:42px;height:42px;font-size:20px}.hud .in{padding:8px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.avstage{grid-template-columns:1fr;text-align:center}.avstage .av{margin:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -188,7 +253,7 @@ h1,h2,h3{line-height:1.05;margin:0}
  <span class="sp"></span>
  <span class="pill" title="Puntos">⭐ <b id="hScore">0</b></span>
  <span class="pill" title="Racha">🔥 <b id="hStreak">0</b></span>
- <span class="pill" id="hShieldP" title="Escudos">🛡️ <b id="hShield">0</b></span>
+ <span class="pill" title="Escudos">🛡️ <b id="hShield">0</b></span>
  <span class="pill x2 hide" id="hX2">×2</span>
  <button class="ib" id="muteBtn" aria-label="Sonido">🔊</button>
 </div></header>
@@ -199,34 +264,42 @@ h1,h2,h3{line-height:1.05;margin:0}
   <div class="hero">
    <div>
     <h1>Rescate Geográfico <span>& Turbo ×15</span></h1>
-    <p>Tú ya conoces todas las banderas. Ahora rescata cada país: descubre su capital, su continente y su secreto. Cada 3 rescates se enciende el Turbo de multiplicar.</p>
+    <p>Tú ya conoces todas las banderas. Ahora rescata los 194 países del mundo: descubre su capital, su continente, cómo saludan y qué moneda usan. Cada 3 rescates se enciende el Turbo de multiplicar.</p>
    </div>
    <div class="orbit" aria-hidden="true">
     <div class="planet"></div>
     <div class="ring" id="ring"></div>
-    <svg class="rocket" viewBox="0 0 64 64"><g transform="rotate(35 32 32)"><path d="M32 4c9 8 13 20 13 32H19C19 24 23 12 32 4z" fill="#fff"/><circle cx="32" cy="24" r="6" fill="#4fd1ff" stroke="#13204d" stroke-width="3"/><path d="M19 36l-8 10h10zM45 36l8 10H43z" fill="#ff5a5f"/><path d="M25 46h14l-7 14z" fill="#ffcc29"/></g></svg>
+    <div id="heroAv"></div>
+    <div class="ship" id="heroShip">🚀</div>
    </div>
   </div>
+
+  <button class="daily" id="dailyBtn"></button>
+
+  <div class="panel lvl"><h3 id="lvlTitle"></h3><div class="bar"><i id="lvlBar"></i></div><ul id="lvlInfo"></ul></div>
 
   <div class="panel">
    <h3>¿Dónde será la misión?</h3>
    <div class="chips" id="contChips"></div>
   </div>
-  <div class="panel lvl"><h3 id="lvlTitle"></h3><div class="bar"><i id="lvlBar"></i></div><ul id="lvlInfo"></ul></div>
   <div class="panel">
    <button class="tog" id="tName" aria-pressed="true"><span>Mostrar nombre del país<small>Apágalo para jugar solo con la bandera</small></span><i class="sw"></i></button>
-   <button class="tog" id="tBoss" aria-pressed="false"><span>Modo Jefe Final<small>Turbo 4 segundos más rápido y tablas del 9 al 15</small></span><i class="sw"></i></button>
+   <button class="tog" id="tBoss" aria-pressed="false"><span>Modo Jefe Final del Turbo<small>Turbo 4 segundos más rápido y tablas del 9 al 15</small></span><i class="sw"></i></button>
    <p class="warn" id="flagWarn" hidden>Este navegador no muestra banderas emoji, así que verás el código del país y su nombre. En Android y iPhone se ven perfectas.</p>
   </div>
   <button class="big" id="playBtn">🚀 ¡Despegar!</button>
-  <div class="row2">
+  <div class="menu">
+   <button class="sec" id="mapBtn">🗺️ Mi mapa</button>
    <button class="sec" id="passBtn">🛂 Pasaporte</button>
+   <button class="sec" id="bossesBtn">🐉 Jefes</button>
+   <button class="sec" id="avBtn">🧑‍🚀 Mi explorador</button>
    <button class="sec" id="medBtn">🏅 Medallas</button>
   </div>
   <div class="stats">
    <div><b id="sPass">0</b><span>países rescatados</span></div>
    <div><b id="sTotal">0</b><span>puntos totales</span></div>
    <div><b id="sBest">0</b><span>mejor racha</span></div>
+   <div><b id="sCoins">0</b><span>🪙 monedas</span></div>
   </div>
  </section>
 
@@ -234,7 +307,7 @@ h1,h2,h3{line-height:1.05;margin:0}
  <section class="screen" id="game">
   <div class="energy"><span class="lbl">⚡ Energía Turbo</span><div class="bar" id="eBar"><i></i></div></div>
   <div class="card" id="qCard">
-   <span class="step" id="qStep">Reto 1 de 2</span>
+   <span class="step" id="qStep">Reto 1 de 3</span>
    <div class="flag" id="qFlag"></div>
    <div class="cname" id="qName"></div>
    <div class="q" id="qText"></div>
@@ -244,16 +317,43 @@ h1,h2,h3{line-height:1.05;margin:0}
  </section>
 
  <!-- TURBO -->
- <section class="screen" id="turbo">
-  <div class="tbox" id="tBox"></div>
+ <section class="screen" id="turbo"><div class="tbox" id="tBox"></div></section>
+
+ <!-- MAPA -->
+ <section class="screen" id="map">
+  <div class="top"><h2>🗺️ Mi mapa</h2><span class="pill" id="mapCount"></span></div>
+  <p>Cada país que rescatas se pinta del color de su continente. Toca un país pintado para ver su dato curioso.</p>
+  <div class="chips" id="mapChips"></div>
+  <div class="mapwrap" id="mapBox"></div>
+  <div class="legend" id="mapLegend"></div>
  </section>
 
  <!-- PASAPORTE -->
  <section class="screen" id="passport">
-  <div class="top"><h2>🛂 Mi Pasaporte</h2><span class="pill" id="pCount"></span></div>
-  <p>Toca un país rescatado para volver a leer su dato curioso. Las estrellas muestran qué tan bien lo hiciste: 3 estrellas si acertaste todo a la primera.</p>
+  <div class="top"><h2>🛂 Mi pasaporte</h2><span class="pill" id="pCount"></span></div>
+  <p>Toca un país rescatado para volver a leer su dato curioso. Tienes 3 estrellas si acertaste todo a la primera.</p>
   <div id="pList"></div>
  </section>
+
+ <!-- EXPLORADOR -->
+ <section class="screen" id="avatar">
+  <div class="top"><h2>🧑‍🚀 Mi explorador</h2><span class="wallet" id="wallet"></span></div>
+  <div class="avstage" id="avStage"></div>
+  <div class="tabs" id="avTabs"></div>
+  <div class="items" id="avItems"></div>
+  <p class="foot">Ganas 🪙 monedas con cada punto que consigues. ¡Gástalas en trajes, gorros, naves y compañeros!</p>
+ </section>
+
+ <!-- JEFES -->
+ <section class="screen" id="bosses">
+  <div class="top"><h2>🐉 Jefes por continente</h2></div>
+  <p>Cada continente tiene su jefe final. Se despierta cuando rescatas suficientes países de ese continente. Golpéalo con respuestas correctas antes de perder tus 3 corazones.</p>
+  <div class="blist" id="bList"></div>
+ </section>
+ <section class="screen" id="boss"><div class="bbox" id="bBox"></div></section>
+
+ <!-- RETO DEL DÍA -->
+ <section class="screen" id="daily"><div class="card" id="dCard"></div></section>
 
  <!-- MEDALLAS -->
  <section class="screen" id="medals">
@@ -271,6 +371,7 @@ h1,h2,h3{line-height:1.05;margin:0}
 {
 /* ======================= BASE DE DATOS ======================= */
 const CONT = {AF:'África', AM:'América', AS:'Asia', EU:'Europa', OC:'Oceanía'};
+const CCOL = {AF:'#ffb020', AM:'#ff5a5f', AS:'#19c37d', EU:'#4fd1ff', OC:'#c77dff'};
 const CONT_HINT = {
  AF:'Piensa en el continente del desierto del Sahara, el río Nilo y los leones de la sabana.',
  AM:'Piensa en el continente que va desde Canadá hasta la Patagonia, con la selva amazónica y los Andes.',
@@ -278,124 +379,256 @@ const CONT_HINT = {
  EU:'Piensa en el continente de los castillos, la Torre Eiffel y muchos países pequeñitos juntos.',
  OC:'Piensa en el continente de islas del océano Pacífico, canguros y koalas.'
 };
-// [código ISO, país, capital, continente, dato curioso]
+// [código ISO, país, capital, continente, dato curioso, "hola", idioma de ese saludo, moneda]
+// Si "hola" está vacío o es "Hola", el tercer reto será sobre la moneda.
 const DATA = [
- // ÁFRICA
- ['EG','Egipto','El Cairo','AF','La Gran Pirámide de Guiza tiene unos 4.500 años y fue la construcción más alta del mundo durante casi 3.800 años.'],
- ['KE','Kenia','Nairobi','AF','Nairobi tiene un parque nacional con leones, jirafas y rinocerontes ¡a pocos kilómetros de sus rascacielos!'],
- ['NG','Nigeria','Abuja','AF','Es el país con más habitantes de África, y su cine, llamado Nollywood, produce más películas al año que Hollywood.'],
- ['ZA','Sudáfrica','Pretoria','AF','¡Tiene tres capitales! Pretoria (gobierno), Ciudad del Cabo (parlamento) y Bloemfontein (justicia).'],
- ['MA','Marruecos','Rabat','AF','En la ciudad de Fez está Al Qarawiyyin, fundada en el año 859: la universidad más antigua del mundo que sigue funcionando.'],
- ['ET','Etiopía','Adís Abeba','AF','Usa su propio calendario de 13 meses, y va unos 7 años "atrasado" respecto al nuestro.'],
- ['MG','Madagascar','Antananarivo','AF','Casi el 90 % de sus plantas y animales no existen en ningún otro lugar del planeta, como los lémures.'],
- ['GH','Ghana','Acra','AF','Allí está el lago Volta, el lago artificial más grande del mundo por superficie.'],
- ['SN','Senegal','Dakar','AF','Tiene un lago de color rosado, el lago Retba, que se pinta así por unas algas microscópicas.'],
- ['TZ','Tanzania','Dodoma','AF','Allí está el Kilimanjaro, la montaña más alta de África, con 5.895 metros y nieve en la cima.'],
- ['DZ','Argelia','Argel','AF','Es el país más grande de África, y más del 80 % de su territorio es desierto del Sahara.'],
- ['RW','Ruanda','Kigali','AF','Prohibió las bolsas de plástico en 2008 y en sus montañas viven gorilas de montaña.'],
- ['CM','Camerún','Yaundé','AF','La llaman "África en miniatura" porque tiene playas, desierto, selva, sabana y montañas.'],
- // AMÉRICA
- ['CO','Colombia','Bogotá','AM','Es el país con más especies de aves del mundo: ¡más de 1.900 tipos distintos!'],
- ['MX','México','Ciudad de México','AM','El chocolate, el maíz y el aguacate vienen de allí. Los aztecas usaban granos de cacao como dinero.'],
- ['BR','Brasil','Brasilia','AM','Brasilia se construyó en menos de 4 años y, vista desde el aire, tiene forma de avión.'],
- ['AR','Argentina','Buenos Aires','AM','Allí está el Aconcagua, la montaña más alta de América, con 6.961 metros.'],
- ['PE','Perú','Lima','AM','Los incas construyeron Machu Picchu sin cemento: las piedras encajan tan bien que no cabe ni una hoja de papel.'],
- ['CL','Chile','Santiago','AM','El desierto de Atacama es el desierto más seco del mundo (sin contar los polos): hay zonas donde casi nunca ha llovido.'],
- ['CA','Canadá','Ottawa','AM','Tiene más lagos que todos los demás países del mundo juntos.'],
- ['US','Estados Unidos','Washington D. C.','AM','Su capital no es Nueva York. Washington D. C. es un distrito especial que no pertenece a ningún estado.'],
- ['CU','Cuba','La Habana','AM','Allí vive el colibrí zunzuncito, el ave más pequeña del mundo: pesa menos de 2 gramos.'],
- ['BO','Bolivia','Sucre','AM','Sucre es la capital oficial y La Paz es la sede del gobierno. Además tiene el Salar de Uyuni, que con lluvia parece un espejo gigante.'],
- ['EC','Ecuador','Quito','AM','La cima de su volcán Chimborazo es el punto de la Tierra más lejano del centro del planeta, ¡más que el Everest!'],
- ['VE','Venezuela','Caracas','AM','Allí está el Salto Ángel, la cascada más alta del mundo, con 979 metros de caída.'],
- ['PA','Panamá','Ciudad de Panamá','AM','Por el Canal de Panamá los barcos pasan del océano Atlántico al Pacífico sin rodear toda Sudamérica.'],
- ['CR','Costa Rica','San José','AM','No tiene ejército desde 1948, y en su pequeño territorio vive cerca del 5 % de todas las especies del mundo.'],
- ['JM','Jamaica','Kingston','AM','Es la tierra de Usain Bolt, que corrió los 100 metros en 9,58 segundos: el récord mundial.'],
- ['UY','Uruguay','Montevideo','AM','Ganó el primer Mundial de fútbol de la historia, en 1930, jugando en su propia casa.'],
- ['PY','Paraguay','Asunción','AM','Comparte con Brasil la represa de Itaipú, una de las centrales eléctricas más grandes del mundo.'],
- // ASIA
- ['JP','Japón','Tokio','AS','Sus trenes bala (Shinkansen) viajan a más de 300 km/h y casi nunca llegan tarde: el retraso promedio es de menos de un minuto.'],
- ['CN','China','Pekín','AS','Si se suman todas sus partes, la Gran Muralla mide más de 21.000 kilómetros.'],
- ['IN','India','Nueva Delhi','AS','El ajedrez nació allí hace unos 1.500 años, con un juego llamado chaturanga.'],
- ['KR','Corea del Sur','Seúl','AS','Es la cuna del taekwondo y tiene uno de los internet más rápidos del mundo.'],
- ['ID','Indonesia','Yakarta','AS','Tiene más de 17.000 islas y allí viven los dragones de Komodo, los lagartos más grandes del mundo. Está construyendo una nueva capital llamada Nusantara.'],
- ['TH','Tailandia','Bangkok','AS','El nombre completo de Bangkok en tailandés tiene 168 letras: ¡el nombre de ciudad más largo del mundo!'],
- ['SA','Arabia Saudita','Riad','AS','Es uno de los países más grandes del mundo que no tiene ni un solo río permanente.'],
- ['TR','Turquía','Ankara','AS','Su ciudad más famosa, Estambul, está en dos continentes a la vez: Europa y Asia. ¡Pero la capital es Ankara!'],
- ['MN','Mongolia','Ulán Bator','AS','Ulán Bator es la capital más fría del mundo, y en Mongolia hay más caballos que personas.'],
- ['NP','Nepal','Katmandú','AS','Su bandera es la única del mundo que no es rectangular, y allí está el Everest, la montaña más alta (8.849 m).'],
- ['VN','Vietnam','Hanói','AS','Es el segundo mayor productor de café del mundo, solo superado por Brasil.'],
- ['PH','Filipinas','Manila','AS','Su bandera se pone al revés, con el rojo arriba, cuando el país está en guerra.'],
- ['QA','Catar','Doha','AS','Fue el primer país de Oriente Medio en organizar un Mundial de fútbol, en 2022.'],
- ['KZ','Kazajistán','Astaná','AS','Es el país sin salida al mar más grande del mundo, y desde allí despegó Yuri Gagarin, el primer ser humano en viajar al espacio.'],
- // EUROPA
- ['ES','España','Madrid','EU','En Madrid está Sobrino de Botín, abierto desde 1725: el restaurante más antiguo del mundo que sigue funcionando.'],
- ['FR','Francia','París','EU','Es el país más visitado del mundo, y la Torre Eiffel crece unos 15 cm en verano porque el metal se dilata con el calor.'],
- ['IT','Italia','Roma','EU','Dentro de Roma hay otro país entero: el Vaticano, el país más pequeño del mundo.'],
- ['DE','Alemania','Berlín','EU','Allí se inventaron los ositos de goma, en 1922, y tiene más de 1.500 tipos de salchichas.'],
- ['GB','Reino Unido','Londres','EU','El metro de Londres, inaugurado en 1863, es el más antiguo del mundo.'],
- ['PT','Portugal','Lisboa','EU','Es el mayor productor de corcho del mundo: sale de la corteza de un árbol llamado alcornoque.'],
- ['NL','Países Bajos','Ámsterdam','EU','Hay más bicicletas que personas, y una gran parte del país está por debajo del nivel del mar.'],
- ['GR','Grecia','Atenas','EU','Allí nacieron los Juegos Olímpicos, hace más de 2.700 años, en la ciudad de Olimpia.'],
- ['NO','Noruega','Oslo','EU','En el norte, durante el verano, el sol no se oculta en semanas: se llama "sol de medianoche".'],
- ['IS','Islandia','Reikiavik','EU','No hay mosquitos, y gran parte de su energía sale del calor de volcanes y aguas termales.'],
- ['CH','Suiza','Berna','EU','Su bandera es cuadrada, como la del Vaticano, y tiene cuatro idiomas oficiales.'],
- ['RU','Rusia','Moscú','EU','Es el país más grande del mundo: tiene 11 husos horarios, así que cuando en un lado amanece, en otro es de noche.'],
- ['FI','Finlandia','Helsinki','EU','Tiene unos 188.000 lagos y alrededor de 3 millones de saunas para 5,5 millones de personas.'],
- ['PL','Polonia','Varsovia','EU','Allí nació Marie Curie, la primera persona en ganar dos premios Nobel.'],
- ['HR','Croacia','Zagreb','EU','La corbata se inventó allí: viene de los pañuelos que usaban los soldados croatas hace casi 400 años.'],
- // OCEANÍA
- ['AU','Australia','Canberra','OC','La Gran Barrera de Coral es la estructura más grande del mundo hecha por seres vivos: ¡se ve desde el espacio!'],
- ['NZ','Nueva Zelanda','Wellington','OC','Fue el primer país en dar el voto a las mujeres, en 1893, y hay unas 5 ovejas por cada persona.'],
- ['FJ','Fiyi','Suva','OC','Está formado por más de 300 islas, y su capital está en la isla más grande, Viti Levu.'],
- ['PG','Papúa Nueva Guinea','Port Moresby','OC','Allí se hablan más de 800 idiomas: es el país con más lenguas del mundo.'],
- ['WS','Samoa','Apia','OC','En 2011 se saltó un día entero, el 30 de diciembre, para cambiar de lado de la línea internacional de cambio de fecha.'],
- ['TO','Tonga','Nukualofa','OC','Es el único reino del Pacífico que nunca fue colonia de otro país.'],
- ['KI','Kiribati','Tarawa','OC','Es el único país que está en los cuatro hemisferios a la vez: norte, sur, este y oeste.'],
- ['VU','Vanuatu','Port Vila','OC','Tiene una oficina de correos bajo el agua, donde puedes bucear y enviar postales impermeables.'],
- ['TV','Tuvalu','Funafuti','OC','Es uno de los países más pequeños del mundo y gana dinero vendiendo su dominio de internet ".tv".'],
- ['SB','Islas Salomón','Honiara','OC','Durante la Segunda Guerra Mundial hubo grandes batallas allí, y hoy sus aguas guardan barcos hundidos que visitan buzos de todo el mundo.']
+ // ======================= ÁFRICA (54) =======================
+ ['DZ','Argelia','Argel','AF','Es el país más grande de África, y más del 80 % de su territorio es desierto del Sahara.','Marhaba','árabe','Dinar argelino'],
+ ['AO','Angola','Luanda','AF','Allí vive la palanca negra gigante, un antílope de cuernos enormes que es símbolo del país.','Olá','portugués','Kwanza'],
+ ['BJ','Benín','Porto Novo','AF','Allí está Ganvié, un pueblo construido sobre un lago: las casas están sobre pilotes y la gente va a todas partes en canoa.','Bonjour','francés','Franco CFA'],
+ ['BW','Botsuana','Gaborone','AF','Su moneda se llama pula, que significa "lluvia", porque el agua es muy valiosa junto al desierto del Kalahari.','Dumela','setsuana','Pula'],
+ ['BF','Burkina Faso','Uagadugú','AF','Su nombre significa "tierra de personas íntegras", es decir, de gente honesta.','Bonjour','francés','Franco CFA'],
+ ['BI','Burundi','Gitega','AF','En 2019 cambió su capital de Buyumbura a Gitega, una ciudad en el centro del país.','Bonjour','francés','Franco burundés'],
+ ['CV','Cabo Verde','Praia','AF','Son 10 islas volcánicas en el Atlántico, y en la isla de Fogo hay un pueblo construido dentro del cráter de un volcán.','Olá','portugués','Escudo caboverdiano'],
+ ['CM','Camerún','Yaundé','AF','La llaman "África en miniatura" porque tiene playas, desierto, selva, sabana y montañas.','Bonjour','francés','Franco CFA'],
+ ['TD','Chad','Yamena','AF','El lago Chad, que le da nombre al país, se ha encogido muchísimo: hoy es casi 10 veces más pequeño que hace 60 años.','Marhaba','árabe','Franco CFA'],
+ ['KM','Comoras','Moroni','AF','En sus aguas vive el celacanto, un pez que se creía extinto desde la época de los dinosaurios.','Bonjour','francés','Franco comorano'],
+ ['CG','Congo','Brazzaville','AF','Su capital está justo enfrente de Kinsasa, al otro lado del río: son las dos capitales más cercanas del mundo (sin contar Roma y el Vaticano).','Bonjour','francés','Franco CFA'],
+ ['CD','República Democrática del Congo','Kinsasa','AF','El río Congo es el río más profundo del mundo: en algunas partes supera los 220 metros.','Bonjour','francés','Franco congoleño'],
+ ['CI','Costa de Marfil','Yamusukro','AF','Es el mayor productor de cacao del mundo: gran parte del chocolate que comes empezó allí.','Bonjour','francés','Franco CFA'],
+ ['EG','Egipto','El Cairo','AF','La Gran Pirámide de Guiza tiene unos 4.500 años y fue la construcción más alta del mundo durante casi 3.800 años.','Marhaba','árabe','Libra egipcia'],
+ ['ER','Eritrea','Asmara','AF','Su capital, Asmara, tiene tantos edificios modernos de los años 1930 que es Patrimonio de la Humanidad.','Selam','tigriña','Nakfa'],
+ ['ET','Etiopía','Adís Abeba','AF','Usa su propio calendario de 13 meses, y va unos 7 años "atrasado" respecto al nuestro.','Selam','amhárico','Birr'],
+ ['GA','Gabón','Libreville','AF','Casi todo el país está cubierto de selva, y en sus playas a veces pasean elefantes de bosque.','Bonjour','francés','Franco CFA'],
+ ['GM','Gambia','Banjul','AF','Es el país más pequeño de África continental: es una franja larga a los dos lados del río Gambia.','Hello','inglés','Dalasi'],
+ ['GH','Ghana','Acra','AF','Allí está el lago Volta, el lago artificial más grande del mundo por superficie.','Hello','inglés','Cedi'],
+ ['GN','Guinea','Conakri','AF','Allí nacen los ríos Níger, Senegal y Gambia: por eso la llaman "la torre de agua de África Occidental".','Bonjour','francés','Franco guineano'],
+ ['GW','Guinea-Bisáu','Bisáu','AF','En sus islas Bijagós viven hipopótamos que nadan en el mar, algo rarísimo.','Olá','portugués','Franco CFA'],
+ ['GQ','Guinea Ecuatorial','Malabo','AF','Es el único país de África donde el español es idioma oficial, y su capital está en una isla llamada Bioko.','Hola','español','Franco CFA'],
+ ['KE','Kenia','Nairobi','AF','Nairobi tiene un parque nacional con leones, jirafas y rinocerontes ¡a pocos kilómetros de sus rascacielos!','Jambo','suajili','Chelín keniano'],
+ ['LS','Lesoto','Maseru','AF','Todo el país está a más de 1.000 metros de altura: es el país cuyo punto más bajo es el más alto del mundo.','Lumela','sesoto','Loti'],
+ ['LR','Liberia','Monrovia','AF','Su capital, Monrovia, se llama así por James Monroe, un presidente de Estados Unidos.','Hello','inglés','Dólar liberiano'],
+ ['LY','Libia','Trípoli','AF','Más del 90 % es desierto, y tiene un "gran río artificial": tuberías gigantes que llevan agua que está bajo el desierto.','Marhaba','árabe','Dinar libio'],
+ ['MG','Madagascar','Antananarivo','AF','Casi el 90 % de sus plantas y animales no existen en ningún otro lugar del planeta, como los lémures.','Salama','malgache','Ariary'],
+ ['MW','Malaui','Lilongüe','AF','El lago Malaui tiene más especies de peces que cualquier otro lago del mundo: ¡cientos de tipos de cíclidos de colores!','Moni','chichewa','Kwacha malauí'],
+ ['ML','Malí','Bamako','AF','En Djenné está la Gran Mezquita, el edificio de barro más grande del mundo; cada año la gente la vuelve a cubrir de barro en una gran fiesta.','I ni ce','bambara','Franco CFA'],
+ ['MA','Marruecos','Rabat','AF','En Fez está Al Qarawiyyin, fundada en el año 859: la universidad más antigua del mundo que sigue funcionando.','Salam','árabe marroquí','Dírham marroquí'],
+ ['MU','Mauricio','Port Louis','AF','Allí vivía el dodo, un ave grande que no volaba y que desapareció hace más de 300 años.','Bonzour','criollo mauriciano','Rupia mauriciana'],
+ ['MR','Mauritania','Nuakchot','AF','Allí está el Ojo del Sahara, una formación circular de unos 40 km tan grande que se ve desde el espacio.','Marhaba','árabe','Uguiya'],
+ ['MZ','Mozambique','Maputo','AF','Tiene más de 2.400 km de costa, y en sus aguas viven dugongos, unos "primos" marinos de los elefantes.','Olá','portugués','Metical'],
+ ['NA','Namibia','Windhoek','AF','El desierto de Namib es considerado el más antiguo del planeta, y tiene dunas rojas de las más altas del mundo.','Hello','inglés','Dólar namibio'],
+ ['NE','Níger','Niamey','AF','Allí se encontró el Nigersaurus, un dinosaurio con más de 500 dientes.','Sannu','hausa','Franco CFA'],
+ ['NG','Nigeria','Abuja','AF','Es el país con más habitantes de África, y su cine, Nollywood, produce más películas al año que Hollywood.','Hello','inglés','Naira'],
+ ['RW','Ruanda','Kigali','AF','Prohibió las bolsas de plástico en 2008, y en sus montañas viven gorilas de montaña.','Muraho','kinyarwanda','Franco ruandés'],
+ ['ST','Santo Tomé y Príncipe','Santo Tomé','AF','Por allí pasa la línea del ecuador: en el islote das Rolas puedes poner un pie en cada hemisferio.','Olá','portugués','Dobra'],
+ ['SN','Senegal','Dakar','AF','Tiene un lago de color rosado, el lago Retba, que se pinta así por unas algas microscópicas.','Bonjour','francés','Franco CFA'],
+ ['SC','Seychelles','Victoria','AF','Allí crece el coco de mar, la semilla más grande del mundo: ¡puede pesar más de 20 kilos!','Hello','inglés','Rupia de Seychelles'],
+ ['SL','Sierra Leona','Freetown','AF','Su capital, Freetown ("ciudad libre"), fue fundada por personas liberadas de la esclavitud.','Hello','inglés','Leone'],
+ ['SO','Somalia','Mogadiscio','AF','Tiene la costa más larga de África continental, con más de 3.000 km frente al océano Índico.','Marhaba','árabe','Chelín somalí'],
+ ['ZA','Sudáfrica','Pretoria','AF','¡Tiene tres capitales! Pretoria (gobierno), Ciudad del Cabo (parlamento) y Bloemfontein (justicia).','Sawubona','zulú','Rand'],
+ ['SS','Sudán del Sur','Yuba','AF','Es el país más joven del mundo: se independizó en 2011.','Hello','inglés','Libra sursudanesa'],
+ ['SD','Sudán','Jartum','AF','Tiene más pirámides que Egipto: ¡más de 200 pirámides nubias, muchas en Meroe!','Marhaba','árabe','Libra sudanesa'],
+ ['SZ','Esuatini','Mbabane','AF','Antes se llamaba Suazilandia y es uno de los pocos países del mundo gobernados por un rey con todo el poder.','Sawubona','suazi','Lilangeni'],
+ ['TZ','Tanzania','Dodoma','AF','Allí está el Kilimanjaro, la montaña más alta de África, con 5.895 metros y nieve en la cima.','Jambo','suajili','Chelín tanzano'],
+ ['TG','Togo','Lomé','AF','Es un país muy delgadito: en su parte más angosta mide solo unos 50 km de ancho.','Bonjour','francés','Franco CFA'],
+ ['TN','Túnez','Túnez','AF','En el pueblo de Matmata hay casas excavadas bajo tierra; allí se filmó la casa de Luke Skywalker en Star Wars.','Aslema','árabe tunecino','Dinar tunecino'],
+ ['UG','Uganda','Kampala','AF','Allí, en el lago Victoria, nace el Nilo Blanco, una de las fuentes del río más largo de África.','Hello','inglés','Chelín ugandés'],
+ ['ZM','Zambia','Lusaka','AF','Comparte con Zimbabue las cataratas Victoria, que los locales llaman "el humo que truena".','Hello','inglés','Kwacha zambiano'],
+ ['ZW','Zimbabue','Harare','AF','Su nombre viene de Gran Zimbabue, una ciudad de piedra construida hace unos 800 años sin usar cemento.','Mhoro','shona','ZiG (oro de Zimbabue)'],
+ ['DJ','Yibuti','Yibuti','AF','Allí está el lago Assal, el punto más bajo de África, a 155 metros bajo el nivel del mar, y es más salado que el mar Muerto.','Marhaba','árabe','Franco yibutiano'],
+ ['CF','República Centroafricana','Bangui','AF','Está justo en el centro de África, y en sus bosques viven elefantes de selva y gorilas.','Bonjour','francés','Franco CFA'],
+ // ======================= AMÉRICA (35) =======================
+ ['AG','Antigua y Barbuda','Saint John\'s','AM','Dicen que tiene 365 playas: ¡una para cada día del año!','Hello','inglés','Dólar del Caribe Oriental'],
+ ['AR','Argentina','Buenos Aires','AM','Allí está el Aconcagua, la montaña más alta de América, con 6.961 metros.','Hola','español','Peso argentino'],
+ ['BS','Bahamas','Nasáu','AM','En una de sus islas, Big Major Cay, viven cerdos que nadan en el mar.','Hello','inglés','Dólar bahameño'],
+ ['BB','Barbados','Bridgetown','AM','Es la tierra natal de la famosa cantante Rihanna.','Hello','inglés','Dólar de Barbados'],
+ ['BZ','Belice','Belmopán','AM','Tiene el Gran Agujero Azul, un enorme hoyo circular en el mar de más de 120 metros de profundidad.','Hello','inglés','Dólar beliceño'],
+ ['BO','Bolivia','Sucre','AM','Sucre es la capital oficial y La Paz es la sede del gobierno. Además tiene el Salar de Uyuni, que con lluvia parece un espejo gigante.','Hola','español','Boliviano'],
+ ['BR','Brasil','Brasilia','AM','Brasilia se construyó en menos de 4 años y, vista desde el aire, tiene forma de avión.','Olá','portugués','Real'],
+ ['CA','Canadá','Ottawa','AM','Tiene más lagos que todos los demás países del mundo juntos.','Bonjour','francés','Dólar canadiense'],
+ ['CL','Chile','Santiago','AM','El desierto de Atacama es el desierto más seco del mundo (sin contar los polos): hay zonas donde casi nunca ha llovido.','Hola','español','Peso chileno'],
+ ['CO','Colombia','Bogotá','AM','Es el país con más especies de aves del mundo: ¡más de 1.900 tipos distintos!','Hola','español','Peso colombiano'],
+ ['CR','Costa Rica','San José','AM','No tiene ejército desde 1948, y en su pequeño territorio vive cerca del 5 % de todas las especies del mundo.','Hola','español','Colón costarricense'],
+ ['CU','Cuba','La Habana','AM','Allí vive el colibrí zunzuncito, el ave más pequeña del mundo: pesa menos de 2 gramos.','Hola','español','Peso cubano'],
+ ['DM','Dominica','Roseau','AM','Tiene un lago que hierve, el Boiling Lake, calentado por la lava de un volcán.','Hello','inglés','Dólar del Caribe Oriental'],
+ ['DO','República Dominicana','Santo Domingo','AM','En Santo Domingo está la primera catedral construida en América, terminada en 1541.','Hola','español','Peso dominicano'],
+ ['EC','Ecuador','Quito','AM','La cima de su volcán Chimborazo es el punto de la Tierra más lejano del centro del planeta, ¡más que el Everest!','Hola','español','Dólar estadounidense'],
+ ['SV','El Salvador','San Salvador','AM','Es el país más pequeño de América continental, y lo llaman "la tierra de los volcanes".','Hola','español','Dólar estadounidense'],
+ ['US','Estados Unidos','Washington D. C.','AM','Su capital no es Nueva York. Washington D. C. es un distrito especial que no pertenece a ningún estado.','Hello','inglés','Dólar estadounidense'],
+ ['GD','Granada','Saint George\'s','AM','La llaman "la isla de las especias", y su bandera tiene dibujada una nuez moscada.','Hello','inglés','Dólar del Caribe Oriental'],
+ ['GT','Guatemala','Ciudad de Guatemala','AM','Su moneda y su ave nacional se llaman igual: quetzal, un pájaro de plumas verdes brillantes.','Hola','español','Quetzal'],
+ ['GY','Guyana','Georgetown','AM','Es el único país de Sudamérica con el inglés como idioma oficial, y su cascada Kaieteur es unas 4 veces más alta que las del Niágara.','Hello','inglés','Dólar guyanés'],
+ ['HT','Haití','Puerto Príncipe','AM','En 1804 se convirtió en la primera república del mundo fundada por personas que se liberaron de la esclavitud.','Bonjou','criollo haitiano','Gourde'],
+ ['HN','Honduras','Tegucigalpa','AM','En la ciudad maya de Copán hay una escalera con el texto maya más largo que se conoce: ¡unos 2.000 glifos!','Hola','español','Lempira'],
+ ['JM','Jamaica','Kingston','AM','Es la tierra de Usain Bolt, que corrió los 100 metros en 9,58 segundos: el récord mundial.','Hello','inglés','Dólar jamaiquino'],
+ ['MX','México','Ciudad de México','AM','El chocolate, el maíz y el aguacate vienen de allí. Los aztecas usaban granos de cacao como dinero.','Hola','español','Peso mexicano'],
+ ['NI','Nicaragua','Managua','AM','En su gran lago de agua dulce viven tiburones que suben desde el mar por un río.','Hola','español','Córdoba'],
+ ['PA','Panamá','Ciudad de Panamá','AM','Por el Canal de Panamá los barcos pasan del océano Atlántico al Pacífico sin rodear toda Sudamérica.','Hola','español','Balboa'],
+ ['PY','Paraguay','Asunción','AM','Casi todos hablan dos idiomas: español y guaraní. ¡Y su moneda también se llama guaraní!','Mba\'éichapa','guaraní','Guaraní'],
+ ['PE','Perú','Lima','AM','Los incas construyeron Machu Picchu sin cemento: las piedras encajan tan bien que no cabe ni una hoja de papel.','Hola','español','Sol'],
+ ['KN','San Cristóbal y Nieves','Basseterre','AM','Es el país más pequeño de América: dos islas que juntas son más chicas que muchas ciudades.','Hello','inglés','Dólar del Caribe Oriental'],
+ ['VC','San Vicente y las Granadinas','Kingstown','AM','En sus playas se filmaron partes de la película Piratas del Caribe.','Hello','inglés','Dólar del Caribe Oriental'],
+ ['LC','Santa Lucía','Castries','AM','Tiene dos montañas puntiagudas junto al mar, los Pitons, y un volcán al que se puede llegar en auto.','Hello','inglés','Dólar del Caribe Oriental'],
+ ['SR','Surinam','Paramaribo','AM','Es el país más pequeño de Sudamérica y más del 90 % de su territorio es selva.','Goedendag','neerlandés','Dólar surinamés'],
+ ['TT','Trinidad y Tobago','Puerto España','AM','Allí se inventó el steelpan, un instrumento musical hecho con barriles de metal.','Hello','inglés','Dólar de Trinidad y Tobago'],
+ ['UY','Uruguay','Montevideo','AM','Ganó el primer Mundial de fútbol de la historia, en 1930, jugando en su propia casa.','Hola','español','Peso uruguayo'],
+ ['VE','Venezuela','Caracas','AM','Allí está el Salto Ángel, la cascada más alta del mundo, con 979 metros de caída.','Hola','español','Bolívar'],
+ // ======================= ASIA (46) =======================
+ ['AF','Afganistán','Kabul','AS','De sus montañas sale el lapislázuli, una piedra azul intenso que se usa desde hace unos 6.000 años.','Salaam','dari','Afgani'],
+ ['SA','Arabia Saudita','Riad','AS','Es uno de los países más grandes del mundo que no tiene ni un solo río permanente.','Marhaba','árabe','Riyal saudí'],
+ ['AM','Armenia','Ereván','AS','Tiene su propio alfabeto de 38 letras, creado hace más de 1.600 años.','Barev','armenio','Dram'],
+ ['AZ','Azerbaiyán','Bakú','AS','Lo llaman "la tierra del fuego": en la colina Yanar Dag arde una llama natural que nunca se apaga.','Salam','azerí','Manat azerbaiyano'],
+ ['BH','Baréin','Manama','AS','Es un país de más de 30 islas, y en su desierto hay un "Árbol de la Vida" de unos 400 años que crece sin agua visible.','Marhaba','árabe','Dinar bareiní'],
+ ['BD','Bangladés','Daca','AS','Allí está el Sundarbans, el manglar más grande del mundo, hogar del tigre de Bengala.','Nomoshkar','bengalí','Taka'],
+ ['MM','Birmania','Naipyidó','AS','Su capital, Naipyidó, tiene autopistas de hasta 20 carriles que casi siempre están vacías.','Mingalaba','birmano','Kyat'],
+ ['BN','Brunéi','Bandar Seri Begawan','AS','Su sultán vive en uno de los palacios más grandes del mundo, con más de 1.700 habitaciones.','Apa khabar','malayo','Dólar de Brunéi'],
+ ['BT','Bután','Timbu','AS','Mide la "Felicidad Nacional Bruta" de su gente, y sus bosques absorben más CO₂ del que el país produce.','Kuzuzangpo','dzongkha','Ngultrum'],
+ ['KH','Camboya','Nom Pen','AS','Allí está Angkor Wat, el monumento religioso más grande del mundo, ¡y aparece dibujado en su bandera!','Sua s\'dei','jemer','Riel'],
+ ['QA','Catar','Doha','AS','Fue el primer país de Oriente Medio en organizar un Mundial de fútbol, en 2022.','Marhaba','árabe','Riyal catarí'],
+ ['CN','China','Pekín','AS','Si se suman todas sus partes, la Gran Muralla mide más de 21.000 kilómetros.','Nǐ hǎo','chino mandarín','Yuan'],
+ ['KP','Corea del Norte','Pionyang','AS','En su capital está el Hotel Ryugyong, un rascacielos en forma de pirámide de 105 pisos que lleva décadas sin abrir.','Annyeong','coreano','Won norcoreano'],
+ ['KR','Corea del Sur','Seúl','AS','Es la cuna del taekwondo y tiene uno de los internet más rápidos del mundo.','Annyeonghaseyo','coreano','Won surcoreano'],
+ ['AE','Emiratos Árabes Unidos','Abu Dabi','AS','En Dubái está el Burj Khalifa, el edificio más alto del mundo, con 828 metros.','Marhaba','árabe','Dírham de los Emiratos'],
+ ['PH','Filipinas','Manila','AS','Su bandera se pone al revés, con el rojo arriba, cuando el país está en guerra.','Kumusta','filipino','Peso filipino'],
+ ['GE','Georgia','Tiflis','AS','Su alfabeto es único en el mundo, con letras redondeadas, y allí se hallaron restos humanos de hace 1,8 millones de años.','Gamarjoba','georgiano','Lari'],
+ ['IN','India','Nueva Delhi','AS','El ajedrez nació allí hace unos 1.500 años, con un juego llamado chaturanga.','Namaste','hindi','Rupia india'],
+ ['ID','Indonesia','Yakarta','AS','Tiene más de 17.000 islas y allí viven los dragones de Komodo, los lagartos más grandes del mundo. Está construyendo una nueva capital, Nusantara.','Selamat pagi','indonesio','Rupia indonesia'],
+ ['IQ','Irak','Bagdad','AS','Allí estaba Mesopotamia, entre los ríos Tigris y Éufrates, donde se inventó una de las primeras escrituras, hace más de 5.000 años.','Marhaba','árabe','Dinar iraquí'],
+ ['IR','Irán','Teherán','AS','Antes se llamaba Persia, y allí se tejen alfombras famosas en todo el mundo; algunas tardan años en terminarse.','Salam','persa','Rial iraní'],
+ ['IL','Israel','Jerusalén','AS','Allí está el mar Muerto, tan salado que flotas sin esfuerzo; su orilla es el punto más bajo en tierra firme del planeta.','Shalom','hebreo','Nuevo séquel'],
+ ['JP','Japón','Tokio','AS','Sus trenes bala viajan a más de 300 km/h y casi nunca llegan tarde: el retraso promedio es de menos de un minuto.','Konnichiwa','japonés','Yen'],
+ ['JO','Jordania','Amán','AS','Allí está Petra, una ciudad tallada en roca rosada hace más de 2.000 años, una de las 7 nuevas maravillas del mundo.','Marhaba','árabe','Dinar jordano'],
+ ['KZ','Kazajistán','Astaná','AS','Es el país sin salida al mar más grande del mundo, y desde allí despegó Yuri Gagarin, el primer ser humano en viajar al espacio.','Sälem','kazajo','Tenge'],
+ ['KG','Kirguistán','Biskek','AS','Casi todo el país son montañas, y su lago Issyk-Kul nunca se congela aunque esté rodeado de nieve.','Salamatsyzby','kirguís','Som kirguís'],
+ ['KW','Kuwait','Kuwait','AS','Su moneda, el dinar kuwaití, es la moneda más valiosa del mundo.','Marhaba','árabe','Dinar kuwaití'],
+ ['LA','Laos','Vientián','AS','Tiene la misteriosa Llanura de las Jarras, con cientos de jarrones gigantes de piedra de hace unos 2.000 años.','Sabaidee','lao','Kip'],
+ ['LB','Líbano','Beirut','AS','Su bandera tiene un cedro, un árbol de sus montañas que los antiguos fenicios usaban para construir barcos.','Marhaba','árabe','Libra libanesa'],
+ ['MY','Malasia','Kuala Lumpur','AS','Allí crece la Rafflesia, la flor más grande del mundo, y están las Torres Petronas, que fueron los edificios más altos del planeta.','Apa khabar','malayo','Ringgit'],
+ ['MV','Maldivas','Malé','AS','Es el país más bajo del mundo: en promedio está solo 1,5 metros sobre el nivel del mar.','','','Rufiyaa'],
+ ['MN','Mongolia','Ulán Bator','AS','Ulán Bator es la capital más fría del mundo, y en Mongolia hay más caballos que personas.','Sain baina uu','mongol','Tugrik'],
+ ['NP','Nepal','Katmandú','AS','Su bandera es la única del mundo que no es rectangular, y allí está el Everest, la montaña más alta (8.849 m).','Namaste','nepalí','Rupia nepalí'],
+ ['OM','Omán','Mascate','AS','Es famoso por el incienso, una resina perfumada que se comercia desde hace miles de años.','Marhaba','árabe','Rial omaní'],
+ ['PK','Pakistán','Islamabad','AS','Allí está el K2, la segunda montaña más alta del mundo, con 8.611 metros.','Assalam o alaikum','urdu','Rupia pakistaní'],
+ ['SG','Singapur','Singapur','AS','Todo el país es una sola ciudad, y allí está prohibido vender chicle.','Hello','inglés','Dólar de Singapur'],
+ ['SY','Siria','Damasco','AS','Damasco es una de las ciudades habitadas más antiguas del mundo: tiene miles de años de historia.','Marhaba','árabe','Libra siria'],
+ ['LK','Sri Lanka','Sri Jayawardenapura Kotte','AS','Antes se llamaba Ceilán y es uno de los mayores productores de té del mundo. Su ciudad más grande es Colombo.','Ayubowan','cingalés','Rupia de Sri Lanka'],
+ ['TJ','Tayikistán','Dusambé','AS','Más del 90 % de su territorio son montañas, ¡algunas de más de 7.000 metros!','Salom','tayiko','Somoni'],
+ ['TH','Tailandia','Bangkok','AS','El nombre completo de Bangkok en tailandés es larguísimo: ¡el nombre de ciudad más largo del mundo!','Sawasdee','tailandés','Baht'],
+ ['TL','Timor Oriental','Dili','AS','Se independizó en 2002 y fue el primer país nuevo del siglo XXI.','Bondia','tetún','Dólar estadounidense'],
+ ['TM','Turkmenistán','Asjabad','AS','Allí está la "Puerta del Infierno", un enorme cráter de gas que lleva ardiendo desde 1971.','Salam','turcomano','Manat turcomano'],
+ ['TR','Turquía','Ankara','AS','Su ciudad más famosa, Estambul, está en dos continentes a la vez: Europa y Asia. ¡Pero la capital es Ankara!','Merhaba','turco','Lira turca'],
+ ['UZ','Uzbekistán','Taskent','AS','Por allí pasaba la Ruta de la Seda, y su ciudad de Samarcanda tiene edificios con cúpulas azules de hace 600 años.','Assalomu alaykum','uzbeko','Som uzbeko'],
+ ['VN','Vietnam','Hanói','AS','Es el segundo mayor productor de café del mundo, solo superado por Brasil.','Xin chào','vietnamita','Dong'],
+ ['YE','Yemen','Saná','AS','En su isla de Socotra crece el árbol de sangre de dragón, con forma de paraguas y savia roja.','Marhaba','árabe','Rial yemení'],
+ // ======================= EUROPA (45) =======================
+ ['AL','Albania','Tirana','EU','Tradicionalmente, para decir "sí" mueven la cabeza de lado a lado, ¡y para decir "no" asienten!','Përshëndetje','albanés','Lek'],
+ ['DE','Alemania','Berlín','EU','Allí se inventaron los ositos de goma, en 1922, y tiene más de 1.500 tipos de salchichas.','Hallo','alemán','Euro'],
+ ['AD','Andorra','Andorra la Vieja','EU','Está entre España y Francia, en los Pirineos, y no tiene aeropuerto ni tren.','','','Euro'],
+ ['AT','Austria','Viena','EU','Viena fue el hogar de Mozart, y su zoológico, abierto en 1752, es el más antiguo del mundo.','Servus','alemán austríaco','Euro'],
+ ['BE','Bélgica','Bruselas','EU','Allí nacieron los cómics de Tintín y de los Pitufos, y es famosa por su chocolate y sus waffles.','Goeiedag','neerlandés belga','Euro'],
+ ['BY','Bielorrusia','Minsk','EU','Tiene uno de los últimos bosques primitivos de Europa, Białowieża, donde vive el bisonte europeo.','Privet','ruso','Rublo bielorruso'],
+ ['BA','Bosnia y Herzegovina','Sarajevo','EU','En Mostar está el Puente Viejo, desde donde valientes saltan al río desde unos 20 metros de altura.','Zdravo','bosnio','Marco convertible'],
+ ['BG','Bulgaria','Sofía','EU','Allí también mueven la cabeza de lado a lado para decir "sí", y es famosa por su yogur y sus campos de rosas.','Zdravei','búlgaro','Euro'],
+ ['CY','Chipre','Nicosia','EU','Según la mitología griega, allí nació la diosa Afrodita, de la espuma del mar.','Yassou','griego','Euro'],
+ ['HR','Croacia','Zagreb','EU','La corbata se inventó allí: viene de los pañuelos que usaban los soldados croatas hace casi 400 años.','Bok','croata','Euro'],
+ ['DK','Dinamarca','Copenhague','EU','Allí se inventaron los bloques LEGO: su nombre viene de "leg godt", que significa "juega bien".','Hej','danés','Corona danesa'],
+ ['SK','Eslovaquia','Bratislava','EU','Tiene muchísimos castillos y ruinas de castillos para un país tan pequeño: ¡más de 180!','Ahoj','eslovaco','Euro'],
+ ['SI','Eslovenia','Liubliana','EU','Más de la mitad del país es bosque, y en sus cuevas vive el proteo, un anfibio ciego al que llaman "pez humano".','Živijo','esloveno','Euro'],
+ ['ES','España','Madrid','EU','En Madrid está Sobrino de Botín, abierto desde 1725: el restaurante más antiguo del mundo que sigue funcionando.','Hola','español','Euro'],
+ ['EE','Estonia','Tallin','EU','Allí se creó Skype, y casi todos los trámites del gobierno se pueden hacer por internet.','Tere','estonio','Euro'],
+ ['FI','Finlandia','Helsinki','EU','Tiene unos 188.000 lagos y alrededor de 3 millones de saunas para 5,5 millones de personas.','Hei','finés','Euro'],
+ ['FR','Francia','París','EU','Es el país más visitado del mundo, y la Torre Eiffel crece unos 15 cm en verano porque el metal se dilata con el calor.','Bonjour','francés','Euro'],
+ ['GR','Grecia','Atenas','EU','Allí nacieron los Juegos Olímpicos, hace más de 2.700 años, en la ciudad de Olimpia.','Yassou','griego','Euro'],
+ ['HU','Hungría','Budapest','EU','Allí se inventó el cubo de Rubik, en 1974, por Ernő Rubik.','Szia','húngaro','Forinto'],
+ ['IE','Irlanda','Dublín','EU','Halloween nació allí, de una antigua fiesta celta llamada Samhain.','Dia duit','irlandés','Euro'],
+ ['IS','Islandia','Reikiavik','EU','No hay mosquitos, y gran parte de su energía sale del calor de volcanes y aguas termales.','Halló','islandés','Corona islandesa'],
+ ['IT','Italia','Roma','EU','Dentro de Roma hay otro país entero: el Vaticano, el país más pequeño del mundo.','Ciao','italiano','Euro'],
+ ['LV','Letonia','Riga','EU','Riga dice ser la ciudad donde se decoró el primer árbol de Navidad, en 1510.','Sveiki','letón','Euro'],
+ ['LI','Liechtenstein','Vaduz','EU','Es uno de los mayores fabricantes de dientes postizos del mundo, y no tiene aeropuerto.','Grüezi','alemán suizo','Franco suizo'],
+ ['LT','Lituania','Vilna','EU','Su idioma es uno de los más antiguos de Europa que todavía se habla, y el baloncesto es casi una religión allí.','Labas','lituano','Euro'],
+ ['LU','Luxemburgo','Luxemburgo','EU','Fue el primer país del mundo en hacer gratis todo su transporte público, en 2020.','Moien','luxemburgués','Euro'],
+ ['MK','Macedonia del Norte','Skopie','EU','El lago Ohrid es uno de los lagos más antiguos de Europa: tiene más de un millón de años.','Zdravo','macedonio','Denar'],
+ ['MT','Malta','La Valeta','EU','Tiene templos de piedra más antiguos que las pirámides de Egipto y que Stonehenge.','Bonġu','maltés','Euro'],
+ ['MD','Moldavia','Chisináu','EU','El 1 de marzo celebran el Mărțișor, regalando cintitas rojas y blancas para recibir la primavera.','Bună','rumano','Leu moldavo'],
+ ['MC','Mónaco','Mónaco','EU','Es el segundo país más pequeño del mundo, y cada año sus calles se convierten en una pista de Fórmula 1.','Bonjour','francés','Euro'],
+ ['ME','Montenegro','Podgorica','EU','Su nombre significa "montaña negra", y tiene el cañón del río Tara, uno de los más profundos de Europa.','Zdravo','montenegrino','Euro'],
+ ['NO','Noruega','Oslo','EU','En el norte, durante el verano, el sol no se oculta en semanas: se llama "sol de medianoche".','Hei','noruego','Corona noruega'],
+ ['NL','Países Bajos','Ámsterdam','EU','Hay más bicicletas que personas, y una gran parte del país está por debajo del nivel del mar.','Hoi','neerlandés','Euro'],
+ ['PL','Polonia','Varsovia','EU','Allí nació Marie Curie, la primera persona en ganar dos premios Nobel.','Cześć','polaco','Esloti'],
+ ['PT','Portugal','Lisboa','EU','Es el mayor productor de corcho del mundo: sale de la corteza de un árbol llamado alcornoque.','Olá','portugués','Euro'],
+ ['GB','Reino Unido','Londres','EU','El metro de Londres, inaugurado en 1863, es el más antiguo del mundo.','Hello','inglés','Libra esterlina'],
+ ['CZ','Chequia','Praga','EU','En Praga hay un reloj astronómico de 1410 que todavía funciona: ¡uno de los más antiguos del mundo!','Ahoj','checo','Corona checa'],
+ ['RO','Rumania','Bucarest','EU','El castillo de Bran es famoso como el "castillo de Drácula", y en Bucarest está uno de los edificios más pesados del mundo.','Bună','rumano','Leu rumano'],
+ ['RU','Rusia','Moscú','EU','Es el país más grande del mundo: tiene 11 husos horarios, así que cuando en un lado amanece, en otro es de noche.','Privet','ruso','Rublo ruso'],
+ ['SM','San Marino','San Marino','EU','Es la república más antigua del mundo que sigue existiendo: según la tradición, se fundó en el año 301.','Ciao','italiano','Euro'],
+ ['RS','Serbia','Belgrado','EU','Nikola Tesla, el inventor de la corriente alterna que llega a nuestros enchufes, era de origen serbio.','Zdravo','serbio','Dinar serbio'],
+ ['SE','Suecia','Estocolmo','EU','Allí nacieron IKEA y Minecraft, y cada invierno construyen un hotel hecho completamente de hielo.','Hej','sueco','Corona sueca'],
+ ['CH','Suiza','Berna','EU','Su bandera es cuadrada, como la del Vaticano, y tiene cuatro idiomas oficiales.','Grüezi','alemán suizo','Franco suizo'],
+ ['UA','Ucrania','Kiev','EU','Es el país más grande que está completamente dentro de Europa, y sus campos de girasoles son de los más grandes del mundo.','Pryvit','ucraniano','Grivna'],
+ ['VA','Vaticano','Ciudad del Vaticano','EU','Es el país más pequeño del mundo: mide menos de medio kilómetro cuadrado y está dentro de Roma.','Salve','latín','Euro'],
+ // ======================= OCEANÍA (14) =======================
+ ['AU','Australia','Canberra','OC','La Gran Barrera de Coral es la estructura más grande del mundo hecha por seres vivos: ¡se ve desde el espacio!','G\'day','inglés australiano','Dólar australiano'],
+ ['FJ','Fiyi','Suva','OC','Está formado por más de 300 islas, y su capital está en la isla más grande, Viti Levu.','Bula','fiyiano','Dólar fiyiano'],
+ ['KI','Kiribati','Tarawa','OC','Es el único país que está en los cuatro hemisferios a la vez: norte, sur, este y oeste.','Mauri','kiribatiano','Dólar australiano'],
+ ['MH','Islas Marshall','Majuro','OC','Sus antiguos navegantes hacían mapas del mar con palitos y conchas para viajar entre más de 1.000 islas.','Iakwe','marshalés','Dólar estadounidense'],
+ ['SB','Islas Salomón','Honiara','OC','Allí está Rennell, el atolón de coral elevado más grande del mundo, con un enorme lago en su interior.','Hello','inglés','Dólar de las Islas Salomón'],
+ ['FM','Micronesia','Palikir','OC','En la isla de Yap usaban como dinero enormes ruedas de piedra, ¡algunas más grandes que un auto!','Hello','inglés','Dólar estadounidense'],
+ ['NR','Nauru','Yaren','OC','Es el país insular más pequeño del mundo: puedes darle la vuelta completa en auto en unos 20 minutos.','Hello','inglés','Dólar australiano'],
+ ['NZ','Nueva Zelanda','Wellington','OC','Fue el primer país en dar el voto a las mujeres, en 1893, y hay unas 5 ovejas por cada persona.','Kia ora','maorí','Dólar neozelandés'],
+ ['PW','Palaos','Ngerulmud','OC','Tiene un lago lleno de medusas doradas que casi no pican, donde la gente puede nadar entre ellas.','Alii','palauano','Dólar estadounidense'],
+ ['PG','Papúa Nueva Guinea','Port Moresby','OC','Allí se hablan más de 800 idiomas: es el país con más lenguas del mundo.','Hello','inglés','Kina'],
+ ['WS','Samoa','Apia','OC','En 2011 se saltó un día entero, el 30 de diciembre, para cambiar de lado de la línea internacional de cambio de fecha.','Talofa','samoano','Tala'],
+ ['TO','Tonga','Nukualofa','OC','Es el único reino del Pacífico que nunca fue colonia de otro país.','Mālō e lelei','tongano','Paʻanga'],
+ ['TV','Tuvalu','Funafuti','OC','Es uno de los países más pequeños del mundo y gana dinero vendiendo su dominio de internet ".tv".','Talofa','tuvaluano','Dólar australiano'],
+ ['VU','Vanuatu','Port Vila','OC','Tiene una oficina de correos bajo el agua, donde puedes bucear y enviar postales impermeables.','Halo','bislama','Vatu']
 ];
+
+const MAP = {"P":{"FJ":"M994,345L994,344L995,345L994,347L992,347L991,347L991,345L992,344ZM1000,341L998,342L996,343L996,342L997,341L998,341L1000,340L1000,340L1000,341ZM0,340L0,340L0,340L1,340L1,341L0,341L0,341L0,340Z","TZ":"M595,291L596,291L606,298L606,299L610,303L609,307L609,309L611,310L611,311L610,313L610,314L610,315L611,317L612,320L613,321L611,323L607,324L606,324L605,325L603,325L602,326L599,325L597,325L596,321L595,319L594,318L592,318L590,317L588,316L587,315L586,315L585,311L583,309L583,307L583,305L582,302L584,302L585,301L586,299L586,298L586,297L586,297L586,295L586,295L587,293L586,291L587,291L590,291Z","EH":"M477,197L477,198L476,198L476,203L467,203L467,211L465,212L464,213L464,218L454,218L453,219L453,218L453,218L459,217L460,216L461,215L462,210L466,207L467,203L468,202L469,200L471,199L472,200L474,200L474,199L476,199L476,197Z","CA":"M196,128L195,128L192,125L191,124L188,122L188,120L190,118L187,116L188,114L187,112L188,110L190,108L192,107L189,105L189,101L189,99L188,98L188,96L188,95L184,96L181,98L180,96L180,94L178,93L176,93L191,77L201,66L204,67L206,68L208,69L211,68L215,67L217,67L222,66L226,65L226,66L228,66L230,64L231,65L233,67L237,65L235,67L238,67L240,66L242,66L245,67L249,68L251,69L254,69L255,70L251,71L255,72L261,72L263,71L264,73L267,72L266,70L268,69L271,69L273,69L274,70L275,71L278,71L281,72L284,72L287,72L288,70L291,70L293,71L292,73L294,71L296,71L299,68L298,67L296,65L298,62L302,61L305,61L306,62L307,65L304,67L307,67L306,70L310,68L311,70L309,72L310,73L314,71L317,69L319,66L322,66L325,67L327,68L326,69L324,71L324,72L323,74L318,76L315,76L313,75L311,77L308,79L306,80L303,82L299,82L297,84L296,86L293,86L289,88L285,92L282,94L280,97L283,98L283,101L283,103L286,102L290,104L292,105L293,106L296,107L298,108L301,109L304,109L302,112L302,115L302,118L305,121L307,120L309,117L310,112L309,110L313,109L317,107L319,105L320,103L319,100L318,98L322,95L322,92L323,87L325,87L329,88L331,88L333,87L335,88L337,90L337,91L341,91L340,94L339,97L341,98L342,100L346,98L350,95L352,93L352,96L354,100L355,103L354,105L356,107L358,109L362,110L363,110L363,113L365,114L365,115L365,118L363,119L360,120L356,122L352,124L348,125L343,124L339,124L337,124L334,126L330,128L325,132L322,135L324,134L329,130L335,128L339,127L341,129L338,131L338,134L338,137L341,138L345,138L348,134L348,137L349,138L346,140L340,142L337,143L333,145L331,145L332,143L337,140L333,140L330,140L329,139L330,134L329,133L328,134L327,133L324,135L323,138L321,139L320,140L319,140L319,141L314,141L310,141L309,141L306,144L305,144L304,145L302,145L299,145L298,146L298,146L298,147L298,148L294,149L291,150L288,152L287,152L286,151L286,151L286,150L287,149L289,147L290,145L291,143L291,140L289,138L290,138L289,137L289,137L288,137L289,136L288,136L287,136L288,136L287,136L287,135L286,134L284,133L282,131L280,130L278,131L277,131L274,130L272,131L270,130L267,129L266,129L265,129L266,127L265,127L264,128L259,128L251,128L242,128L235,128L227,128L220,128L212,128L210,128L203,128ZM310,87L313,86L316,86L315,86L312,88L310,88ZM336,58L334,57L335,56L336,56L340,56L343,57L343,58L341,58L339,58L336,58ZM318,88L319,87L320,87L321,88L319,89L318,89L318,88ZM311,52L309,53L307,53L305,53L307,51L310,51L311,52ZM316,46L315,46L312,46L312,45L316,45L317,46ZM313,43L315,44L313,45L310,45L309,45L309,44L310,43L312,43ZM321,54L318,54L313,53L314,51L315,50L313,49L310,49L308,48L310,47L314,47L315,48L319,48L320,49L319,50L321,50L321,51L324,51L327,51L330,51L335,50L338,51L339,52L339,53L337,53L334,54L332,54L325,54ZM284,45L286,45L284,46L280,46L278,46L280,45ZM286,43L288,43L285,44L282,44L282,44L285,43ZM364,121L362,123L360,125L362,124L363,125L362,126L364,127L365,126L368,127L366,130L368,129L368,131L368,133L367,135L366,136L364,135L365,132L365,132L361,135L360,135L362,133L360,132L357,133L352,132L352,132L354,130L353,130L355,128L359,123L361,121L364,120L365,120ZM315,79L317,80L319,81L318,83L320,82L321,83L318,84L315,84L315,82L312,84L308,85L308,84L305,84L307,82L309,80L311,78L313,78L312,79L314,79ZM337,59L340,58L343,60L345,61L345,62L349,61L351,63L355,64L356,65L357,68L353,69L357,71L360,72L362,74L365,74L364,76L359,80L356,78L354,76L351,76L350,78L352,79L354,81L355,81L355,84L353,86L351,86L346,83L348,86L350,88L350,89L344,87L340,86L338,84L339,83L337,82L334,81L334,81L327,82L326,81L328,79L332,79L337,78L337,77L338,76L342,73L342,72L342,71L339,70L336,69L337,68L336,66L334,66L333,65L332,66L327,66L320,66L316,65L313,65L312,64L315,62L312,62L313,60L316,57L319,56L325,56L322,57L323,59L326,57L332,56L334,58L332,60ZM308,55L312,55L315,55L311,58L308,58L304,60L302,60L302,58L303,56L305,55ZM255,50L261,48L267,46L270,46L273,46L270,48L268,49L266,49L261,50L258,50ZM181,112L184,112L181,116L181,118L180,118L180,117L180,115L179,114L180,113L180,112ZM298,42L301,42L305,43L306,44L306,45L303,45L300,44L296,44L299,43L297,43ZM193,130L192,130L188,129L188,127L187,126L187,125L185,125L185,123L185,122L187,123L189,124L191,124L191,125L191,127L193,128ZM254,54L256,54L261,55L262,55L264,56L260,57L254,59L249,61L248,62L242,63L242,62L238,61L240,60L243,58L247,56L246,54ZM285,50L287,50L289,50L288,51L286,52L279,53L272,54L269,54L270,53L275,52L266,52L263,52L269,49L271,49L276,49L278,51L281,51L281,49L283,48L285,48L285,49ZM281,57L283,58L282,61L281,63L283,64L286,66L285,67L282,67L282,68L281,69L277,69L274,68L271,68L267,69L261,69L257,70L257,68L254,68L252,68L252,66L253,66L257,65L260,65L263,65L259,64L255,64L252,64L251,63L257,62L254,62L251,61L254,59L257,58L264,57L265,57L263,59L269,58L270,59L274,58L275,59L275,61L276,60L277,57L279,57ZM293,58L292,57L295,55L297,56L301,56L301,56L298,58L301,59L298,61L294,62L292,62L292,61L288,59L289,58ZM282,56L285,56L286,57L283,58L281,56ZM305,48L306,49L305,50L302,52L299,53L297,52L298,51L295,51L296,49L298,49L302,48L305,48ZM319,39L321,38L323,38L323,37L327,37L328,39L331,39L334,39L334,41L335,42L332,42L327,44L323,44L320,44L319,43L319,42L321,42L318,42L317,41L316,40ZM330,36L334,36L336,35L340,35L343,34L346,34L347,35L350,34L352,34L356,33L362,33L362,34L368,33L372,33L375,33L380,34L384,34L387,34L386,35L381,36L376,36L374,37L378,37L373,38L369,39L364,41L360,41L358,41L352,42L355,42L353,42L354,44L352,44L348,45L346,46L343,47L343,47L346,47L346,48L340,49L335,49L329,49L326,49L323,49L323,47L327,47L328,45L329,45L333,46L332,44L329,44L332,43L336,42L337,42L335,41L335,40L340,40L342,40L345,39L341,39L335,39L332,38L331,37L330,37ZM337,73L335,74L333,74L333,72L335,71L337,70L338,71L338,72ZM295,67L296,68L294,69L292,68L290,69L288,67L290,66L292,65L294,66L295,67ZM341,125L342,125L345,126L347,127L347,128L346,128L343,127ZM340,134L340,136L342,136L344,136L343,137L342,138L339,136L338,135Z","US":"M196,128L203,128L210,128L212,128L220,128L227,128L235,128L242,128L251,128L259,128L264,128L265,127L266,127L265,129L266,129L267,129L270,130L272,131L274,130L277,131L278,131L280,130L282,131L284,133L286,134L287,135L287,136L288,136L287,136L288,136L289,136L288,137L289,137L289,137L290,138L289,138L291,140L291,143L290,145L289,147L287,149L286,150L286,151L286,151L287,152L288,152L291,150L294,149L298,148L298,147L298,146L298,146L299,145L302,145L304,145L305,144L306,144L309,141L310,141L314,141L319,141L319,140L320,140L321,139L323,138L324,135L327,133L328,134L329,133L330,134L329,139L330,140L330,141L327,143L324,144L321,145L319,147L319,148L318,149L319,151L320,151L320,150L320,151L320,152L318,152L317,152L315,153L314,153L312,153L310,154L314,153L314,154L310,155L309,155L309,155L308,155L309,156L307,158L305,160L305,160L304,159L304,159L304,160L304,161L304,162L303,163L301,166L301,166L302,164L301,162L301,160L300,161L300,163L299,163L300,164L300,167L300,167L300,168L300,171L298,174L295,175L293,177L291,177L290,178L289,179L286,181L284,183L282,185L281,187L281,190L282,192L282,195L282,196L283,200L282,202L282,203L281,205L280,206L279,205L278,204L278,203L277,200L276,198L276,197L277,194L276,193L275,190L274,189L271,191L270,191L269,189L268,188L265,189L262,188L260,189L259,189L259,190L259,191L259,192L259,192L258,192L257,193L255,192L253,191L251,191L249,190L247,191L245,191L242,194L239,195L237,197L236,198L235,200L235,202L235,203L234,203L233,203L231,202L230,200L230,198L229,196L229,194L228,192L226,190L224,190L222,193L220,192L218,191L218,189L218,188L217,186L216,185L215,184L210,184L210,185L208,185L202,185L197,183L193,181L194,181L190,181L187,181L187,180L186,178L185,177L185,176L184,176L183,175L181,175L180,175L181,173L179,169L179,165L179,164L179,163L178,160L178,158L178,156L180,153L181,150L181,148L184,145L185,142L187,139L189,135L190,132L190,131L190,130L193,131L193,134L194,133L195,131ZM71,222L72,222L72,223L72,224L72,224L71,225L70,225L70,226L69,225L69,225L69,223L69,223L70,222L70,222L70,221L70,222ZM70,220L70,220L69,220L69,220L68,220L68,219L69,219L70,219ZM69,219L68,219L67,219L67,218ZM66,217L66,217L66,218L66,218L66,218L65,218L65,217L65,217ZM62,215L62,216L62,216L61,216L61,215L62,215ZM118,93L119,93L119,95L117,95L116,94L115,94ZM142,100L143,101L143,101L140,103L137,104L136,103L137,102L140,101ZM201,66L191,77L176,93L178,93L180,94L180,96L181,98L184,96L188,95L188,96L188,98L189,99L189,101L189,105L192,107L190,108L188,110L188,109L186,108L187,105L186,103L187,100L185,100L181,100L179,99L177,96L175,95L172,94L169,94L165,93L164,92L160,92L159,94L158,95L154,95L152,96L148,97L150,95L153,92L157,91L157,90L152,92L149,94L144,96L144,98L140,100L136,101L133,102L131,103L126,105L124,106L121,108L119,107L116,108L113,109L110,110L105,111L105,111L109,109L112,108L116,107L119,106L122,105L127,103L128,103L130,102L133,99L135,97L132,98L132,98L129,99L129,97L128,99L128,97L125,98L123,98L125,96L126,95L126,94L122,95L122,93L121,93L122,91L122,90L125,88L128,87L130,85L132,85L133,85L137,84L138,84L141,83L142,82L141,81L144,80L142,80L139,81L138,82L137,81L133,81L131,81L131,79L130,78L135,77L141,75L143,75L141,77L146,77L146,75L144,74L144,72L144,71L142,70L145,69L148,69L153,67L155,66L158,65L161,64L166,63L168,63L173,62L175,63L175,64L177,63L180,63L180,64L182,65L185,64L188,65L192,65L193,66L197,65L199,66ZM116,83L117,84L119,83L120,84L122,85L121,85L119,86L118,85L117,84L115,85L115,84Z","KZ":"M716,127L715,129L713,130L714,133L713,134L708,133L708,139L707,140L703,141L707,147L705,147L706,149L704,149L703,148L699,147L694,147L694,148L690,146L688,147L688,149L684,148L682,148L682,150L681,150L678,152L677,155L677,155L675,153L672,153L671,151L670,150L669,147L665,145L661,145L658,146L655,143L653,141L648,139L648,139L642,141L644,153L643,153L641,150L639,149L636,150L635,151L635,150L635,149L634,148L631,147L630,144L628,143L628,142L630,142L630,140L632,139L634,140L634,137L633,135L631,135L628,134L626,136L623,136L622,136L622,134L620,132L618,132L616,130L616,128L616,127L617,123L620,125L620,123L624,120L628,120L634,122L637,123L639,122L643,122L646,123L647,122L650,122L651,121L646,119L648,117L647,116L649,116L647,113L648,112L656,111L657,111L663,109L664,108L669,109L671,112L673,111L677,112L677,114L679,114L684,111L684,112L688,114L696,122L697,121L701,122L704,122L706,122L708,124L710,125L711,126L714,125Z","UZ":"M644,153L642,141L648,139L648,139L653,141L655,143L658,146L661,145L665,145L669,147L670,150L671,151L672,153L675,153L677,155L677,155L678,152L681,150L682,150L683,150L681,152L684,153L685,152L689,154L686,156L684,156L683,156L682,155L682,154L679,155L679,157L678,158L676,158L676,160L678,161L679,163L678,166L676,166L674,166L674,164L670,162L667,161L665,159L662,157L660,153L659,153L656,153L655,152L654,150L650,148L648,150L646,151L647,153Z","PG":"M896,296L901,298L906,300L908,302L910,303L910,305L914,307L915,309L912,309L913,312L915,314L917,317L918,317L918,318L920,319L919,320L922,321L921,322L920,322L919,321L917,321L914,320L912,318L911,317L909,314L906,312L903,313L902,314L902,317L899,318L898,317L895,317L896,307ZM929,299L930,300L930,302L929,303L929,301L928,300L927,299L925,297L923,296L924,296L926,297L927,297L928,298ZM925,307L923,307L922,308L920,308L918,307L916,306L917,305L919,306L921,305L921,304L922,304L922,306L923,305L924,304L926,303L926,301L927,301L928,302L928,303L927,305L925,306ZM935,305L935,306L937,308L938,309L937,310L937,310L935,309L934,307L934,304L934,304Z","ID":"M896,296L896,307L895,317L893,315L890,314L889,315L886,315L887,312L889,311L888,308L887,305L882,302L880,302L876,299L875,301L874,301L873,300L873,298L871,297L874,296L876,296L876,295L872,295L871,293L868,292L867,291L871,290L872,289L877,290L877,291L878,297L881,298L883,295L886,293L889,293L891,294L893,295ZM850,316L850,317L850,318L848,321L846,321L845,321L846,320L847,318ZM877,310L876,308L877,306L878,305L878,306L878,308ZM831,274L830,277L832,280L831,282L835,285L831,285L830,287L830,290L828,292L828,296L826,301L826,299L823,301L822,299L820,299L818,298L815,299L814,297L812,297L810,297L809,293L808,292L807,289L806,286L807,283L808,281L809,283L811,285L813,284L814,285L816,283L817,283L820,284L822,283L824,278L825,277L825,274L829,274ZM864,297L867,298L868,300L865,299L863,298L861,299L859,299L860,297ZM856,300L855,299L854,298L857,298L858,299ZM860,280L860,282L862,283L862,284L862,287L860,286L860,288L861,290L860,290L859,288L858,284L859,282ZM846,285L849,285L852,282L852,283L850,286L848,287L845,286L840,286L838,287L838,289L840,292L842,291L847,290L847,291L845,291L844,292L842,294L844,298L844,299L846,303L846,305L844,306L843,305L845,302L842,303L841,302L842,301L840,299L840,296L838,297L838,301L838,306L836,306L835,305L836,302L836,299L835,299L834,297L835,295L835,292L837,287L837,286L840,283L842,284ZM837,321L833,319L836,318L837,319L838,320L838,321ZM840,315L842,315L845,314L844,316L840,317L836,316L836,315L838,314ZM831,315L833,314L834,316L830,317L828,317L827,317L828,315L830,315L830,314ZM804,308L805,310L810,310L811,309L816,310L817,312L821,313L824,315L821,316L818,315L815,315L813,315L810,314L807,313L805,312L804,313L799,311L798,310L796,310L798,307L801,307L803,308ZM793,291L794,293L795,295L797,295L798,297L797,302L797,307L794,307L792,304L788,301L787,299L785,297L784,294L782,290L779,287L778,284L777,282L775,280L773,277L771,275L768,271L768,270L769,270L774,270L776,274L779,276L780,277L783,281L786,281L788,283L790,286L792,287L791,290L792,291Z","AR":"M334,458L335,460L337,462L341,464L344,465L344,466L342,466L340,465L339,465L336,465ZM345,386L345,389L345,392L345,395L345,396L345,398L345,400L349,403L349,405L351,406L351,408L349,412L346,414L340,415L338,414L338,416L338,419L339,420L338,421L335,422L333,421L332,422L333,425L335,426L336,425L337,426L335,427L334,429L334,433L334,434L332,434L330,436L330,438L333,441L336,441L336,444L333,446L333,450L331,451L330,452L332,456L335,458L333,457L331,457L325,456L323,455L323,452L321,452L320,451L318,448L320,447L320,445L319,443L320,440L319,436L318,434L319,434L319,432L317,432L318,430L316,429L315,425L316,425L314,421L314,417L314,415L315,413L314,410L313,407L314,405L314,402L315,399L314,396L313,396L311,390L312,387L311,383L312,380L313,377L315,375L314,374L314,373L313,367L316,366L316,362L316,362L318,359L322,359L323,362L324,359L327,359L328,360L334,365L336,366L339,368L342,370L343,371L341,376L344,377L347,377L349,377L351,374L351,371L352,371L354,373L354,375L352,377L351,378L348,382Z","CL":"M334,458L336,465L339,465L340,465L340,467L338,468L337,467L335,467L333,466L331,466L327,464L324,462L319,459L321,460L326,462L329,463L330,461L330,459L332,458ZM307,345L309,347L309,349L311,351L310,354L312,358L314,362L316,362L316,362L316,366L313,367L314,373L314,374L315,375L313,377L312,380L311,383L312,387L311,390L313,396L314,396L315,399L314,402L314,405L313,407L314,410L315,413L314,415L314,417L314,421L316,425L315,425L316,429L318,430L317,432L319,432L319,434L318,434L319,436L320,440L319,443L320,445L320,447L318,448L320,451L321,452L323,452L323,455L325,456L331,457L333,457L331,457L330,458L329,459L329,462L328,462L325,461L322,459L318,457L316,455L316,453L314,451L312,446L312,443L314,440L310,440L312,437L311,431L314,432L313,426L311,425L312,429L310,429L310,424L309,418L309,416L308,413L307,409L308,409L308,403L309,398L309,393L308,388L308,386L307,382L308,378L307,371L307,365L307,357L306,352L305,347L307,346Z","CD":"M582,302L583,305L583,307L583,309L585,311L586,315L585,314L581,315L581,315L580,317L580,319L580,323L579,326L580,326L582,328L583,327L583,331L581,331L580,329L579,327L576,327L576,325L574,326L572,326L571,324L569,324L568,324L568,323L567,323L566,323L564,323L563,323L562,324L562,320L561,319L561,317L562,315L561,313L561,311L558,311L558,310L556,310L556,311L554,311L554,313L553,314L552,313L551,314L549,314L548,312L547,311L547,309L546,307L538,307L537,307L536,307L535,307L534,306L535,306L535,305L535,304L536,303L537,303L538,302L540,302L540,303L541,304L543,302L544,300L545,299L545,296L546,293L547,292L549,290L550,289L550,288L550,287L550,285L550,282L551,280L552,278L552,276L552,274L553,272L555,271L557,272L559,273L561,274L563,274L564,272L564,272L565,273L569,271L570,272L571,271L571,271L572,270L574,271L576,271L577,270L579,273L580,274L581,273L582,273L583,273L584,274L587,276L587,280L588,280L587,282L586,282L585,284L584,286L584,288L583,289L583,292L582,293L582,295L582,295L582,297L582,298Z","SO":"M617,293L615,290L615,278L618,275L618,274L620,274L623,271L626,271L634,261L636,259L637,257L637,255L637,252L637,250L637,250L638,250L639,250L640,250L642,248L643,248L643,249L643,251L643,253L642,254L642,258L640,261L639,265L636,270L634,274L631,278L628,281L624,284L621,287L618,291L618,292Z","KE":"M610,303L606,299L606,298L596,291L595,291L595,287L596,286L597,284L598,281L597,278L597,276L596,274L597,272L599,270L601,270L601,272L602,273L604,273L607,276L608,276L609,276L609,276L611,276L612,275L615,274L616,275L618,275L615,278L615,290L617,293L615,294L614,296L613,296L613,298L612,299L611,302Z","SD":"M569,261L567,259L566,258L566,257L566,256L566,255L564,253L564,251L564,250L563,250L563,248L562,246L561,247L561,245L562,244L562,243L563,242L562,241L563,239L564,236L566,237L566,224L566,222L569,222L569,216L580,216L590,216L601,216L602,219L602,220L602,223L604,227L605,228L606,229L605,231L603,231L602,232L602,234L601,239L601,241L601,243L600,247L598,248L597,251L597,252L596,253L595,256L595,259L595,257L595,257L595,255L594,254L593,253L592,250L593,248L591,248L591,248L590,249L590,250L591,251L589,253L588,256L586,256L584,254L583,255L583,256L581,256L581,257L578,257L578,256L576,256L575,257L574,256L573,255L572,254L570,254L569,256L569,259L568,259L567,259Z","TD":"M566,224L566,237L564,236L563,239L562,241L563,242L562,243L562,244L561,245L561,247L562,246L563,248L563,250L564,250L564,251L562,252L561,253L559,257L556,258L553,258L553,258L553,259L552,261L550,262L547,263L546,262L546,262L545,263L543,263L543,262L542,260L542,259L541,258L539,256L540,255L541,255L542,255L543,255L542,252L542,250L542,248L540,246L541,244L539,244L539,242L538,241L539,236L542,233L542,229L543,222L544,221L543,220L543,219L542,218L541,213L543,211L555,217Z","HT":"M302,223L302,225L302,226L301,227L302,228L301,229L300,228L298,228L297,228L295,229L294,228L294,227L297,227L299,227L300,227L299,225L299,224L297,224L298,223L300,223Z","DO":"M301,229L302,228L301,227L302,226L302,225L302,223L302,223L305,223L306,224L307,224L307,225L309,225L309,226L310,226L311,227L310,228L309,228L307,228L306,227L306,228L305,228L304,227L303,228L302,230L301,230Z","RU":"M676,38L679,37L684,38L691,41L693,43L689,43L683,42L679,41L676,40L673,39ZM697,42L704,43L704,44L694,45L694,42L696,42ZM776,49L782,50L791,51L791,53L784,53L781,53L775,52L774,50ZM798,52L803,52L802,53L799,53L794,52L793,51ZM787,57L787,56L790,55L794,56L795,57L792,57L787,57ZM585,39L588,38L591,38L592,39L592,38L594,38L597,39L597,39L594,39L593,39L592,40L590,40L588,40L589,39ZM554,111L550,111L547,111L548,110L551,109L553,109L554,110L554,111ZM609,56L613,53L612,52L616,51L622,49L628,49L631,48L634,47L636,48L636,49L629,51L624,52L619,54L617,57L615,59L616,62L621,64L620,64L613,64L612,62L608,62L607,60L609,60L608,58L611,56ZM844,113L847,116L849,119L852,123L859,128L854,127L856,132L860,135L861,137L858,135L858,138L856,135L854,132L852,128L851,126L848,122L845,119L842,115L843,113L841,112L842,111ZM115,69L115,69L118,71L120,73L118,75L119,76L121,74L126,74L127,77L124,78L120,78L117,81L115,82L113,82L112,81L110,80L111,79L110,78L107,79L107,78L108,77L105,77L104,79L102,80L102,80L115,69ZM898,80L898,80L897,81L894,81L898,82L902,85L903,86L905,87L905,87L900,87L896,89L895,89L893,91L892,93L893,95L887,93L883,95L881,94L880,95L877,95L878,97L878,100L879,101L882,101L886,106L884,106L885,108L887,110L884,111L886,115L883,116L885,119L884,122L881,120L877,115L870,108L868,104L868,102L867,101L870,100L871,96L872,93L874,91L871,87L869,87L870,89L867,93L862,89L857,90L856,95L859,97L855,98L851,98L850,96L846,95L844,97L837,96L830,97L827,103L823,110L827,111L830,112L832,113L833,112L836,112L842,115L844,118L844,121L846,125L848,130L847,134L848,137L846,140L845,144L844,146L842,148L840,148L838,146L836,149L836,150L836,150L835,149L834,148L836,147L834,144L832,141L833,140L837,140L837,137L836,134L836,133L836,130L832,131L831,132L827,132L824,129L820,127L815,126L812,123L810,121L808,119L805,116L802,115L798,114L795,114L792,115L791,116L793,117L794,119L793,120L793,123L794,124L791,126L788,125L785,126L783,124L781,124L779,126L776,127L774,128L771,127L768,127L766,126L763,124L760,124L757,124L755,125L751,123L750,121L746,120L744,120L741,118L740,122L741,124L740,126L736,125L734,125L731,123L729,123L726,122L723,124L719,127L717,127L716,127L714,125L711,126L710,125L708,124L706,122L704,122L701,122L697,121L696,122L688,114L684,112L684,111L679,114L677,114L677,112L673,111L671,112L669,109L664,108L663,109L657,111L656,111L648,112L647,113L649,116L647,116L648,117L646,119L651,121L650,122L647,122L646,123L643,122L639,122L637,123L634,122L628,120L624,120L620,123L620,125L617,123L616,127L616,128L616,130L618,132L620,132L622,134L622,136L623,136L623,138L620,139L618,142L621,145L621,147L625,151L624,152L623,153L622,153L620,151L619,151L618,150L617,149L614,148L613,149L612,148L608,147L604,146L602,145L602,146L598,143L595,142L593,140L595,139L596,137L595,136L598,134L598,134L596,134L596,133L597,132L599,132L599,130L598,129L599,127L599,126L595,125L594,125L592,124L590,124L587,123L587,122L586,121L584,121L583,120L584,119L582,118L579,118L579,118L578,118L577,118L576,116L576,115L576,115L578,115L579,114L578,114L576,113L576,113L575,112L573,110L574,109L573,108L571,107L570,107L569,107L567,106L566,104L565,103L564,102L565,101L564,98L565,96L565,96L567,94L564,93L569,89L570,87L571,86L567,84L568,82L565,80L566,77L563,74L565,72L561,70L561,68L563,68L566,67L568,66L572,68L578,68L587,71L589,73L590,75L588,76L584,77L574,75L572,75L576,77L577,78L578,81L581,82L583,83L583,82L581,80L582,79L588,81L590,80L588,78L592,76L594,76L596,77L597,75L595,73L595,71L593,70L599,71L601,72L599,72L599,74L601,75L604,74L604,73L608,71L615,69L617,69L615,71L618,71L619,70L623,70L626,69L629,70L631,69L628,67L628,66L635,67L638,68L648,71L648,70L645,68L645,67L642,67L642,66L640,64L640,63L642,60L643,58L644,58L650,58L651,60L650,62L652,63L654,65L655,68L658,70L658,72L656,76L659,76L659,75L661,75L661,73L662,72L660,70L660,68L658,68L656,67L657,64L653,62L655,60L654,58L655,58L657,59L657,62L660,63L658,61L661,60L665,59L670,61L666,59L665,56L668,55L673,56L677,55L674,54L675,52L678,52L681,51L686,50L686,50L691,49L693,50L696,49L700,49L700,48L700,47L704,46L708,46L706,47L711,47L713,49L714,48L720,48L725,49L728,50L729,52L727,52L723,54L722,55L725,55L729,56L730,55L733,57L733,56L736,56L743,56L744,57L753,58L752,56L756,56L760,56L764,58L767,59L767,60L771,62L776,64L775,61L780,62L782,61L787,62L788,61L792,62L788,59L789,58L810,60L813,61L821,63L829,63L834,63L837,64L839,66L842,67L845,67L848,67L853,67L857,67L863,69L865,68L861,67L860,65L868,66L872,66L880,67L885,69L898,80ZM878,63L876,64L874,63L876,62L878,63ZM124,62L124,62L124,62L125,61L127,61L129,62L128,63L125,63L122,63L122,63L124,62ZM584,138L585,137L587,138L588,138L588,138L588,138L588,139L590,139L592,139L592,140L589,141L586,143L585,142L585,141L582,140L582,139L585,138Z","BS":"M285,200L287,200L289,200L289,201L285,201ZM289,199L291,201L290,203L289,203L290,201L289,200ZM287,205L288,205L288,208L288,210L287,210L287,208L286,207Z","FK":"M351,456L353,454L356,455L357,454L359,455L359,456L356,457L354,456L353,457Z","NO":"M529,41L530,40L532,40L535,41L542,43L537,44L536,45L534,46L534,48L531,48L527,46L529,46L526,45L522,43L520,41L525,40L526,41ZM566,67L563,68L561,68L562,66L559,65L556,66L555,68L553,69L551,69L548,69L545,67L544,68L543,68L543,70L539,70L538,71L536,71L535,73L533,76L530,80L531,81L530,82L528,82L527,85L527,89L529,90L528,94L527,96L526,98L524,96L520,99L516,100L513,98L512,95L511,88L513,87L519,84L523,81L527,77L532,72L535,70L541,66L545,65L549,65L551,63L555,63L559,62L566,64L563,65ZM552,40L550,41L544,42L538,41L538,41L535,40L533,39L539,39L541,39L543,39L548,39ZM548,45L544,46L541,46L542,45L540,44L544,44L545,45Z","GL":"M414,34L421,33L428,33L430,33L437,32L451,33L462,34L458,35L451,35L441,35L442,36L449,35L454,36L458,36L459,36L457,38L462,37L471,36L476,36L477,37L469,39L468,39L462,40L466,40L464,42L462,43L461,46L464,47L460,47L457,48L461,50L461,52L458,52L461,54L456,54L458,55L457,56L455,57L452,57L454,59L454,60L450,59L449,59L451,60L454,62L454,64L450,64L449,63L447,62L447,64L444,65L450,65L453,65L447,68L440,70L434,71L432,71L429,72L425,75L420,77L419,77L416,78L412,78L410,80L409,82L408,84L403,86L404,89L402,91L400,94L397,94L394,92L390,92L388,90L387,87L384,84L384,82L385,79L382,77L384,74L383,73L386,70L390,69L391,68L392,66L389,67L388,67L386,68L384,67L384,65L386,63L388,63L392,64L389,62L387,62L385,62L384,61L387,59L386,58L385,56L384,53L382,52L383,51L378,50L374,49L368,50L364,50L362,49L359,47L365,47L369,46L361,46L357,45L358,44L366,43L374,42L375,41L371,40L373,39L381,37L384,37L384,36L389,36L394,35L400,35L402,36L407,35L411,36L414,36L417,36L414,35Z","TF":"M671,446L672,447L675,447L675,448L673,449L670,449L670,448L671,446Z","TL":"M850,316L850,316L853,315L855,315L856,314L857,315L856,316L853,317L850,318L850,317Z","ZA":"M544,381L546,379L547,380L547,381L548,382L550,382L551,382L554,380L554,368L555,369L557,372L556,374L557,375L559,375L560,373L561,372L562,371L564,370L565,370L566,371L568,371L570,371L570,370L571,368L572,368L573,367L574,364L577,362L581,360L582,360L583,360L584,360L586,360L587,365L587,367L587,371L587,372L585,371L585,371L584,372L583,374L583,375L585,377L586,376L587,375L589,375L588,377L588,380L587,381L585,383L584,383L583,385L582,387L581,389L577,393L575,395L573,396L570,397L569,397L568,398L567,398L566,398L563,398L561,398L560,398L557,399L555,400L553,401L552,401L551,400L550,400L549,399L549,399L548,398L549,396L548,394L549,393L549,391L547,388L546,385L546,385ZM578,382L577,381L576,382L574,383L573,385L575,388L576,387L576,386L578,386L578,385L579,383Z","LS":"M578,382L579,383L578,385L578,386L576,386L576,387L575,388L573,385L574,383L576,382L577,381Z","MX":"M187,181L190,181L194,181L193,181L197,183L202,185L208,185L210,185L210,184L215,184L216,185L217,186L218,188L218,189L218,191L220,192L222,193L224,190L226,190L228,192L229,194L229,196L230,198L230,200L231,202L233,203L234,203L235,203L234,206L233,208L232,213L231,214L231,216L232,218L232,220L234,223L234,225L235,226L238,227L239,228L241,228L243,227L245,227L247,226L249,225L250,223L251,220L251,219L253,218L256,217L259,218L261,217L261,218L261,220L259,222L258,224L259,224L258,225L257,228L256,227L256,227L255,227L254,229L253,229L253,229L253,230L251,229L248,229L248,231L246,231L247,232L248,233L248,234L249,234L249,235L245,235L244,238L244,238L243,239L243,240L240,237L239,236L237,235L235,235L233,236L232,237L230,236L228,235L225,234L223,233L220,232L218,230L218,229L216,229L214,228L213,226L210,225L209,223L209,221L210,221L209,220L210,219L210,218L210,216L210,215L209,213L207,210L205,207L204,205L202,204L202,203L203,201L202,201L200,199L200,197L199,196L198,195L197,193L197,192L196,190L196,187L197,186L195,184L194,185L193,184L192,185L192,187L192,189L192,190L193,193L194,193L194,194L194,195L195,195L195,197L195,198L195,199L197,201L197,204L197,205L198,207L198,208L199,208L200,210L200,211L200,212L199,213L198,213L198,211L197,209L195,208L194,207L194,204L194,203L193,202L192,200L191,201L191,200L189,199L188,197L189,197L190,197L191,196L191,194L190,192L189,191L188,189L188,187L187,184Z","UY":"M345,386L347,386L350,388L351,388L354,390L356,392L358,394L357,396L358,398L357,400L355,402L353,401L351,401L348,400L347,400L345,398L345,396L345,395L345,392L345,389Z","BR":"M358,398L357,396L358,394L356,392L354,390L351,388L350,388L347,386L345,386L348,382L351,378L352,377L354,375L354,373L352,371L351,371L352,370L352,368L351,366L350,365L349,366L348,366L348,364L347,361L347,360L345,360L344,360L341,360L341,355L340,353L340,353L340,351L341,349L341,347L340,345L338,344L338,342L338,341L333,340L332,337L332,337L332,335L332,334L331,332L330,331L328,331L327,330L325,330L324,329L320,328L317,325L317,323L317,322L317,319L313,320L312,321L310,322L309,323L308,323L306,323L304,324L303,323L303,318L300,320L298,320L297,318L295,318L295,317L294,315L293,312L293,311L293,310L295,309L294,307L295,306L295,305L298,302L301,302L301,301L304,302L305,293L305,291L304,289L303,288L303,286L305,285L305,286L305,284L304,284L304,282L309,282L310,281L311,282L311,284L312,283L314,285L316,285L316,284L318,283L320,283L320,281L322,280L322,280L319,279L319,277L319,275L318,274L318,274L321,274L323,275L324,274L326,274L329,273L330,272L329,271L331,270L332,271L331,273L332,273L333,275L332,276L331,279L332,280L332,282L334,283L335,283L336,283L337,283L338,282L339,281L340,281L341,281L343,282L343,281L342,280L343,279L344,280L345,279L347,280L348,281L349,280L349,280L350,281L351,281L352,279L353,277L355,274L356,274L357,276L358,281L360,282L360,284L357,287L358,288L363,288L363,292L366,289L369,291L374,293L375,294L375,296L378,295L383,297L388,297L392,300L395,303L398,304L400,304L401,305L402,309L403,311L402,317L400,319L396,323L395,327L393,330L392,330L391,332L392,339L391,344L391,346L390,347L390,351L388,356L387,359L385,360L385,362L382,362L378,364L376,365L373,366L370,369L368,372L368,374L368,376L368,379L368,381L366,383L364,389L362,391L360,393L360,396Z","BO":"M306,323L308,323L309,323L310,322L312,321L313,320L317,319L317,322L317,323L317,325L320,328L324,329L325,330L327,330L328,331L330,331L331,332L332,334L332,335L332,337L332,337L333,340L338,341L338,342L338,344L340,345L341,347L341,349L340,351L340,353L340,353L339,352L337,351L334,351L329,351L328,354L329,356L328,360L327,359L324,359L323,362L322,359L318,359L316,362L314,362L312,358L310,354L311,351L309,349L309,347L307,345L309,341L307,339L308,337L307,336L308,335L308,332L308,330L308,328Z","PE":"M304,302L301,301L301,302L298,302L295,305L295,306L294,307L295,309L293,310L293,311L293,312L294,315L295,317L295,318L297,318L298,320L300,320L303,318L303,323L304,324L306,323L308,328L308,330L308,332L308,335L307,336L308,337L307,339L309,341L307,345L307,346L305,347L302,345L302,344L296,341L291,337L288,335L287,333L287,332L285,327L282,321L279,315L277,313L276,311L274,309L272,307L273,306L271,303L272,301L274,299L275,300L274,301L274,302L275,302L276,302L278,304L279,302L280,300L281,297L285,296L288,293L288,290L288,288L289,288L291,289L292,291L293,292L295,295L297,295L298,295L299,295L301,295L303,296L301,300L302,300Z","CO":"M312,283L311,284L311,282L310,281L309,282L304,282L304,284L305,284L305,286L305,285L303,286L303,288L304,289L305,291L305,293L304,302L302,300L301,300L303,296L301,295L299,295L298,295L297,295L295,295L293,292L292,291L291,289L289,288L288,288L287,287L285,286L285,287L282,286L282,285L281,285L278,283L278,282L279,282L279,280L280,279L281,279L282,277L283,275L282,274L283,272L282,269L283,269L283,266L282,264L282,262L283,263L283,262L283,260L283,259L285,259L287,257L288,257L288,256L289,253L291,251L292,251L293,251L295,251L297,249L298,249L300,247L301,247L301,248L301,249L299,250L298,251L297,252L296,254L296,256L295,258L296,258L296,259L297,260L297,261L297,263L297,263L298,264L298,265L302,264L303,265L305,268L306,267L308,268L310,267L311,268L310,269L310,271L309,273L310,275L311,276L311,277L309,278L310,279L311,280Z","PA":"M283,259L283,260L283,262L283,263L282,262L282,264L281,263L280,261L281,260L280,260L280,259L278,258L277,258L277,260L275,260L275,261L274,261L276,263L275,263L274,264L273,264L273,262L272,263L271,262L271,261L270,261L269,261L268,261L268,261L267,261L268,260L268,259L268,259L268,258L268,258L268,257L269,256L270,258L270,258L271,258L271,258L272,259L273,259L274,258L276,257L277,256L279,256L279,257L280,257L281,257L282,258Z","CR":"M269,256L268,257L268,258L268,258L268,259L268,259L268,260L267,261L266,260L265,259L266,259L266,258L265,257L264,257L263,256L263,255L262,255L262,256L262,256L261,256L260,255L260,255L260,254L260,253L260,252L260,251L261,251L263,252L263,251L264,252L265,252L265,253L266,252L267,254L268,255Z","NI":"M266,252L265,253L265,252L264,252L263,251L263,252L261,251L260,251L260,250L258,249L258,248L257,247L255,246L256,245L256,245L256,245L257,245L258,244L258,244L258,243L259,243L259,243L260,242L261,242L261,242L262,242L263,241L263,240L263,240L264,239L264,239L264,240L265,240L266,240L266,240L267,239L268,239L269,239L268,239L268,240L268,241L268,242L267,243L267,245L267,246L267,247L267,247L266,249L266,250L266,251L266,251Z","HN":"M269,239L268,239L267,239L266,240L266,240L265,240L264,240L264,239L264,239L263,240L263,240L263,241L262,242L261,242L261,242L260,242L259,243L259,243L258,243L258,244L258,244L257,245L256,245L256,244L255,244L256,243L255,242L255,242L253,242L253,242L253,241L252,241L251,241L252,240L252,239L252,238L253,238L255,236L255,236L256,236L257,236L257,236L257,236L258,236L260,236L261,236L261,235L262,236L263,236L263,236L264,235L265,236L266,236L266,237L267,237L268,238Z","SV":"M251,241L252,241L253,241L253,242L253,242L255,242L255,242L256,243L255,244L255,245L253,245L252,244L251,244L250,244L249,243L249,242L250,242L251,241L251,241Z","GT":"M243,240L243,239L244,238L244,238L245,235L249,235L249,234L248,234L248,233L247,232L246,231L248,231L248,229L251,229L253,230L253,232L252,236L253,236L254,236L254,236L255,236L253,238L252,238L252,239L252,240L251,241L251,241L251,241L250,242L249,242L249,243L248,242L246,242L245,242Z","BZ":"M253,230L253,229L253,229L254,229L255,227L256,227L256,228L256,228L256,229L255,230L256,231L255,232L255,232L255,234L254,235L254,235L253,236L252,236L253,232Z","VE":"M329,271L330,272L329,273L326,274L324,274L323,275L321,274L318,274L318,274L319,275L319,277L319,279L322,280L322,280L320,281L320,283L318,283L316,284L316,285L314,285L312,283L311,280L310,279L309,278L311,277L311,276L310,275L309,273L310,271L310,269L311,268L310,267L308,268L306,267L305,268L303,265L302,264L298,265L298,264L297,263L297,263L297,261L297,260L296,259L296,258L295,258L296,256L296,254L297,252L298,251L299,250L301,249L301,250L299,250L300,252L300,254L298,255L299,258L300,258L301,255L300,254L300,252L304,250L304,249L305,248L306,250L308,250L309,252L309,253L312,253L315,253L316,254L318,255L320,254L320,253L324,253L327,253L325,254L325,255L328,255L330,257L330,260L331,260L333,260L330,262L330,263L331,265L330,265L328,266L328,267L328,268Z","GY":"M341,281L340,281L339,281L338,282L337,283L336,283L335,283L334,283L332,282L332,280L331,279L332,276L333,275L332,273L331,273L332,271L331,270L329,271L328,268L328,267L328,266L330,265L331,265L330,263L330,262L333,260L334,261L336,264L336,265L337,265L339,267L340,268L339,271L337,272L337,273L337,274L338,277L339,277L339,279Z","SR":"M347,280L345,279L344,280L343,279L342,280L343,281L343,282L341,281L339,279L339,277L338,277L337,274L337,273L337,272L339,271L340,268L343,269L343,268L346,268L349,269L347,272L347,274L348,276L348,277L347,279Z","FR":"M355,274L353,277L352,279L351,281L350,281L349,280L349,280L348,281L347,280L347,279L348,277L348,276L347,274L347,272L349,269L349,269L352,270L354,273ZM515,127L516,127L520,128L519,130L519,132L518,133L517,133L517,133L515,135L515,137L516,136L517,138L517,139L518,140L517,141L518,143L519,144L519,145L517,147L512,146L508,147L508,149L505,149L502,148L501,149L496,147L495,146L496,144L497,138L494,134L493,133L489,131L489,129L492,128L496,129L495,126L498,127L503,124L504,122L506,121L507,122L508,122L509,124L511,125L512,125L514,126L515,127ZM522,148L524,147L525,150L524,152L523,152L522,150Z","EC":"M288,288L288,290L288,293L285,296L281,297L280,300L279,302L278,304L276,302L275,302L274,302L274,301L275,300L274,299L276,296L275,295L274,296L272,295L273,294L272,291L273,290L274,288L275,286L275,285L276,284L278,283L281,285L282,285L282,286L285,287L285,286L287,287Z","PR":"M317,227L318,227L318,228L318,229L316,229L314,229L314,228L314,227Z","JM":"M285,227L287,228L289,228L289,229L287,229L286,230L285,229L283,228L284,227L285,227Z","CU":"M275,212L277,212L279,212L281,213L282,215L285,214L286,215L288,217L289,218L290,218L292,219L292,220L294,220L295,221L295,222L293,223L291,223L289,223L285,223L287,221L286,220L285,220L284,219L284,217L282,217L279,216L279,216L275,215L274,215L276,214L273,214L271,215L270,215L269,216L268,216L266,216L268,215L269,214L270,213L272,213L274,212Z","ZW":"M586,360L584,360L583,360L582,360L581,360L579,358L577,358L576,355L576,354L575,354L572,350L571,348L571,348L570,345L573,346L574,346L575,346L577,344L579,341L580,341L580,340L582,338L584,338L584,339L587,339L588,340L588,341L590,341L591,342L591,346L590,348L590,351L590,352L590,354L590,354L589,356Z","BW":"M581,360L577,362L574,364L573,367L572,368L571,368L570,370L570,371L568,371L566,371L565,370L564,370L562,371L561,372L560,373L559,375L557,375L556,374L557,372L555,369L554,368L555,359L557,359L558,347L560,347L564,346L565,347L567,346L568,346L569,345L570,345L571,348L571,348L572,350L575,354L576,354L576,355L577,358L579,358Z","NA":"M554,368L554,380L551,382L550,382L548,382L547,381L547,380L546,379L544,381L542,378L541,376L541,373L540,370L539,365L539,361L539,360L538,358L537,356L535,352L535,350L533,346L533,344L534,343L536,343L537,343L539,344L539,344L551,344L553,345L559,346L564,345L567,344L568,344L569,345L569,345L568,346L567,346L565,347L564,346L560,347L558,347L557,359L555,359Z","SN":"M453,243L452,241L451,240L452,239L454,237L454,235L455,234L457,234L458,234L460,233L461,234L463,235L464,238L466,240L466,242L467,244L468,245L468,246L468,247L467,247L466,247L466,247L465,247L463,247L462,247L457,246L456,247L455,247L453,247L453,245L456,245L456,244L457,244L458,244L459,244L460,244L461,244L461,243L460,243L459,243L458,242L457,242L456,243Z","ML":"M468,247L468,246L468,245L467,244L466,242L466,240L467,239L468,237L468,237L470,238L472,238L473,238L473,237L485,237L485,235L485,234L484,220L482,206L487,206L496,213L505,220L506,222L507,223L509,223L509,225L512,225L512,233L510,235L510,237L508,237L504,238L503,239L501,239L499,239L499,238L497,239L494,240L494,241L492,243L491,243L490,244L489,244L488,244L488,247L485,249L485,251L485,252L485,254L484,254L483,255L483,253L482,254L481,254L481,255L479,255L478,254L478,254L477,253L477,252L476,252L476,252L476,251L477,250L475,249L475,248L475,247L474,247L473,248L472,248L472,249L470,249L470,248L469,248L468,248L468,248Z","MR":"M453,219L454,218L464,218L464,213L465,212L467,211L467,203L476,203L476,198L487,206L482,206L484,220L485,234L485,235L485,237L473,237L473,238L472,238L470,238L468,237L468,237L467,239L466,240L464,238L463,235L461,234L460,233L458,234L457,234L455,234L454,235L454,233L455,232L455,229L455,225L455,224L455,222L454,221Z","BJ":"M508,267L505,268L505,265L505,258L504,257L504,256L503,254L502,253L503,252L503,251L504,250L505,250L506,249L507,248L508,248L510,250L510,251L511,253L510,254L510,255L509,257L508,258L508,260L508,262Z","NE":"M541,213L542,218L543,219L543,220L544,221L543,222L542,229L542,233L539,236L538,241L539,242L539,244L541,244L540,246L540,246L540,247L539,247L537,243L536,243L534,245L532,244L531,244L530,244L528,244L527,246L525,246L522,244L520,245L519,245L518,244L515,242L512,243L511,243L511,245L510,247L510,250L508,248L507,248L506,249L506,246L503,246L503,244L501,242L501,240L501,239L503,239L504,238L508,237L510,237L510,235L512,233L512,225L516,224L524,217L533,211L537,212L539,214Z","NG":"M508,267L508,262L508,260L508,258L509,257L510,255L510,254L511,253L510,251L510,250L510,247L511,245L511,243L512,243L515,242L518,244L519,245L520,245L522,244L525,246L527,246L528,244L530,244L531,244L532,244L534,245L536,243L537,243L539,247L540,247L541,248L540,249L540,250L538,252L537,254L537,256L536,257L536,259L534,260L534,262L533,263L533,265L531,266L529,265L528,265L527,267L526,267L525,270L524,272L521,273L520,273L519,274L517,274L515,272L514,269L512,267L510,267Z","CM":"M540,246L542,248L542,250L542,252L543,255L542,255L541,255L540,255L539,256L541,258L542,259L542,260L543,262L543,263L541,267L541,267L541,270L541,271L541,272L542,274L542,275L543,277L545,278L545,279L545,280L545,282L543,281L540,280L537,280L536,280L535,280L533,280L532,280L527,280L528,278L526,275L525,275L525,273L524,273L524,272L525,270L526,267L527,267L528,265L529,265L531,266L533,265L533,263L534,262L534,260L536,259L536,257L537,256L537,254L538,252L540,250L540,249L541,248L540,247L540,246Z","TG":"M503,252L502,253L503,254L504,256L504,257L505,258L505,265L505,268L503,268L502,267L502,265L501,263L502,260L501,259L501,257L501,254L500,253L500,252Z","GH":"M500,252L500,253L501,254L501,257L501,259L502,260L501,263L502,265L502,267L503,268L499,270L497,271L494,272L492,271L492,270L491,267L492,264L493,261L492,256L492,254L492,252L497,252L498,252L499,251Z","CI":"M478,254L478,254L479,255L481,255L481,254L482,254L483,253L483,255L484,254L485,254L486,254L487,256L488,256L489,255L490,255L492,256L493,261L492,264L491,267L492,270L492,271L491,271L489,271L487,271L484,271L482,272L479,273L478,273L479,271L479,270L479,269L478,268L477,267L476,266L476,265L476,263L476,263L477,263L477,261L477,260L477,260L478,260L477,257L477,256L477,255Z","GN":"M462,247L463,247L465,247L466,247L466,247L467,247L468,247L468,248L468,248L469,248L470,248L470,249L472,249L472,248L473,248L474,247L475,247L475,248L475,249L477,250L476,251L476,252L476,252L477,252L477,253L478,254L477,255L477,256L477,257L478,260L477,260L477,260L477,261L477,263L476,263L476,262L475,264L474,264L474,263L474,262L473,260L472,260L471,260L471,260L471,259L470,258L470,257L470,256L469,255L467,255L466,255L465,256L465,256L464,257L463,259L462,257L461,255L460,255L459,254L459,253L459,252L458,252L459,250L460,250L461,250L461,250L462,249L461,248L462,248Z","GW":"M453,247L455,247L456,247L457,246L462,247L462,248L461,248L462,249L461,250L461,250L460,250L459,250L458,252L456,250L455,250L454,249L454,249L454,248Z","LR":"M476,263L476,263L476,265L476,266L477,267L478,268L479,269L479,270L479,271L478,273L478,273L475,272L472,269L470,268L468,265L469,264L469,263L470,262L471,260L472,260L473,260L474,262L474,263L474,264L475,264L476,262Z","SL":"M463,259L464,257L465,256L465,256L466,255L467,255L469,255L470,256L470,257L470,258L471,259L471,260L471,260L470,262L469,263L469,264L468,265L467,265L465,264L464,262L463,261Z","BF":"M485,254L485,252L485,251L485,249L488,247L488,244L489,244L490,244L491,243L492,243L494,241L494,240L497,239L499,238L499,239L501,239L501,240L501,242L503,244L503,246L506,246L506,249L505,250L504,250L503,251L503,252L500,252L499,251L498,252L497,252L492,252L492,254L492,256L490,255L489,255L488,256L487,256L486,254Z","CF":"M577,270L576,271L574,271L572,270L571,271L571,271L570,272L569,271L565,273L564,272L564,272L563,274L561,274L559,273L557,272L555,271L553,272L552,274L552,276L550,276L548,275L546,277L545,280L545,279L545,278L543,277L542,275L542,274L541,272L541,271L541,270L541,267L541,267L543,263L545,263L546,262L546,262L547,263L550,262L552,261L553,259L553,258L553,258L556,258L559,257L561,253L562,252L564,251L564,253L566,255L566,256L566,257L566,258L567,259L569,261L570,262L570,263L572,265L574,266L574,268L576,269Z","CG":"M552,276L552,278L551,280L550,282L550,285L550,287L550,288L550,289L549,290L547,292L546,293L545,296L545,299L544,300L543,302L541,304L540,303L540,302L538,302L537,303L536,303L535,302L535,303L533,304L531,300L533,299L532,297L533,296L535,295L535,294L537,295L539,296L540,294L541,292L540,289L539,287L540,284L539,283L537,283L537,282L537,280L540,280L543,281L545,282L545,280L546,277L548,275L550,276Z","GA":"M532,280L533,280L535,280L536,280L537,280L537,282L537,283L539,283L540,284L539,287L540,289L541,292L540,294L539,296L537,295L535,294L535,295L533,296L532,297L533,299L531,300L528,297L526,294L525,291L525,290L525,289L526,287L527,284L528,284L532,284Z","GQ":"M527,280L532,280L532,284L528,284L527,284L526,284Z","ZM":"M586,315L587,315L588,316L590,317L592,318L593,319L594,322L593,323L593,325L593,328L592,329L591,332L593,333L584,336L584,338L582,338L580,340L580,341L579,341L577,344L575,346L574,346L573,346L570,345L569,345L569,345L568,344L567,344L564,345L563,343L561,340L561,330L567,330L567,328L567,327L567,326L567,324L567,323L568,323L568,324L569,324L571,324L572,326L574,326L576,325L576,327L579,327L580,329L581,331L583,331L583,327L582,328L580,326L579,326L580,323L580,319L580,317L581,315L581,315L585,314Z","MW":"M592,318L594,318L595,319L596,321L597,325L596,327L596,332L597,332L598,333L599,335L599,339L598,340L597,342L595,340L595,338L596,336L596,335L595,334L594,335L593,333L591,332L592,329L593,328L593,325L593,323L594,322L593,319Z","MZ":"M597,325L599,325L602,326L603,325L605,325L606,324L607,324L611,323L613,321L613,323L613,326L613,329L613,334L613,335L613,338L611,340L609,342L607,343L604,345L600,348L599,349L597,351L596,352L596,354L597,357L597,359L597,360L598,360L597,363L597,364L597,365L597,366L596,367L593,368L590,370L589,371L589,373L590,373L589,375L587,375L587,373L587,372L587,371L587,367L587,365L586,360L589,356L590,354L590,354L590,352L590,351L590,348L591,346L591,342L590,341L588,341L588,340L587,339L584,339L584,338L584,336L593,333L594,335L595,334L596,335L596,336L595,338L595,340L597,342L598,340L599,339L599,335L598,333L597,332L596,332L596,327Z","SZ":"M587,375L586,376L585,377L583,375L583,374L584,372L585,371L585,371L587,372L587,373Z","AO":"M536,303L535,304L535,305L535,306L534,306L533,304L535,303L535,302ZM535,307L536,307L537,307L538,307L546,307L547,309L547,311L548,312L549,314L551,314L552,313L553,314L554,313L554,311L556,311L556,310L558,310L558,311L561,311L561,313L562,315L561,317L561,319L562,320L562,324L563,323L564,323L566,323L567,323L567,324L567,326L567,327L567,328L567,330L561,330L561,340L563,343L564,345L559,346L553,345L551,344L539,344L539,344L537,343L536,343L534,343L533,344L532,342L533,339L534,336L534,335L535,332L536,330L537,328L538,327L538,324L538,322L537,321L537,319L536,317L536,317L537,315L536,312L536,310L534,308Z","BI":"M586,295L586,297L586,297L586,298L586,299L585,301L584,302L582,302L582,298L582,297L583,297L584,295Z","IL":"M595,181L595,182L594,181L594,184L594,184L594,184L594,185L595,185L595,186L594,191L594,190L592,186L593,185L592,184L593,183L593,180L594,180L594,180L594,180L595,179L595,179L596,180L595,181Z","LB":"M595,179L595,179L594,180L594,180L594,177L595,175L595,174L597,175L597,176L596,177Z","MG":"M638,328L639,329L640,332L640,336L640,337L640,339L639,340L639,338L638,339L638,341L638,342L637,343L637,346L636,350L634,354L632,361L630,365L629,369L626,370L624,371L622,370L620,369L620,367L620,364L619,362L619,359L620,357L621,356L621,355L622,353L623,351L622,349L622,347L622,344L623,342L623,340L625,340L626,340L627,339L629,339L630,337L633,335L634,333L633,332L635,332L636,330L636,328L637,327Z","PS":"M595,185L594,185L594,184L594,184L594,184L594,181L595,182L595,184Z","GM":"M453,243L456,243L457,242L458,242L459,243L460,243L461,243L461,244L460,244L459,244L458,244L457,244L456,244L456,245L453,245Z","TN":"M525,189L524,183L523,181L522,181L520,179L520,176L522,174L522,172L522,169L522,167L525,166L527,166L527,168L529,166L529,167L528,169L528,170L529,171L529,174L527,175L527,177L529,177L530,179L531,179L531,182L529,183L528,184L527,185L527,186L527,188Z","DZ":"M476,198L477,198L477,197L477,193L481,191L484,190L486,190L487,188L490,187L490,184L492,184L493,183L497,182L497,181L496,180L495,177L495,175L494,173L497,171L500,170L501,169L504,168L508,167L513,167L514,168L516,166L519,166L520,167L522,167L522,169L522,172L522,174L520,176L520,179L522,181L523,181L524,183L525,189L526,192L527,193L526,196L526,197L526,199L526,201L525,202L527,205L527,206L528,208L529,207L532,209L533,211L524,217L516,224L512,225L509,225L509,223L507,223L506,222L505,220L496,213L487,206Z","JO":"M595,182L595,181L598,182L603,179L605,183L604,183L599,185L602,188L601,189L601,190L599,190L598,191L597,192L594,192L594,191L595,186L595,185L595,184Z","AE":"M641,208L641,208L642,209L644,209L646,209L648,209L649,207L651,205L653,203L653,204L654,206L653,206L653,208L653,209L652,209L652,211L651,212L651,214L651,214L643,213L641,209Z","QA":"M639,207L638,204L639,203L640,202L640,203L641,205L640,207L640,207Z","KW":"M629,190L630,191L630,192L631,194L629,194L628,193L626,193L627,189Z","IQ":"M605,183L603,179L609,175L609,171L609,169L610,168L611,166L612,165L615,166L616,167L618,166L620,170L622,171L622,173L621,174L621,177L623,180L626,182L628,184L628,186L629,186L629,188L631,190L629,190L627,189L626,193L621,192L612,186L608,183Z","OM":"M651,214L651,212L652,211L652,209L653,209L653,208L653,206L654,206L655,208L657,210L659,210L661,211L662,213L663,214L664,214L664,215L663,217L663,218L662,219L661,221L660,221L659,222L659,223L660,225L659,226L658,226L657,227L656,229L656,229L654,229L653,230L653,231L652,232L650,232L649,233L647,233L646,231L644,226L652,222L653,216ZM653,204L653,203L653,201L654,202L654,203Z","VU":"M965,339L966,341L965,342L964,340ZM964,339L963,338L964,335L965,336L965,339L964,338Z","KH":"M786,248L785,244L787,241L790,241L793,241L795,242L796,240L799,241L800,243L800,247L796,250L797,252L794,252L792,253L789,253L788,251Z","TH":"M793,241L790,241L787,241L785,244L786,248L784,246L781,246L782,244L779,244L779,247L778,252L777,255L778,257L780,258L781,261L782,263L783,265L785,266L787,267L786,269L784,269L784,267L781,266L781,266L780,265L779,264L778,262L776,260L776,262L775,260L775,258L776,255L777,252L778,249L777,246L777,244L776,243L774,240L773,238L774,238L775,235L773,233L771,230L769,227L771,227L771,223L773,223L775,222L776,221L777,222L778,224L780,224L780,228L780,230L783,229L784,229L785,229L786,228L788,228L790,231L791,234L794,237L794,240Z","LA":"M799,241L796,240L795,242L793,241L794,240L794,237L791,234L790,231L788,228L786,228L785,229L784,229L783,229L780,230L780,228L780,224L778,224L777,222L776,221L776,220L778,218L779,218L780,219L779,215L780,214L783,217L784,220L788,220L789,223L788,224L787,225L791,227L794,231L796,233L798,236L799,238Z","MM":"M776,221L775,222L773,223L771,223L771,227L769,227L771,230L773,233L775,235L774,238L773,238L774,240L776,243L777,244L777,246L778,249L777,252L776,255L775,253L776,250L775,248L775,245L773,243L772,239L771,235L770,232L768,234L765,236L763,236L762,235L762,231L761,228L758,224L759,223L757,223L755,220L754,218L755,218L755,216L756,215L755,214L756,212L755,209L758,210L758,207L758,205L759,203L759,201L762,199L764,199L763,197L764,197L763,195L765,195L766,197L768,198L768,200L769,203L767,206L767,210L770,209L771,212L773,213L773,215L775,217L776,217L778,216L778,218L776,220Z","VN":"M792,253L794,252L797,252L796,250L800,247L800,243L799,241L799,238L798,236L796,233L794,231L791,227L787,225L788,224L789,223L788,220L784,220L783,217L780,214L782,213L784,214L787,213L789,211L790,213L793,213L793,215L794,216L797,217L794,220L792,223L792,225L795,229L798,233L801,235L803,238L805,244L805,250L803,252L800,254L798,257L795,260L793,257L794,255Z","KP":"M836,150L836,150L836,150ZM835,149L836,150L835,150L834,151L834,152L835,154L834,155L834,155L833,156L832,157L831,158L832,159L832,160L833,160L835,161L835,162L834,162L832,163L832,164L830,164L830,164L829,164L829,164L828,165L828,164L827,164L826,163L826,162L827,161L826,161L826,159L826,158L824,158L822,157L824,155L826,153L826,151L828,152L830,152L829,150L832,149L833,147Z","KR":"M830,164L830,164L832,164L832,163L834,162L835,162L835,161L839,165L840,167L842,171L842,173L839,174L838,175L835,175L835,173L834,171L832,168L833,167Z","MN":"M717,127L719,127L723,124L726,122L729,123L731,123L734,125L736,125L740,126L741,124L740,122L741,118L744,120L746,120L750,121L751,123L755,125L757,124L760,124L763,124L766,126L768,127L771,127L774,128L776,127L779,126L781,124L783,124L785,126L788,125L788,128L788,131L789,132L790,132L793,132L794,131L797,132L800,134L800,135L798,135L795,135L793,136L793,138L789,140L788,141L785,141L783,140L783,143L784,144L785,145L784,146L783,148L780,149L776,149L773,150L770,152L769,151L766,151L761,149L758,148L755,149L750,148L747,148L745,146L742,143L741,143L737,141L733,140L730,140L729,138L728,135L725,132L721,131L719,129Z","IN":"M763,195L764,197L763,197L764,199L762,199L759,201L759,203L758,205L758,207L758,210L755,209L756,212L755,214L756,215L755,216L752,210L752,211L751,213L750,211L750,209L751,209L752,206L750,206L748,206L745,205L745,203L743,203L741,201L740,203L743,205L741,206L741,208L742,209L742,210L744,213L745,216L744,217L743,217L739,217L740,220L739,222L735,224L732,228L730,230L728,232L728,234L727,234L724,236L723,236L723,238L724,242L724,245L723,248L723,254L722,254L721,256L722,258L719,258L718,261L717,262L715,259L713,254L712,251L711,249L709,246L708,242L707,240L704,235L702,229L701,225L701,221L700,218L696,220L694,219L690,216L691,214L690,213L687,210L688,208L694,208L693,205L691,204L691,201L689,200L691,196L694,196L697,193L698,190L700,186L699,184L701,182L699,181L697,178L696,175L697,174L701,175L704,174L706,172L709,175L710,178L711,180L711,181L709,181L711,185L714,187L718,189L717,191L716,194L719,195L722,196L726,198L730,199L732,200L734,201L737,201L739,201L739,200L739,198L739,197L740,196L741,198L741,199L744,200L745,200L748,200L750,200L750,198L748,197L751,197L752,194L755,192L758,193L759,191L761,193L760,195Z","BD":"M755,216L755,218L754,218L755,220L753,218L753,217L752,215L751,213L748,213L749,215L748,216L747,216L747,216L746,216L745,216L744,213L742,210L742,209L741,208L741,206L743,205L740,203L741,201L743,203L745,203L745,205L748,206L750,206L752,206L751,209L750,209L750,211L751,213L752,211L752,210Z","BT":"M748,197L750,198L750,200L748,200L745,200L744,200L741,199L741,198L742,196L743,195L746,196L747,196Z","NP":"M739,197L739,198L739,200L739,201L737,201L734,201L732,200L730,199L726,198L722,196L719,195L716,194L717,191L718,189L719,188L721,189L725,191L726,192L727,193L730,194L732,196L735,196Z","PK":"M706,172L704,174L701,175L697,174L696,175L697,178L699,181L701,182L699,184L700,186L698,190L697,193L694,196L691,196L689,200L691,201L691,204L693,205L694,208L688,208L687,210L685,209L683,207L681,205L676,205L672,205L668,206L668,202L672,200L672,199L670,198L670,195L667,194L666,192L664,190L669,192L671,191L673,192L673,191L675,191L679,190L678,187L679,185L681,185L682,184L684,184L685,184L685,183L685,181L686,179L687,179L686,176L688,177L689,175L688,174L689,173L689,171L688,170L689,168L692,168L695,167L696,167L697,166L700,168L701,170Z","AF":"M674,166L676,166L678,166L679,167L681,166L682,166L682,165L684,165L684,164L684,163L685,162L686,163L686,164L687,164L688,167L689,168L690,167L691,167L692,165L694,165L697,165L697,166L696,167L695,167L692,168L689,168L688,170L689,171L689,173L688,174L689,175L688,177L686,176L687,179L686,179L685,181L685,183L685,184L684,184L682,184L681,185L679,185L678,187L679,190L675,191L673,191L673,192L671,191L669,192L664,190L666,187L665,185L663,185L663,182L661,180L662,178L661,178L661,175L662,171L665,172L666,172L667,170L669,170L670,169L670,166L672,166L672,165L674,165Z","TJ":"M678,166L679,163L678,161L676,160L676,158L678,158L679,157L679,155L682,154L682,155L683,156L684,156L683,157L680,157L681,158L683,158L687,159L692,159L693,162L694,161L696,162L696,163L697,165L694,165L692,165L691,167L690,167L689,168L688,167L687,164L686,164L686,163L685,162L684,163L684,164L684,165L682,165L682,166L681,166L679,167Z","KG":"M682,150L682,148L684,148L688,149L688,147L690,146L694,148L694,147L699,147L703,148L704,149L706,149L706,150L702,152L702,153L699,153L698,156L695,155L694,156L692,157L692,158L692,159L687,159L683,158L681,158L680,157L683,157L684,156L686,156L689,154L685,152L684,153L681,152L683,150Z","TM":"M635,151L636,150L639,149L641,150L643,153L644,153L647,153L646,151L648,150L650,148L654,150L655,152L656,153L659,153L660,153L662,157L665,159L667,161L670,162L674,164L674,166L674,165L672,165L672,166L670,166L670,169L669,170L667,170L666,172L665,172L662,171L661,168L659,168L655,165L653,165L650,163L648,163L647,164L645,164L644,165L642,166L641,164L640,160L638,159L638,157L637,157L637,154L639,155L641,154L639,152L638,150L636,151L636,153Z","IR":"M631,190L629,188L629,186L628,186L628,184L626,182L623,180L621,177L621,174L622,173L622,171L620,170L618,166L616,164L616,163L615,159L616,158L617,159L618,161L620,161L621,161L624,159L625,158L626,159L625,161L627,163L628,162L629,165L632,165L634,167L637,168L641,167L642,166L644,165L645,164L647,164L648,163L650,163L653,165L655,165L659,168L661,168L662,171L661,175L661,178L662,178L661,180L663,182L663,185L665,185L666,187L664,190L666,192L667,194L670,195L670,198L672,199L672,200L668,202L668,206L663,205L659,204L656,204L655,200L653,199L651,200L649,201L645,200L642,198L640,197L637,194L635,189L633,190L632,189Z","SY":"M595,181L595,181L596,180L595,179L596,177L597,176L597,175L595,174L595,172L595,171L596,170L597,169L597,167L597,168L600,167L602,168L604,168L607,166L608,166L611,166L610,168L609,169L609,171L609,175L603,179L598,182Z","AM":"M621,161L620,161L619,159L619,159L618,159L617,158L616,158L615,157L613,156L613,155L612,153L616,153L617,154L618,154L617,155L619,156L618,157L620,158L621,159Z","SE":"M526,98L527,96L528,94L529,90L527,89L527,85L528,82L530,82L531,81L530,80L533,76L535,73L536,71L538,71L539,70L543,70L543,68L544,68L547,70L551,71L552,76L552,77L549,78L547,80L548,81L544,84L540,86L539,90L541,92L543,94L541,97L539,98L539,103L538,106L535,106L534,108L531,108L530,105L528,102Z","BY":"M567,106L569,107L570,107L571,107L573,108L574,109L573,110L575,112L576,113L576,113L578,114L579,114L578,115L576,115L576,115L576,116L577,118L575,118L575,119L575,121L574,120L571,121L571,120L570,120L569,120L567,120L564,119L562,119L560,119L559,120L557,120L557,119L556,117L558,116L558,115L557,114L556,113L559,113L561,112L562,110L563,109L563,107L564,107Z","UA":"M577,118L578,118L579,118L579,118L582,118L584,119L583,120L584,121L586,121L587,122L587,123L590,124L592,124L594,125L595,125L599,126L599,127L598,129L599,130L599,132L597,132L596,133L596,134L594,134L592,135L590,136L588,137L588,138L588,138L588,138L587,138L585,137L584,138L584,137L580,137L580,135L577,136L577,137L575,140L574,139L573,140L571,139L572,139L572,138L573,137L573,136L573,136L573,136L575,136L575,136L575,136L575,135L574,135L574,133L573,133L573,132L571,131L570,131L568,130L567,130L566,131L565,131L565,131L563,132L562,132L561,131L559,131L558,131L557,132L556,131L555,130L555,129L556,128L556,128L556,127L558,124L559,124L559,123L557,120L559,120L560,119L562,119L564,119L567,120L569,120L570,120L571,120L571,121L574,120L575,121L575,119L575,118Z","PL":"M556,113L557,114L558,115L558,116L556,117L557,119L557,120L559,123L559,124L558,124L556,127L556,128L556,128L553,127L552,127L550,127L549,127L548,126L547,127L547,126L545,125L543,125L543,124L541,123L541,124L540,124L540,123L538,122L537,121L536,119L536,118L535,117L534,116L535,115L534,113L536,112L539,111L542,110L545,110L545,111L547,111L550,111L554,111L556,112Z","AT":"M542,131L542,132L541,132L541,133L541,135L540,135L538,135L537,136L535,136L531,135L530,134L528,135L528,135L526,135L525,135L524,134L524,133L524,133L525,133L526,133L526,133L529,133L530,132L532,132L532,133L533,132L532,130L533,130L534,128L536,129L537,128L538,128L540,129L541,129L542,129L542,130Z","HU":"M555,130L556,131L557,132L555,132L554,134L553,137L551,137L549,137L547,138L547,138L544,138L542,136L542,136L541,135L541,135L541,133L541,132L542,132L542,131L544,132L545,132L547,132L547,131L548,131L549,130L549,131L550,130L551,129L552,129L554,130Z","MD":"M566,131L567,130L568,130L570,131L571,131L573,132L573,133L574,133L574,135L575,135L575,136L575,136L575,136L573,136L573,136L573,136L573,137L572,138L572,139L571,139L571,138L571,136L571,135L569,133L568,132L567,131Z","RO":"M571,139L573,140L574,139L575,140L575,141L574,141L573,141L573,145L571,145L569,143L566,144L565,145L561,145L559,144L558,145L558,143L557,143L558,142L557,142L556,142L555,142L554,140L553,139L552,138L551,137L553,137L554,134L555,132L557,132L558,131L559,131L561,131L562,132L563,132L565,131L565,131L566,131L567,131L568,132L569,133L571,135L571,136L571,138Z","LT":"M563,107L563,109L562,110L561,112L559,113L556,113L556,112L554,111L554,111L554,110L553,109L551,109L550,106L552,105L556,105L559,105L559,106L560,106Z","LV":"M564,102L565,103L566,104L567,106L564,107L563,107L560,106L559,106L559,105L556,105L552,105L550,106L550,104L551,102L553,101L555,103L557,103L557,101L559,100L560,101L562,102Z","EE":"M565,96L565,96L564,98L565,101L564,102L562,102L560,101L559,100L557,101L557,99L556,99L555,98L554,97L557,96L560,95L562,96Z","DE":"M534,113L535,115L534,116L535,117L536,118L536,119L537,121L536,122L535,121L534,122L533,123L532,123L530,124L531,125L531,126L532,127L534,128L533,130L532,130L533,132L532,133L532,132L530,132L529,133L526,133L526,133L525,133L524,133L521,132L521,132L519,132L519,130L520,128L516,127L515,127L515,125L515,124L515,122L515,119L516,119L517,118L517,115L517,114L517,113L519,113L520,114L521,112L521,111L520,109L522,110L524,109L524,111L526,111L526,112L529,112L530,111L533,112Z","BG":"M558,143L558,145L559,144L561,145L565,145L566,144L569,143L571,145L573,145L572,146L571,149L572,150L570,150L567,151L567,153L565,153L563,152L561,153L559,153L559,150L557,149L558,149L558,149L558,148L559,147L557,145L557,144Z","GR":"M569,172L569,173L565,174L565,173L562,172L563,171L564,172L566,172L568,172L568,173ZM559,153L561,153L563,152L565,153L567,153L567,151L569,152L568,154L567,154L566,154L564,154L561,155L563,157L562,157L561,157L559,155L559,156L559,158L561,160L560,160L561,162L563,163L563,165L560,164L561,165L560,166L561,169L559,169L557,167L556,165L555,162L554,161L553,159L552,158L553,157L554,156L554,155L554,154L556,154L557,153L558,153L559,153Z","TR":"M618,166L616,167L615,166L612,165L611,166L608,166L607,166L604,168L602,168L600,167L597,168L597,167L597,169L596,170L595,171L594,169L595,168L594,168L591,167L590,169L586,170L583,168L581,168L580,169L578,170L576,168L573,168L571,165L569,163L570,160L568,159L571,156L575,155L575,153L580,153L583,151L586,150L590,150L595,153L599,154L602,153L604,154L607,152L610,152L612,153L613,155L613,156L615,157L616,158L615,159L616,163L616,164ZM567,151L570,150L572,150L572,152L575,153L574,154L571,154L570,155L568,156L567,155L567,154L568,154L569,152Z","AL":"M554,154L554,155L554,156L553,157L552,158L552,158L552,157L550,156L550,155L550,152L550,151L550,151L550,150L551,148L551,149L551,149L552,149L553,150L553,151L553,152L553,153Z","HR":"M542,136L542,136L544,138L547,138L547,138L548,139L549,140L548,141L547,141L545,141L543,140L542,140L541,141L540,140L540,141L541,143L542,144L543,145L544,146L545,147L548,148L547,149L545,148L543,147L541,146L539,143L539,143L538,142L538,141L536,140L535,141L535,140L535,139L535,139L536,139L537,139L538,139L539,139L539,138L540,138L540,137Z","CH":"M524,133L524,133L524,134L525,135L526,135L526,136L525,137L523,136L523,137L521,138L521,137L520,138L518,138L517,138L516,136L515,137L515,135L517,133L517,133L518,133L519,132L521,132L521,132Z","LU":"M515,124L515,125L515,127L515,127L514,126L514,125Z","BE":"M515,122L515,124L514,125L514,126L512,125L511,125L509,124L508,122L507,122L506,121L508,121L510,121L512,120L514,122Z","NL":"M517,114L517,115L517,118L516,119L515,119L515,122L514,122L512,120L510,121L508,121L509,120L511,115L515,114Z","PT":"M477,151L478,150L479,150L479,151L481,151L481,151L483,151L484,152L482,153L482,156L482,156L482,158L481,158L482,160L481,162L482,163L481,164L480,165L480,166L479,167L478,167L477,167L477,165L477,163L476,162L475,161L475,159L477,158L477,156L477,154L477,153L477,152Z","ES":"M480,166L480,165L481,164L482,163L481,162L482,160L481,158L482,158L482,156L482,156L482,153L484,152L483,151L481,151L481,151L479,151L479,150L478,150L477,151L477,149L476,147L480,145L483,145L486,145L489,146L491,146L495,146L496,147L501,149L502,148L505,149L508,149L508,151L505,153L502,154L502,155L500,157L499,159L500,161L499,163L498,165L496,165L494,168L491,168L489,168L487,169L486,170L485,170L484,169L483,167Z","IE":"M485,113L485,115L484,118L479,120L476,119L478,116L477,113L480,110L482,109L482,111L482,112L483,112Z","NC":"M956,356L958,358L959,360L958,361L957,360L955,358L954,356L953,354L952,353L954,353L955,354L956,355Z","SB":"M953,322L954,323L952,323L951,321L953,322ZM953,319L952,319L950,317L950,315L951,315L952,317ZM950,320L949,320L947,319L947,319L947,318L949,318L950,319ZM948,314L948,315L948,315L946,314L945,313L944,312L944,311L945,312ZM941,310L942,311L941,312L940,311L939,310L939,309Z","NZ":"M959,418L957,420L954,422L951,424L951,423L950,422L954,420L954,418L952,416L953,415L955,414L957,412L958,410L958,407L959,407L958,405L958,403L958,400L959,400L959,402L961,403L960,406L960,409L961,407L962,408L961,410L963,411L964,411L966,410L968,411L965,413L963,415L961,415L960,416L959,418ZM933,430L936,428L939,426L941,424L943,423L944,421L947,420L947,421L947,422L949,421L949,422L948,424L946,425L943,428L941,429L941,431L939,431L936,432L934,434L930,437L927,439L925,439L923,439L922,438L919,438L920,437L923,435L928,431L930,431Z","AU":"M882,421L883,421L881,425L880,426L878,428L878,428L875,430L874,430L873,430L873,427L873,425L873,422L874,420L876,421L878,422L879,421ZM837,393L834,394L831,395L830,397L829,398L826,398L825,399L822,398L820,398L818,398L816,400L816,400L814,401L812,402L810,402L809,402L807,400L805,399L806,397L807,397L808,396L808,395L809,393L810,391L809,387L809,386L810,384L810,382L810,381L809,379L809,377L808,374L808,373L809,374L809,371L810,372L811,373L811,372L810,369L810,368L810,367L811,365L811,364L812,363L812,361L814,358L814,361L815,359L818,358L819,356L822,355L823,355L824,355L826,354L828,354L828,353L829,353L831,353L834,352L835,350L836,348L838,347L839,345L839,344L842,341L842,344L844,343L843,342L844,340L845,341L846,338L848,337L848,335L850,335L850,334L851,334L851,333L853,333L854,333L856,334L857,336L859,336L861,336L860,334L862,332L863,331L863,330L865,328L866,327L868,328L870,327L870,325L868,324L870,324L872,325L873,326L875,327L876,326L878,327L880,326L881,327L881,326L882,328L881,329L880,331L879,331L879,332L878,334L877,335L877,336L879,338L881,339L882,340L884,342L885,342L886,343L886,344L888,345L891,344L891,342L892,341L893,339L894,337L894,335L894,334L894,332L895,330L896,329L896,328L896,326L897,324L897,323L899,322L899,324L899,326L900,326L900,328L900,329L900,331L900,332L901,335L903,334L903,335L904,336L904,338L904,341L904,342L905,343L905,345L904,347L905,349L907,351L909,353L910,354L910,355L911,357L911,360L912,360L913,361L914,361L913,364L915,366L916,367L917,370L917,373L916,374L915,376L916,379L914,382L913,384L912,387L911,388L909,391L907,394L904,395L902,398L901,400L899,402L897,404L895,406L894,409L893,410L891,411L888,411L885,412L883,414L881,415L880,414L878,413L880,411L878,412L874,414L873,413L871,413L870,413L868,412L867,410L868,407L868,406L867,404L865,404L866,402L867,400L864,402L862,403L864,401L865,399L867,397L867,395L864,398L862,399L860,401L859,400L859,398L859,396L858,395L858,394L856,392L854,392L852,390L847,391L843,392L840,393Z","LK":"M729,263L729,266L728,267L726,268L724,266L723,261L724,256L726,257L728,260Z","CN":"M803,228L801,227L800,224L801,223L804,222L806,222L806,223L805,225L805,227ZM706,149L705,147L707,147L703,141L707,140L708,139L708,133L713,134L714,133L713,130L715,129L716,127L717,127L719,129L721,131L725,132L728,135L729,138L730,140L733,140L737,141L741,143L742,143L745,146L747,148L750,148L755,149L758,148L761,149L766,151L769,151L770,152L773,150L776,149L780,149L783,148L784,146L785,145L784,144L783,143L783,140L785,141L788,141L789,140L793,138L793,136L795,135L798,135L800,135L800,134L797,132L794,131L793,132L790,132L789,132L788,131L788,128L788,125L791,126L794,124L793,123L793,120L794,119L793,117L791,116L792,115L795,114L798,114L802,115L805,116L808,119L810,121L812,123L815,126L820,127L824,129L827,132L831,132L832,131L836,130L836,133L836,134L837,137L837,140L833,140L832,141L834,144L836,147L834,148L835,149L833,147L832,149L829,150L830,152L828,152L826,151L826,153L824,155L822,157L819,158L818,160L815,161L816,159L815,158L816,156L814,154L812,155L810,157L810,159L807,160L806,161L809,163L811,164L812,165L814,166L816,164L819,165L821,165L822,167L818,168L818,170L816,171L815,174L819,175L821,179L824,182L826,184L827,187L826,187L827,189L829,190L829,193L829,195L828,196L827,199L826,204L824,207L821,211L818,213L815,214L814,215L812,214L811,216L808,217L805,218L805,221L803,221L802,219L802,218L798,217L797,217L794,216L793,215L793,213L790,213L789,211L787,213L784,214L782,213L780,214L779,215L780,219L779,218L778,218L778,216L776,217L775,217L773,215L773,213L771,212L770,209L767,210L767,206L769,203L768,200L768,198L766,197L765,195L763,195L760,195L761,193L759,191L758,193L755,192L752,194L751,197L748,197L747,196L746,196L743,195L742,196L741,198L740,196L739,197L735,196L732,196L730,194L727,193L726,192L725,191L721,189L719,188L718,189L714,187L711,185L709,181L711,181L711,180L710,178L709,175L706,172L701,170L700,168L697,166L697,165L696,163L696,162L694,161L693,162L692,159L692,158L692,157L694,156L695,155L698,156L699,153L702,153L702,152L706,150Z","TW":"M833,208L832,213L832,216L830,213L829,211L830,208L831,205L833,206Z","IT":"M526,135L528,135L528,135L530,134L531,135L535,136L535,138L535,139L533,138L531,140L531,141L531,142L532,144L535,145L536,148L539,151L541,151L542,151L541,152L543,153L545,154L548,156L548,156L547,158L546,156L544,156L543,158L545,159L544,161L543,161L542,164L541,164L541,163L541,161L542,160L541,158L540,157L539,156L538,155L536,154L535,153L533,153L531,151L529,149L527,147L526,144L525,144L523,143L521,143L520,145L519,145L519,144L518,143L517,141L518,140L517,139L517,138L518,138L520,138L521,137L521,138L523,137L523,136L525,137L526,136ZM539,163L541,163L540,165L540,166L540,168L538,167L536,166L533,165L533,163L536,163ZM523,154L524,153L525,155L525,160L524,159L523,161L522,160L522,156L521,154Z","DK":"M524,109L522,110L520,109L519,108L519,105L519,104L520,103L522,103L523,102L525,101L525,103L524,104L524,104L526,105L525,106L525,106L523,108ZM529,106L530,107L529,110L526,108L526,107Z","GB":"M485,113L483,112L482,112L482,111L482,109L484,109L486,111ZM493,114L493,114L493,112L491,111L491,111L488,110L488,109L489,108L488,107L487,108L487,105L486,104L486,101L488,98L490,99L493,98L490,102L493,101L495,101L495,104L493,106L495,107L495,107L497,111L499,111L500,115L501,116L504,116L504,118L503,119L504,121L501,122L498,122L494,123L493,123L491,124L489,124L487,125L486,124L489,121L492,120L492,120L488,120L487,119L490,118L488,116L489,114Z","IS":"M468,76L468,77L470,79L467,82L460,83L458,84L455,84L449,83L452,81L447,80L451,79L451,79L446,78L448,76L452,76L455,78L458,76L461,77L465,75Z","AZ":"M619,151L620,151L622,153L623,153L624,152L625,151L627,153L628,155L630,155L631,156L628,156L628,159L628,160L627,161L628,162L627,163L625,161L626,159L625,158L624,159L621,161L621,159L620,158L618,157L619,156L617,155L618,154L617,154L616,153L617,152L619,153L620,153L620,153L619,151ZM620,161L618,161L617,159L616,158L617,158L618,159L619,159L619,159Z","GE":"M602,146L602,145L604,146L608,147L612,148L613,149L614,148L617,149L618,150L619,151L619,151L620,153L620,153L619,153L617,152L616,153L612,153L610,152L607,152L607,151L606,148L605,147L603,147Z","PH":"M837,246L835,244L838,244L839,245L839,248ZM843,255L844,254L844,252L845,252L845,254L847,251L847,254L846,255L845,257L845,258L843,256ZM854,260L855,262L855,264L854,267L853,264L852,265L853,268L852,269L849,267L848,265L848,264L847,262L846,263L844,263L842,265L842,264L843,261L845,260L846,259L847,261L849,260L849,258L851,258L851,256L853,257L854,259ZM832,257L828,260L830,258L831,256L833,254L834,251L835,253L833,255ZM839,228L838,230L840,232L839,235L838,236L838,238L839,241L841,241L842,241L845,243L845,244L846,245L846,247L844,245L843,243L842,245L840,243L838,243L836,242L836,241L837,240L836,239L836,241L834,239L833,237L833,234L834,235L834,230L834,227L836,227L838,228L838,227ZM841,250L840,249L842,250L844,250L844,251L843,253L841,254L841,252ZM850,248L852,252L849,251L850,252L850,254L849,255L849,252L848,252L847,250L849,250L849,249L847,247L850,247Z","MY":"M781,266L781,266L784,267L784,269L786,269L787,267L787,268L789,270L790,272L791,274L790,275L791,277L791,278L792,279L793,282L793,283L791,284L788,281L785,279L785,277L783,275L782,272L781,270L782,268ZM831,274L829,274L825,274L825,277L824,278L822,283L820,284L817,283L816,283L814,285L813,284L811,285L809,283L808,281L810,282L813,282L813,279L814,278L818,277L819,275L821,273L822,274L823,273L824,273L824,271L824,270L826,268L827,265L829,265L830,267L830,268L832,269L835,270L834,271L833,271L833,273Z","BN":"M824,270L824,271L824,273L823,273L822,274L821,273L822,272Z","SI":"M535,136L537,136L538,135L540,135L541,135L541,135L542,136L540,137L540,138L539,138L539,139L538,139L537,139L536,139L535,139L535,139L535,138Z","FI":"M561,68L561,70L565,72L563,74L566,77L565,80L568,82L567,84L571,86L570,87L569,89L564,93L560,93L556,94L553,95L551,93L549,92L549,89L548,87L548,85L550,83L555,80L556,79L556,78L552,77L552,76L551,71L547,70L544,68L545,67L548,69L551,69L553,69L555,68L556,66L559,65L562,66Z","SK":"M556,128L555,129L555,130L554,130L552,129L551,129L550,130L549,131L549,130L548,131L547,131L547,132L545,132L544,132L542,131L542,130L542,129L542,129L544,129L544,128L544,128L545,128L545,127L546,127L546,126L547,126L547,127L548,126L549,127L550,127L552,127L553,127Z","CZ":"M537,121L538,122L540,123L540,124L541,124L541,123L543,124L543,125L545,125L547,126L546,126L546,127L545,127L545,128L544,128L544,128L544,129L542,129L542,129L541,129L540,129L538,128L537,128L536,129L534,128L532,127L531,126L531,125L530,124L532,123L533,123L534,122L535,121L536,122Z","ER":"M601,241L601,239L602,234L602,232L603,231L605,231L606,229L608,233L609,236L611,237L615,240L616,242L618,244L619,245L620,246L619,247L618,247L617,246L616,244L615,243L614,242L611,240L610,240L609,240L607,240L605,239L605,241Z","JP":"M869,160L868,163L870,166L870,169L871,171L871,173L868,174L864,175L861,178L859,177L858,175L854,175L851,177L848,177L852,179L852,185L851,186L849,185L848,182L846,181L845,179L847,178L847,176L849,174L850,172L855,171L858,172L859,166L861,167L863,164L864,163L864,159L862,155L862,153L864,152L868,157ZM868,144L869,143L872,146L869,147L868,150L863,148L863,152L860,152L858,149L858,146L861,146L859,142L859,139L863,142L866,143ZM852,178L853,176L855,177L855,175L857,176L858,177L857,179L856,178L855,179L855,181L853,180Z","PY":"M340,353L341,355L341,360L344,360L345,360L347,360L347,361L348,364L348,366L349,366L350,365L351,366L352,368L352,370L351,371L351,374L349,377L347,377L344,377L341,376L343,371L342,370L339,368L336,366L334,365L328,360L329,356L328,354L329,351L334,351L337,351L339,352Z","YE":"M644,226L646,231L647,233L645,234L645,236L645,237L642,238L638,240L636,242L634,242L634,242L632,243L630,244L628,244L627,244L627,245L626,245L626,246L624,246L623,247L621,246L621,244L621,243L620,242L619,239L618,238L619,238L619,236L619,236L619,234L620,233L620,232L620,230L621,231L622,231L625,231L626,231L629,231L630,231L630,232L632,232L633,228L636,227Z","SA":"M594,192L597,192L598,191L599,190L601,190L601,189L602,188L599,185L604,183L605,183L608,183L612,186L621,192L626,193L628,193L629,194L631,194L632,197L634,198L634,199L636,200L637,202L636,203L637,204L638,205L638,206L639,207L640,207L640,207L641,208L641,209L643,213L651,214L651,214L653,216L652,222L644,226L636,227L633,228L632,232L630,232L630,231L629,231L626,231L625,231L622,231L621,231L620,230L620,232L620,233L619,234L618,233L617,232L617,231L616,229L614,227L613,224L611,222L610,221L608,218L607,216L607,214L605,210L604,209L602,208L601,206L602,206L601,204L600,203L599,201L597,198L595,196L594,196L594,194L594,193Z","CY":"M587,173L587,173L588,173L588,173L589,173L589,173L589,173L589,173L590,173L590,173L590,173L587,175L586,174L585,173Z","MA":"M494,173L495,175L495,177L496,180L497,181L497,182L493,183L492,184L490,184L490,187L487,188L486,190L484,190L481,191L477,193L477,197L476,197L476,199L474,199L474,200L472,200L471,199L469,200L468,202L467,203L466,207L462,210L461,215L460,216L459,217L453,218L453,218L453,216L454,215L455,214L455,212L456,210L458,208L459,208L460,206L460,204L461,202L463,201L464,197L464,197L466,196L468,196L471,193L472,193L474,190L474,186L475,183L475,181L477,179L480,178L482,176L483,173L484,171L486,171L488,172L490,172L493,173Z","EG":"M601,216L590,216L580,216L569,216L568,204L567,192L566,189L567,187L567,186L567,184L571,184L574,185L576,186L578,187L580,186L581,185L583,185L585,185L586,187L586,185L589,186L591,186L592,186L594,190L594,191L593,193L593,195L593,197L592,197L591,196L590,195L587,190L587,190L588,194L590,197L593,202L594,204L595,206L598,210L597,210L597,212L601,215Z","LY":"M569,216L569,222L566,222L566,224L555,217L543,211L541,213L539,214L537,212L533,211L532,209L529,207L528,208L527,206L527,205L525,202L526,201L526,199L526,197L526,196L527,193L526,192L525,189L527,188L527,186L527,185L528,184L529,183L531,182L531,179L534,180L535,180L537,181L541,182L542,185L545,186L548,187L551,189L553,188L554,186L553,184L554,182L556,181L557,180L561,181L562,182L563,182L564,183L567,183L567,184L567,186L567,187L566,189L567,192L568,204Z","ET":"M634,261L626,271L623,271L620,274L618,274L618,275L616,275L615,274L612,275L611,276L609,276L609,276L608,276L607,276L604,273L602,273L601,272L601,270L599,270L597,266L596,265L596,264L594,262L592,262L593,260L595,260L595,259L595,256L596,253L597,252L597,251L598,248L600,247L601,243L601,241L605,241L605,239L607,240L609,240L610,240L611,240L614,242L615,243L616,244L617,246L618,247L617,248L616,250L617,251L617,252L618,252L619,251L620,252L619,253L620,255L621,256L622,258L632,262Z","DJ":"M618,247L619,247L620,246L621,247L621,249L619,249L621,250L620,252L619,251L618,252L617,252L617,251L616,250L617,248Z","UG":"M595,291L590,291L587,291L586,291L584,292L583,292L583,289L584,288L584,286L585,284L586,282L587,282L588,280L587,280L587,276L588,275L590,276L592,275L594,275L596,274L597,276L597,278L598,281L597,284L596,286L595,287Z","RW":"M586,291L587,293L586,295L586,295L584,295L583,297L582,297L582,295L582,295L582,293L583,292L584,292Z","BA":"M548,148L545,147L544,146L543,145L542,144L541,143L540,141L540,140L541,141L542,140L543,140L545,141L547,141L548,141L549,141L549,143L550,144L550,145L549,146L549,146L548,147Z","MK":"M557,149L559,150L559,153L559,153L558,153L557,153L556,154L554,154L553,153L553,152L553,151L553,151L553,150L555,150L555,150L556,149Z","RS":"M547,138L549,137L551,137L552,138L553,139L554,140L555,142L556,142L557,142L558,142L557,143L558,143L557,144L557,145L559,147L558,148L558,149L558,149L557,149L556,149L555,150L555,149L556,149L556,148L555,148L555,148L554,148L554,147L554,147L553,146L553,147L552,148L552,148L552,148L551,147L550,147L550,146L549,146L550,145L550,144L549,143L549,141L548,141L549,140L548,139Z","ME":"M551,149L551,149L551,148L550,150L550,151L549,151L548,150L547,149L548,148L548,147L549,146L549,146L550,146L550,147L551,147L552,148L552,148Z","TT":"M328,253L329,252L330,252L329,255L327,255L327,255L328,254Z","SS":"M587,276L584,274L583,273L582,273L581,273L580,274L579,273L577,270L576,269L574,268L574,266L572,265L570,263L570,262L569,261L567,259L568,259L569,259L569,256L570,254L572,254L573,255L574,256L575,257L576,256L578,256L578,257L581,257L581,256L583,256L583,255L584,254L586,256L588,256L589,253L591,251L590,250L590,249L591,248L591,248L593,248L592,250L593,253L594,254L595,255L595,257L595,257L595,259L595,260L593,260L592,262L594,262L596,264L596,265L597,266L599,270L597,272L596,274L594,275L592,275L590,276L588,275Z"},"C":{"FJ":[995,344],"TZ":[598,308],"EH":[467,208],"CA":[279,93],"US":[237,142],"KZ":[667,130],"UZ":[663,151],"PG":[908,309],"ID":[830,295],"AR":[328,401],"CL":[313,409],"CD":[566,297],"SO":[628,272],"KE":[606,286],"SD":[583,236],"TD":[552,238],"HT":[299,226],"DO":[305,226],"RU":[710,77],"BS":[288,204],"FK":[355,456],"NO":[528,75],"GL":[414,57],"TF":[672,448],"TL":[853,316],"ZA":[568,382],"LS":[576,384],"MX":[220,210],"UY":[351,395],"BR":[351,322],"BO":[321,342],"PE":[292,317],"CO":[295,275],"PA":[276,260],"CR":[264,255],"NI":[263,246],"HN":[259,239],"SV":[252,243],"GT":[249,236],"BZ":[254,232],"VE":[314,264],"GY":[334,272],"SR":[343,274],"FR":[483,147],"EC":[280,292],"PR":[316,228],"JM":[286,228],"CU":[283,217],"ZW":[582,349],"BW":[565,359],"NA":[547,359],"SN":[460,241],"ML":[490,231],"MR":[471,222],"BJ":[507,256],"NE":[526,231],"NG":[522,256],"CM":[535,269],"TG":[503,260],"GH":[497,262],"CI":[484,263],"GN":[469,254],"GW":[458,248],"LR":[474,267],"SL":[467,260],"BF":[495,247],"CF":[557,266],"CG":[543,290],"GA":[533,290],"GQ":[529,282],"ZM":[577,331],"MW":[595,330],"MZ":[599,343],"SZ":[585,374],"AO":[549,327],"BI":[584,299],"IL":[594,185],"LB":[595,177],"MG":[629,350],"PS":[594,183],"GM":[457,244],"TN":[525,176],"DZ":[507,196],"JO":[599,186],"AE":[648,210],"QA":[640,205],"KW":[628,192],"IQ":[617,180],"OM":[655,220],"VU":[964,338],"KH":[793,246],"TH":[781,239],"LA":[787,227],"MM":[766,219],"VN":[795,234],"KP":[830,157],"KR":[836,169],"MN":[758,135],"IN":[718,213],"BD":[747,210],"BT":[745,198],"NP":[727,195],"PK":[686,190],"AF":[675,177],"TJ":[685,162],"KG":[692,152],"TM":[655,160],"IR":[645,182],"SY":[602,173],"AM":[617,156],"SE":[536,87],"BY":[567,114],"UA":[577,127],"PL":[547,118],"AT":[535,132],"HU":[548,134],"MD":[571,134],"RO":[563,138],"LT":[557,108],"LV":[559,104],"EE":[560,98],"DE":[525,122],"BG":[565,148],"GR":[559,160],"TR":[591,160],"AL":[552,153],"HR":[542,141],"CH":[520,135],"LU":[515,126],"BE":[511,123],"NL":[513,118],"PT":[479,158],"ES":[491,156],"IE":[481,115],"NC":[956,357],"SB":[948,316],"NZ":[945,423],"AU":[866,372],"LK":[726,262],"CN":[772,168],"TW":[831,210],"IT":[531,148],"DK":[523,106],"GB":[493,113],"IS":[459,79],"AZ":[623,156],"GE":[612,150],"PH":[843,249],"MY":[808,275],"BN":[823,272],"SI":[538,137],"FI":[558,82],"SK":[548,129],"CZ":[538,126],"ER":[608,237],"JP":[861,165],"PY":[340,363],"YE":[632,236],"SA":[622,209],"CY":[587,174],"MA":[477,190],"EG":[581,201],"LY":[549,199],"ET":[611,259],"DJ":[619,249],"UG":[591,283],"RW":[584,294],"BA":[545,143],"MK":[556,152],"RS":[553,143],"ME":[549,148],"TT":[328,254],"SS":[585,264],"VA":[532,151],"FM":[930,263],"MH":[978,265],"MP":[905,236],"VI":[321,229],"GU":[904,244],"AS":[25,334],"GS":[413,464],"IO":[703,311],"SH":[473,328],"PN":[149,367],"AI":[325,228],"KY":[277,224],"BM":[327,182],"VG":[322,227],"TC":[302,216],"MS":[327,233],"JE":[495,127],"GG":[494,127],"IM":[489,112],"TO":[18,354],"SG":[792,283],"SC":[656,303],"ST":[519,286],"SM":[532,144],"WS":[20,332],"VC":[329,244],"LC":[330,242],"KN":[326,231],"PW":[877,264],"NU":[30,350],"CK":[60,357],"AW":[305,247],"CW":[307,248],"NR":[969,289],"MC":[519,145],"MU":[659,354],"MT":[538,170],"MV":[706,275],"LI":[524,134],"KI":[28,285],"GD":[328,248],"PM":[359,135],"WF":[6,333],"MF":[325,229],"BL":[326,229],"PF":[97,335],"AX":[546,94],"DM":[329,237],"FO":[484,88],"KM":[622,326],"MO":[812,215],"HK":[813,215],"CV":[433,236],"BB":[334,245],"BH":[638,203],"HM":[678,460],"NF":[953,382],"AG":[329,231],"AD":[504,149],"AQ":[645,545],"SX":[325,229],"TV":[1002,315]},"E":["M587,173L587,173L587,172L589,172L591,171L590,172L590,173L590,173L589,173L589,173L589,173L589,173L588,173L588,173L587,173Z","M637,250L637,250L637,252L637,255L637,257L636,259L634,261L632,262L622,258L621,256L620,255L619,253L620,252L621,250L622,251L622,252L623,254L625,254L627,253L630,252L633,251L634,251L635,250Z","M553,151L553,150L552,149L551,149L552,148L552,148L553,147L553,146L554,147L554,147L554,148L555,148L555,148L556,148L556,149L555,149L555,150L555,150L553,150L553,151Z"]};
 const flagEmoji = c => String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65));
-const PAISES = DATA.map(([code,pais,capital,cont,dato]) => ({code,pais,bandera:flagEmoji(code),capital,continente:CONT[cont],cont,datoCurioso:dato}));
+const PAISES = DATA.map(([code,pais,capital,cont,dato,hola,idioma,moneda]) => ({code,pais,bandera:flagEmoji(code),capital,continente:CONT[cont],cont,datoCurioso:dato,hola:(hola && hola!=='Hola') ? hola : '',idioma,moneda}));
 const BY = Object.fromEntries(PAISES.map(p => [p.code,p]));
 
 /* ======================= GUARDADO ======================= */
 const SKEY = 'rescate-geo-turbo15-v1';
-const DEF = {passport:{}, total:0, best:0, turbos:0, perfect:0, bossPerfect:0, medals:[], muted:false, showName:true, boss:false, cont:'ALL', days:0, lastDay:''};
+const DEF = {passport:{}, total:0, best:0, turbos:0, perfect:0, bossPerfect:0, medals:[], muted:false, showName:true, boss:false, cont:'ALL', days:0, lastDay:'',
+ coins:null, avatar:{skin:0, suit:'t0', hat:'h0', ship:'s0', pet:'p0'}, owned:[], bosses:{}, daily:{}, dStreak:0, dLast:'', dWins:0, langOK:0, curOK:0};
 let save = (() => { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch(e) { return {...DEF}; } })();
+if (save.coins == null) save.coins = save.total; // quien ya jugaba recibe sus puntos como monedas
+save.avatar = Object.assign({}, DEF.avatar, save.avatar);
 const store = () => { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch(e) {} };
-
-/* ======================= NIVEL DIARIO ======================= */
-// Cada día distinto en que juega sube 1 nivel (máximo 10).
-const MAXL = 10;
-const today = () => new Date().toLocaleDateString('sv');
-const levelToday = () => Math.min(MAXL, Math.max(1, save.lastDay===today() ? save.days : save.days+1));
-function markDay(){ if (save.lastDay !== today()){ save.days++; save.lastDay = today(); store(); } }
-function cfg(L = levelToday()){
- const timer = Math.max(5.5, 10 - (L-1)*0.5);
- return {
-  L,
-  timer: save.boss ? Math.max(4, timer-4) : timer,
-  n: 5 + Math.floor((L-1)/3),
-  aMin: save.boss ? 9 : L<4 ? 6 : L<7 ? 7 : 9,
-  bMin: save.boss ? 6 : L<3 ? 2 : L<6 ? 4 : 6,
-  low: L<4 ? .15 : 0,
-  capOpts: L>=5 ? 6 : 4,
-  mult: 1 + (L-1)*0.1
- };
-}
 
 /* ======================= UTILIDADES ======================= */
 const $ = id => document.getElementById(id);
 const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
 const shuffle = a => { a = [...a]; for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-const fmt = n => n.toLocaleString('es');
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const fmt = n => Math.round(n).toLocaleString('es');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const today = () => new Date().toLocaleDateString('sv');
+const dayDiff = (a,b) => Math.round((new Date(b+'T12:00') - new Date(a+'T12:00'))/864e5);
 
 const FLAGS_OK = (() => { try { const c=document.createElement('canvas'); c.width=c.height=32; const x=c.getContext('2d'); x.font='28px sans-serif'; x.textBaseline='top'; x.fillText(flagEmoji('CO'),0,0); const d=x.getImageData(0,0,32,32).data; for (let i=0;i<d.length;i+=4){ if (d[i+3]>0 && (Math.abs(d[i]-d[i+1])>40 || Math.abs(d[i+1]-d[i+2])>40)) return true; } return false; } catch(e) { return true; } })();
 const flagHTML = p => FLAGS_OK ? p.bandera : `<span class="fbadge">${p.code}</span>`;
 
-/* ======================= SONIDO (Web Audio) ======================= */
+/* ======================= NIVEL DIARIO ======================= */
+const MAXL = 10;
+const levelToday = () => Math.min(MAXL, Math.max(1, save.lastDay===today() ? save.days : save.days+1));
+function markDay(){ if (save.lastDay !== today()){ save.days++; save.lastDay = today(); store(); return true; } return false; }
+function cfg(L = levelToday()){
+ const timer = Math.max(5.5, 10 - (L-1)*0.5);
+ return {
+  L, timer: save.boss ? Math.max(4, timer-4) : timer,
+  n: 5 + Math.floor((L-1)/3),
+  aMin: save.boss ? 9 : L<4 ? 6 : L<7 ? 7 : 9,
+  bMin: save.boss ? 6 : L<3 ? 2 : L<6 ? 4 : 6,
+  low: L<4 ? .15 : 0,
+  capOpts: L>=5 ? 6 : 4,
+  mult: 1 + (L-1)*0.1,
+  bossTimer: Math.max(6, 10 - (L-1)*0.4)
+ };
+}
+
+/* ======================= SONIDO ======================= */
 let ac;
 function tone(f, d, type='sine', when=0, vol=.14){
  if (save.muted) return;
@@ -415,12 +648,15 @@ const sfx = {
  turbo(){ [392,523,659,784,1047].forEach((f,i)=>tone(f,.16,'square',i*.08,.06)); },
  medal(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',i*.11)); },
  fast(){ tone(1200,.08,'square',0,.05); tone(1600,.12,'square',.07,.05); },
- tick(){ tone(900,.04,'square',0,.025); }
+ tick(){ tone(900,.04,'square',0,.025); },
+ roar(){ tone(110,.5,'sawtooth',0,.08); tone(82,.6,'sawtooth',.15,.08); },
+ hit(){ tone(180,.12,'square',0,.08); tone(90,.2,'square',.06,.08); },
+ coin(){ tone(988,.08,'square',0,.05); tone(1319,.2,'square',.07,.05); }
 };
 
 /* ======================= EFECTOS ======================= */
 function burst(el, n=18){
- if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
  const r = el.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
  const cols = ['#ffcc29','#19c37d','#4fd1ff','#ff5a5f','#ffffff','#ff6a2b'];
  for (let i=0;i<n;i++){
@@ -430,10 +666,69 @@ function burst(el, n=18){
   document.body.appendChild(s); setTimeout(()=>s.remove(), 950);
  }
 }
-function toast(msg){ const d=document.createElement('div'); d.textContent=msg; $('toast').appendChild(d); setTimeout(()=>d.remove(),3300); }
+function toast(msg){ const box=$('toast'), d=document.createElement('div'); d.textContent=msg; box.appendChild(d); while (box.children.length>2) box.firstChild.remove(); setTimeout(()=>d.remove(),3300); }
+function restartAnim(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+/* ======================= EXPLORADOR (AVATAR) ======================= */
+const SKINS = ['#f6d2b0','#e0ac84','#b97a50','#7a4a2a'];
+const SHOP = {
+ suit:{name:'Trajes', items:[
+  {id:'t0',n:'Clásico',c:'#e2a43b',p:0},{id:'t1',n:'Azul océano',c:'#2b7fff',p:200},{id:'t2',n:'Verde selva',c:'#22a35a',p:400},
+  {id:'t3',n:'Rojo volcán',c:'#e8463b',p:700},{id:'t4',n:'Morado galaxia',c:'#7d4ce0',p:1000},{id:'t5',n:'Dorado campeón',c:'#ffcc29',p:2500},{id:'t6',n:'Arcoíris',c:'rainbow',p:5000}]},
+ hat:{name:'Gorros', items:[
+  {id:'h0',n:'Sin gorro',e:'',p:0},{id:'h1',n:'Gorra',e:'🧢',p:150},{id:'h2',n:'Casco de rescate',e:'⛑️',p:500},{id:'h3',n:'Sombrero de copa',e:'🎩',p:800},
+  {id:'h4',n:'Birrete de sabio',e:'🎓',p:1200},{id:'h5',n:'Corona',e:'👑',p:3000}]},
+ ship:{name:'Naves', items:[
+  {id:'s0',n:'Cohete',e:'🚀',p:0},{id:'s1',n:'Globo',e:'🎈',p:300},{id:'s2',n:'Velero',e:'⛵',p:500},{id:'s3',n:'Avión',e:'✈️',p:800},
+  {id:'s4',n:'Helicóptero',e:'🚁',p:1200},{id:'s5',n:'Platillo volador',e:'🛸',p:2000}]},
+ pet:{name:'Compañeros', items:[
+  {id:'p0',n:'Sin compañero',e:'',p:0},{id:'p1',n:'Perrito',e:'🐶',p:300},{id:'p2',n:'Gatito',e:'🐱',p:300},{id:'p3',n:'Loro',e:'🦜',p:600},
+  {id:'p4',n:'Tortuga',e:'🐢',p:600},{id:'p5',n:'Pingüino',e:'🐧',p:900},{id:'p6',n:'Zorro',e:'🦊',p:1200},{id:'p7',n:'Panda',e:'🐼',p:2000},{id:'p8',n:'Unicornio',e:'🦄',p:4000}]}
+};
+const item = (cat,id) => SHOP[cat].items.find(i=>i.id===id) || SHOP[cat].items[0];
+function avatarSVG(a = save.avatar){
+ const suit = item('suit',a.suit), hat = item('hat',a.hat), pet = item('pet',a.pet), skin = SKINS[a.skin] || SKINS[0];
+ const fill = suit.c==='rainbow' ? 'url(#rb)' : suit.c;
+ return `<svg class="av" viewBox="0 0 120 140" aria-label="Tu explorador">
+  <defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".25" stop-color="#ffcc29"/><stop offset=".5" stop-color="#19c37d"/><stop offset=".75" stop-color="#4fd1ff"/><stop offset="1" stop-color="#7d4ce0"/></linearGradient></defs>
+  <rect x="14" y="82" width="20" height="34" rx="8" fill="#8a5a2b"/>
+  <rect x="22" y="72" width="76" height="62" rx="26" fill="${fill}" stroke="#13204d" stroke-width="3"/>
+  <rect x="50" y="84" width="20" height="14" rx="4" fill="#fff" opacity=".9"/><circle cx="60" cy="91" r="4" fill="#ff5a5f"/>
+  <circle cx="60" cy="48" r="28" fill="${skin}" stroke="#13204d" stroke-width="3"/>
+  <circle cx="50" cy="48" r="3.8" fill="#13204d"/><circle cx="70" cy="48" r="3.8" fill="#13204d"/>
+  <circle cx="51.5" cy="46.5" r="1.2" fill="#fff"/><circle cx="71.5" cy="46.5" r="1.2" fill="#fff"/>
+  <circle cx="43" cy="57" r="4.5" fill="#ff7a7a" opacity=".45"/><circle cx="77" cy="57" r="4.5" fill="#ff7a7a" opacity=".45"/>
+  <path d="M50 59 q10 9 20 0" stroke="#13204d" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${hat.e ? `<text x="60" y="30" font-size="40" text-anchor="middle">${hat.e}</text>` : ''}
+  ${pet.e ? `<text x="104" y="138" font-size="32" text-anchor="middle">${pet.e}</text>` : ''}
+ </svg>`;
+}
+let avTab = 'suit';
+function renderAvatar(){
+ $('wallet').textContent = `🪙 ${fmt(save.coins)}`;
+ $('avStage').innerHTML = `${avatarSVG()}<div><div class="bigship">${item('ship',save.avatar.ship).e}</div>
+  <b style="font-size:20px">¡Tu explorador está listo para la misión!</b>
+  <div class="chips" style="margin-top:10px">${SKINS.map((c,i)=>`<button class="chip${save.avatar.skin===i?' on':''}" data-skin="${i}" aria-label="Tono de piel ${i+1}"><span style="display:block;width:26px;height:26px;border-radius:50%;background:${c};border:2px solid #fff"></span></button>`).join('')}</div></div>`;
+ $('avTabs').innerHTML = Object.entries(SHOP).map(([k,v]) => `<button class="tab${avTab===k?' on':''}" data-tab="${k}">${v.name}</button>`).join('');
+ $('avItems').innerHTML = SHOP[avTab].items.map(it => {
+  const own = it.p===0 || save.owned.includes(it.id), on = save.avatar[avTab]===it.id;
+  const ic = avTab==='suit' ? `<span class="sw2" style="background:${it.c==='rainbow'?'linear-gradient(90deg,#ff5a5f,#ffcc29,#19c37d,#4fd1ff,#7d4ce0)':it.c}"></span>` : (it.e || '✖️');
+  const lbl = on ? '✓ Puesto' : own ? 'Usar' : `🪙 ${fmt(it.p)}`;
+  return `<button class="item${on?' on':''}${!own && save.coins<it.p?' cant':''}" data-item="${it.id}"><span class="ic">${ic}</span><b>${it.n}</b><small>${lbl}</small></button>`;
+ }).join('');
+}
+function useItem(id){
+ const it = item(avTab,id), own = it.p===0 || save.owned.includes(id);
+ if (!own){
+  if (save.coins < it.p){ sfx.bad(); toast(`Te faltan ${fmt(it.p-save.coins)} monedas. ¡Sigue rescatando países!`); return; }
+  save.coins -= it.p; save.owned.push(id); sfx.coin(); toast(`¡Compraste: ${it.n}!`);
+ } else sfx.click();
+ save.avatar[avTab] = id; store(); checkMedals(); renderAvatar();
+ burst($('avStage'), 16);
+}
 
 /* ======================= ESTADO DE PARTIDA ======================= */
-let run = {score:0, streak:0, shield:0, x2:0, energy:0, deck:[], cur:null, phase:'cap', capMiss:0, contMiss:0, earned:0, lock:false};
+let run = {score:0, streak:0, shield:0, x2:0, energy:0, deck:[], cur:null, phase:0, steps:[], miss:[], earned:0, lock:false};
 const hot = window.claude?.hot;
 if (hot?.data?.run) Object.assign(run, hot.data.run, {deck:[], cur:null, lock:false});
 hot?.snapshot?.(() => ({run:{score:run.score, streak:run.streak, shield:run.shield, x2:run.x2, energy:run.energy}}));
@@ -446,15 +741,15 @@ function hud(){
  $('muteBtn').textContent = save.muted ? '🔇' : '🔊';
  const b = $('eBar'); b.querySelector('i').style.width = Math.min(100, run.energy/3*100) + '%'; b.classList.toggle('full', run.energy>=3);
 }
-function addPoints(n){ run.score += n; save.total += n; store(); hud(); }
+function addPoints(n){ n = Math.round(n); run.score += n; save.total += n; save.coins += n; store(); hud(); }
 
 /* ======================= PANTALLAS ======================= */
+let T = null, B = null;
+function stopTimers(){ if (T){ T.done=true; cancelAnimationFrame(T.raf); T=null; } if (B){ B.done=true; cancelAnimationFrame(B.raf); B=null; } }
 function show(id){
  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id===id));
  scrollTo({top:0, behavior:'smooth'});
- if (id==='home') renderHome();
- if (id==='passport') renderPassport();
- if (id==='medals') renderMedals();
+ ({home:renderHome, passport:renderPassport, medals:renderMedals, map:renderMap, avatar:renderAvatar, bosses:renderBosses, daily:renderDaily})[id]?.();
 }
 
 function renderHome(){
@@ -468,6 +763,7 @@ function renderHome(){
  $('sPass').textContent = `${Object.keys(save.passport).length}/${PAISES.length}`;
  $('sTotal').textContent = fmt(save.total);
  $('sBest').textContent = save.best;
+ $('sCoins').textContent = fmt(save.coins);
  $('flagWarn').hidden = FLAGS_OK;
  const c = cfg();
  $('lvlTitle').textContent = `📈 Nivel del día: ${c.L} de ${MAXL}`;
@@ -475,11 +771,17 @@ function renderHome(){
  $('lvlInfo').innerHTML = [
   `Turbo: ${c.n} multiplicaciones, ${String(c.timer).replace('.',',')} segundos cada una, tablas desde el ${c.aMin}`,
   `Capitales: ${c.capOpts} opciones para elegir`,
-  `Puntos ×${String(c.mult.toFixed(1)).replace('.',',')} por la dificultad`,
+  `Puntos ×${c.mult.toFixed(1).replace('.',',')} por la dificultad`,
   c.L<MAXL ? 'Cada día que juegue sube un nivel.' : '¡Nivel máximo alcanzado!'
  ].map(t=>`<li>${t}</li>`).join('');
- const pick = shuffle(PAISES).slice(0,8);
- $('ring').innerHTML = pick.map((p,i) => { const a = i/8*Math.PI*2; return `<span style="left:${50+50*Math.cos(a)}%;top:${50+50*Math.sin(a)}%">${flagHTML(p)}</span>`; }).join('');
+ const d = save.daily.date===today() && save.daily.solved;
+ const db = $('dailyBtn'); db.classList.toggle('done', d);
+ db.innerHTML = d ? `<span class="q">${flagHTML(BY[dailyCode()])}</span><span><b>Reto del día completado</b><small>Racha de detective: ${save.dStreak} ${save.dStreak===1?'día':'días'}. Vuelve mañana por otro país misterioso.</small></span>`
+                  : `<span class="q">❓</span><span><b>País misterioso del día</b><small>Descubre qué país es con pistas. ¡Menos pistas, más premio!${save.dStreak?` Racha: ${save.dStreak} 🔥`:''}</small></span>`;
+ $('heroAv').innerHTML = avatarSVG();
+ $('heroShip').textContent = item('ship',save.avatar.ship).e;
+ const pickF = shuffle(PAISES).slice(0,8);
+ $('ring').innerHTML = pickF.map((p,i) => { const a = i/8*Math.PI*2; return `<span style="left:${50+50*Math.cos(a)}%;top:${50+50*Math.sin(a)}%">${flagHTML(p)}</span>`; }).join('');
 }
 
 /* ======================= RONDAS DE PAÍSES ======================= */
@@ -487,80 +789,96 @@ function buildDeck(){
  const list = PAISES.filter(p => save.cont==='ALL' || p.cont===save.cont);
  run.deck = [...shuffle(list.filter(p => !save.passport[p.code])), ...shuffle(list.filter(p => save.passport[p.code]))];
 }
-function startGame(){
- const before = levelToday(); markDay(); if (save.days>1 && save.days<=MAXL && before===save.days && save.lastDay===today() && run._lvlShown!==today()){ run._lvlShown=today(); setTimeout(()=>toast(`📈 ¡Nuevo día, nuevo reto! Nivel ${levelToday()}`),400); }
- sfx.click(); buildDeck(); show('game'); nextCountry();
-}
+function newDayToast(){ if (markDay() && save.days>1) setTimeout(()=>toast(`📈 ¡Nuevo día, nuevo reto! Nivel ${levelToday()}`),400); }
+function startGame(){ newDayToast(); sfx.click(); buildDeck(); show('game'); nextCountry(); }
 function nextCountry(){
  if (!run.deck.length) buildDeck();
- run.cur = run.deck.shift(); run.phase='cap'; run.capMiss=0; run.contMiss=0; run.earned=0; run.lock=false;
+ const p = run.cur = run.deck.shift();
+ run.steps = ['cap','cont', p.hola && Math.random()<.55 ? 'lang' : 'cur'];
+ run.phase = 0; run.miss = [0,0,0]; run.earned = 0; run.lock = false;
  renderQ();
 }
+const stepName = {cap:'Capital', cont:'Continente', lang:'Saludo', cur:'Moneda'};
+function rightAnswer(p, s){ return s==='cap' ? p.capital : s==='cont' ? p.continente : s==='lang' ? p.hola : p.moneda; }
 function renderQ(){
- const p = run.cur, cap = run.phase==='cap';
- const f = $('qFlag'); f.innerHTML = flagHTML(p); f.style.animation='none'; f.offsetWidth; f.style.animation='';
+ const p = run.cur, s = run.steps[run.phase];
+ const f = $('qFlag'); f.innerHTML = flagHTML(p); restartAnim(f,'flag');
  const nm = $('qName');
- if (save.showName || !FLAGS_OK){ nm.textContent = p.pais; nm.className='cname'; }
- else { nm.textContent = cap ? '¿Reconoces esta bandera?' : p.pais; nm.className = cap ? 'cname hidden' : 'cname'; }
- $('qStep').textContent = cap ? 'Reto 1 de 2 · Capital' : 'Reto 2 de 2 · Continente';
- $('qText').textContent = cap ? '¿Cuál es su capital?' : `¿En qué continente está ${p.pais}?`;
+ if (save.showName || !FLAGS_OK || s!=='cap'){ nm.textContent = p.pais; nm.className='cname'; }
+ else { nm.textContent = '¿Reconoces esta bandera?'; nm.className = 'cname hidden'; }
+ $('qStep').textContent = `Reto ${run.phase+1} de 3 · ${stepName[s]}`;
+ $('qText').textContent = s==='cap' ? '¿Cuál es su capital?' : s==='cont' ? `¿En qué continente está ${p.pais}?` : s==='lang' ? `¿Cómo saludan en ${p.pais}?` : `¿Cuál es la moneda de ${p.pais}?`;
  $('qHint').className='hint'; $('qHint').innerHTML='';
+ const right = rightAnswer(p,s);
  let opts;
- if (cap){
+ if (s==='cap'){
   const same = shuffle(PAISES.filter(x => x.cont===p.cont && x.code!==p.code)).slice(0,cfg().capOpts-1).map(x=>x.capital);
-  opts = shuffle([p.capital, ...same]);
+  opts = [p.capital, ...same].map(v => ({v}));
+ } else if (s==='cont'){
+  opts = [p.continente, ...shuffle(Object.values(CONT).filter(c => c!==p.continente)).slice(0,3)].map(v => ({v}));
+ } else if (s==='lang'){
+  const seen = new Set([p.hola]), others = [];
+  for (const x of shuffle(PAISES)) if (x.hola && !seen.has(x.hola)){ seen.add(x.hola); others.push(x); if (others.length===3) break; }
+  opts = [{v:p.hola, sub:p.idioma}, ...others.map(x => ({v:x.hola, sub:x.idioma}))];
  } else {
-  opts = shuffle([p.continente, ...shuffle(Object.values(CONT).filter(c => c!==p.continente)).slice(0,3)]);
+  const seen = new Set([p.moneda]), others = [];
+  const pool = [...shuffle(PAISES.filter(x=>x.cont===p.cont)), ...shuffle(PAISES)];
+  for (const x of pool) if (!seen.has(x.moneda)){ seen.add(x.moneda); others.push(x.moneda); if (others.length===3) break; }
+  opts = [p.moneda, ...others].map(v => ({v}));
  }
- const right = cap ? p.capital : p.continente;
- $('qOpts').innerHTML = opts.map((o,i) => `<button class="opt" data-v="${o}" data-r="${o===right?1:0}">${o}</button>`).join('');
+ $('qOpts').innerHTML = shuffle(opts).map(o => `<button class="opt" data-r="${o.v===right?1:0}">${o.v}${o.sub?`<small>${o.sub}</small>`:''}</button>`).join('');
 }
 function answer(btn){
  if (run.lock || btn.disabled) return;
- const p = run.cur, cap = run.phase==='cap', good = btn.dataset.r==='1';
+ const p = run.cur, s = run.steps[run.phase], good = btn.dataset.r==='1';
  if (good){
   run.lock = true;
   btn.classList.add('good'); sfx.ok(); burst(btn);
   document.querySelectorAll('#qOpts .opt').forEach(b => b.disabled = true);
-  const miss = cap ? run.capMiss : run.contMiss;
-  let pts = cap ? [100,60,30][Math.min(miss,2)] : [50,30,15][Math.min(miss,2)];
-  if (miss===0){ run.streak++; if (run.streak>save.best){ save.best=run.streak; } pts += 5*Math.min(run.streak,10); }
+  const miss = run.miss[run.phase];
+  const base = s==='cap' ? [100,60,30] : s==='cont' ? [50,30,15] : [60,35,15];
+  let pts = base[Math.min(miss,2)];
+  if (miss===0){ run.streak++; if (run.streak>save.best) save.best=run.streak; pts += 5*Math.min(run.streak,10); }
+  if (s==='lang' && miss===0) save.langOK++;
+  if (s==='cur' && miss===0) save.curOK++;
   if (run.x2) pts *= 2;
-  pts = Math.round(pts*cfg().mult);
-  run.earned += pts; addPoints(pts); checkMedals();
-  setTimeout(() => { if (cap){ run.phase='cont'; run.lock=false; renderQ(); } else complete(); }, 850);
+  pts *= cfg().mult;
+  run.earned += Math.round(pts); addPoints(pts); checkMedals();
+  setTimeout(() => { if (run.phase<2){ run.phase++; run.lock=false; renderQ(); } else complete(); }, 850);
  } else {
   btn.classList.add('bad'); btn.disabled = true; sfx.bad();
-  const card = $('qCard'); card.classList.remove('shake'); card.offsetWidth; card.classList.add('shake');
+  restartAnim($('qCard'),'shake');
   if (run.streak>0){
    if (run.shield>0){ run.shield--; toast('🛡️ ¡Tu escudo protegió la racha!'); }
    else run.streak = 0;
   }
   hud();
-  const h = $('qHint');
-  if (cap){
-   run.capMiss++;
-   if (run.capMiss===1){
-    h.innerHTML = `🧭 <b>Pista del Explorador:</b> la capital de ${p.pais} empieza por la letra <b>"${p.capital[0]}"</b>. ¡Inténtalo otra vez!`;
-   } else {
-    const wrong = [...document.querySelectorAll('#qOpts .opt:not(:disabled)')].filter(b => b.dataset.r==='0');
-    if (wrong[0]){ wrong[0].disabled = true; wrong[0].classList.add('bad'); }
-    h.innerHTML = `🧭 <b>Pista del Explorador:</b> empieza por <b>"${p.capital[0]}"</b> y tiene <b>${p.capital.replace(/[^\p{L}]/gu,'').length} letras</b>. Ya quité otra opción incorrecta.`;
-   }
+  const m = ++run.miss[run.phase], h = $('qHint');
+  const killOne = () => { const w = [...document.querySelectorAll('#qOpts .opt:not(:disabled)')].filter(b => b.dataset.r==='0'); if (w[0]){ w[0].disabled = true; w[0].classList.add('bad'); } };
+  let t = '';
+  if (s==='cap'){
+   t = m===1 ? `la capital de ${p.pais} empieza por la letra <b>"${p.capital[0]}"</b>. ¡Inténtalo otra vez!`
+             : `empieza por <b>"${p.capital[0]}"</b> y tiene <b>${p.capital.replace(/[^\p{L}]/gu,'').length} letras</b>. Ya quité otra opción incorrecta.`;
+   if (m>1) killOne();
+  } else if (s==='cont'){
+   t = m===1 ? CONT_HINT[p.cont] : `¡mira el continente que brilla! ${CONT_HINT[p.cont]}`;
+   if (m>1) document.querySelector('#qOpts .opt[data-r="1"]').classList.add('glow');
+  } else if (s==='lang'){
+   t = m===1 ? `en ${p.pais} se habla <b>${p.idioma}</b>. Fíjate en el idioma que aparece debajo de cada saludo.` : `busca el saludo en <b>${p.idioma}</b>. Ya quité otra opción incorrecta.`;
+   if (m>1) killOne();
   } else {
-   run.contMiss++;
-   if (run.contMiss===1) h.innerHTML = `🧭 <b>Pista del Explorador:</b> ${CONT_HINT[p.cont]}`;
-   else {
-    h.innerHTML = `🧭 <b>Pista del Explorador:</b> ¡mira el continente que brilla! ${CONT_HINT[p.cont]}`;
-    document.querySelector('#qOpts .opt[data-r="1"]').classList.add('glow');
-   }
+   const euro = p.moneda==='Euro';
+   t = m===1 ? (euro ? 'muchos países de Europa comparten la misma moneda.' : `la moneda empieza por la letra <b>"${p.moneda[0]}"</b>.`)
+             : `empieza por <b>"${p.moneda[0]}"</b>. Ya quité otra opción incorrecta.`;
+   if (m>1) killOne();
   }
-  h.className='hint'; h.offsetWidth; h.className='hint on';
+  h.innerHTML = `🧭 <b>Pista del Explorador:</b> ${t}`;
+  h.className='hint'; void h.offsetWidth; h.className='hint on';
  }
 }
 function complete(){
  const p = run.cur;
- const stars = Math.max(1, 3 - (run.capMiss>0) - (run.contMiss>0));
+ const stars = Math.max(1, 3 - run.miss.filter(Boolean).length);
  const isNew = !save.passport[p.code];
  save.passport[p.code] = Math.max(save.passport[p.code]||0, stars);
  if (run.x2) run.x2--;
@@ -571,10 +889,11 @@ function complete(){
   <div class="mflag">${flagHTML(p)}</div>
   <h2>¡${p.pais} rescatado!</h2>
   <div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">⭐</span>`).join('')}</div>
-  <div class="facts"><span>🏛️ ${p.capital}</span><span>🌍 ${p.continente}</span></div>
+  <div class="facts"><span>🏛️ ${p.capital}</span><span>🌍 ${p.continente}</span>${p.hola?`<span>👋 ${p.hola} (${p.idioma})</span>`:''}<span>💰 ${p.moneda}</span></div>
+  ${mapSVG({focus:p.code})}
   <div class="capsule"><h3>💊 Cápsula de Dato Curioso</h3><p>${p.datoCurioso}</p></div>
   <div class="gain">+${fmt(run.earned)} puntos</div>
-  <div style="color:var(--soft);font-size:15px">${isNew ? '🛂 ¡Nuevo sello en tu pasaporte!' : '🛂 Ya estaba en tu pasaporte'}</div>
+  <div style="color:var(--soft);font-size:15px">${isNew ? '🗺️ ¡Nuevo país pintado en tu mapa y sello en tu pasaporte!' : '🛂 Ya estaba en tu pasaporte'}</div>
   <button class="big" id="nextBtn">${turboNext ? '⚡ ¡Activar Turbo ×15!' : 'Siguiente país ➜'}</button>`);
  burst($('mBox'), 26);
  checkMedals();
@@ -582,7 +901,6 @@ function complete(){
 }
 
 /* ======================= TURBO ×15 ======================= */
-let T = null;
 function genQ(){
  const c = cfg();
  const a = Math.random() < c.low ? rnd(3,5) : rnd(c.aMin,15);
@@ -593,8 +911,10 @@ async function startTurbo(){
  show('turbo'); sfx.turbo();
  const c = cfg(), N = c.n, limit = c.timer;
  T = {i:0, N, limit, res:[], pts:0, input:'', t0:0, raf:0, done:false, q:null};
+ const myT = T;
  $('tBox').innerHTML = `<div style="padding:40px 0"><div class="splash">TURBO ×15</div><p style="font-weight:800;font-size:20px">Nivel ${c.L} · ${save.boss ? '🐉 MODO JEFE FINAL · ' : ''}${N} multiplicaciones, ${String(limit).replace('.',',')} s cada una. ¡Responde rápido y gana ×2!</p></div>`;
  await sleep(1800);
+ if (T !== myT) return;
  $('tBox').innerHTML = `
   <div class="ttl">TURBO <span>×15</span></div>
   <div class="dots" id="tDots">${'<i></i>'.repeat(N)}</div>
@@ -605,6 +925,7 @@ async function startTurbo(){
  nextT();
 }
 function nextT(){
+ if (!T) return;
  if (T.i >= T.N) return endTurbo();
  T.q = genQ(); T.input=''; T.done=false;
  $('tQ').textContent = `${T.q[0]} × ${T.q[1]}`;
@@ -612,9 +933,8 @@ function nextT(){
  $('tMsg').textContent = '';
  [...$('tDots').children].forEach((d,i) => d.className = T.res[i]===undefined ? (i===T.i?'cur':'') : (T.res[i]?'ok':'no'));
  T.t0 = performance.now(); let lastSec = T.limit;
- cancelAnimationFrame(T.raf);
  const loop = now => {
-  if (T.done) return;
+  if (!T || T.done) return;
   const left = T.limit - (now - T.t0)/1000;
   $('tBar').style.width = Math.max(0, left/T.limit*100) + '%';
   $('tBar').style.background = left < T.limit*0.3 ? '#fff' : '';
@@ -625,7 +945,7 @@ function nextT(){
  T.raf = requestAnimationFrame(loop);
 }
 function key(k){
- if (!T || T.done) return;
+ if (!T || T.done || !T.q) return;
  const ans = String(T.q[0]*T.q[1]);
  if (k==='del'){ T.input = T.input.slice(0,-1); }
  else if (k==='go'){ if (T.input) judge(false); return; }
@@ -640,7 +960,7 @@ function judge(timeout){
  const secs = (performance.now()-T.t0)/1000;
  T.res.push(ok);
  if (ok){
-  const fast = secs < T.limit/2; let pts = Math.round(20 * (fast?2:1) * (save.boss?2:1) * cfg().mult);
+  const fast = secs < T.limit/2; const pts = Math.round(20 * (fast?2:1) * (save.boss?2:1) * cfg().mult);
   T.pts += pts; a.className='ans good'; burst(a, 14);
   fast ? sfx.fast() : sfx.ok();
   m.textContent = fast ? `⚡ ¡Rapidísimo! ×2 → +${pts}` : `✔ ¡Correcto! +${pts}`;
@@ -649,7 +969,8 @@ function judge(timeout){
   m.textContent = timeout ? `⏰ ¡Se acabó el tiempo! Era ${T.q[0]} × ${T.q[1]} = ${ans}` : `Casi: ${T.q[0]} × ${T.q[1]} = ${ans}`;
  }
  T.i++;
- setTimeout(nextT, ok ? 900 : 1700);
+ const myT = T;
+ setTimeout(() => { if (T===myT) nextT(); }, ok ? 900 : 1700);
 }
 function endTurbo(){
  const ok = T.res.filter(Boolean).length, perfect = ok===T.N;
@@ -672,18 +993,213 @@ function endTurbo(){
  $('tCont').onclick = () => { sfx.click(); show('game'); nextCountry(); };
 }
 
+/* ======================= MAPA ======================= */
+function contBox(k){
+ if (k==='ALL') return [0,0,1000,500];
+ const pts = PAISES.filter(p=>p.cont===k).map(p=>MAP.C[p.code]);
+ let x0=Math.min(...pts.map(p=>p[0])), x1=Math.max(...pts.map(p=>p[0])), y0=Math.min(...pts.map(p=>p[1])), y1=Math.max(...pts.map(p=>p[1]));
+ if (k==='EU'){ x1 = Math.min(x1, 640); } // Rusia es enorme: centramos en la parte europea
+ let w = x1-x0+80, h = y1-y0+80, cx=(x0+x1)/2, cy=(y0+y1)/2;
+ if (w < h*2) w = h*2; else h = w/2;
+ return [cx-w/2, cy-h/2, w, h];
+}
+function mapSVG({focus=null, box=null}={}){
+ let vb = box || [0,0,1000,500];
+ if (focus){ const [x,y] = MAP.C[focus]; const w=320, h=160; vb = [Math.max(-10,Math.min(1010-w,x-w/2)), Math.max(-10,Math.min(510-h,y-h/2)), w, h]; }
+ const r = vb[2] < 500 ? 3 : 5;
+ let s = `<svg class="map" viewBox="${vb.map(n=>Math.round(n)).join(' ')}" role="img" aria-label="Mapa del mundo">`;
+ for (const d of MAP.E) s += `<path d="${d}" class="ln"/>`;
+ for (const [c,d] of Object.entries(MAP.P)){
+  const p = BY[c];
+  if (!p){ s += `<path d="${d}" class="ln"/>`; continue; }
+  const got = save.passport[c], cls = c===focus ? 'hi' : got ? 'got' : 'lock';
+  s += `<path d="${d}" class="${cls}" data-c="${c}"${got?` style="fill:${CCOL[p.cont]}"`:''}/>`;
+ }
+ for (const p of PAISES) if (!MAP.P[p.code]){
+  const [x,y] = MAP.C[p.code], got = save.passport[p.code];
+  s += `<circle cx="${Math.min(x,994)}" cy="${y}" r="${r}" class="${p.code===focus?'hi':got?'got':'lock'}" data-c="${p.code}"${got?` style="fill:${CCOL[p.cont]}"`:''}/>`;
+ }
+ if (focus){ const [x,y] = MAP.C[focus]; s += `<circle class="ping" cx="${Math.min(x,994)}" cy="${y}" r="14"/>`; }
+ return s + '</svg>';
+}
+let mapView = 'ALL';
+function renderMap(){
+ const n = Object.keys(save.passport).length;
+ $('mapCount').textContent = `${Math.round(n/PAISES.length*100)} % pintado`;
+ $('mapChips').innerHTML = [['ALL','🌍 Mundo'], ...Object.entries(CONT)].map(([k,v]) => `<button class="chip${mapView===k?' on':''}" data-v="${k}">${v}</button>`).join('');
+ $('mapBox').innerHTML = mapSVG({box:contBox(mapView)});
+ $('mapLegend').innerHTML = Object.entries(CONT).map(([k,v]) => {
+  const list = PAISES.filter(p=>p.cont===k), got = list.filter(p=>save.passport[p.code]).length;
+  return `<div><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${CCOL[k]};margin-right:6px"></i>${v}</span><div class="bar"><i style="width:${got/list.length*100}%;background:${CCOL[k]}"></i></div><span>${got}/${list.length}</span></div>`;
+ }).join('');
+}
+function countryModal(p){
+ sfx.click();
+ modal(`<div class="mflag">${flagHTML(p)}</div><h2>${p.pais}</h2><div class="stars">${'⭐'.repeat(save.passport[p.code]||0)}</div>
+  <div class="facts"><span>🏛️ ${p.capital}</span><span>🌍 ${p.continente}</span>${p.hola?`<span>👋 ${p.hola} (${p.idioma})</span>`:''}<span>💰 ${p.moneda}</span></div>
+  ${mapSVG({focus:p.code})}
+  <div class="capsule"><h3>💊 Cápsula de Dato Curioso</h3><p>${p.datoCurioso}</p></div>
+  <button class="big" id="closeM">Cerrar</button>`);
+ $('closeM').onclick = closeModal;
+}
+
 /* ======================= PASAPORTE ======================= */
 function renderPassport(){
- const n = Object.keys(save.passport).length;
- $('pCount').textContent = `${n} / ${PAISES.length}`;
+ $('pCount').textContent = `${Object.keys(save.passport).length} / ${PAISES.length}`;
  $('pList').innerHTML = Object.entries(CONT).map(([k,name]) => {
-  const list = PAISES.filter(p => p.cont===k), got = list.filter(p => save.passport[p.code]).length;
+  const list = PAISES.filter(p => p.cont===k).sort((a,b)=>a.pais.localeCompare(b.pais,'es')), got = list.filter(p => save.passport[p.code]).length;
   return `<div class="cont"><h3>${name} <small>${got} de ${list.length}</small></h3><div class="grid">${list.map(p => {
    const s = save.passport[p.code];
    return s ? `<button class="stamp" data-p="${p.code}"><span class="f">${flagHTML(p)}</span><b>${p.pais}</b><small>${p.capital}</small><span class="st">${'⭐'.repeat(s)}</span></button>`
             : `<div class="stamp lock"><span class="f">${flagHTML(p)}</span><b>???</b><small>Por rescatar</small></div>`;
   }).join('')}</div></div>`;
  }).join('');
+}
+
+/* ======================= RETO DEL DÍA ======================= */
+function dailyCode(){
+ let h = 0; for (const ch of 'samu'+today()) h = (h*31 + ch.charCodeAt(0)) >>> 0;
+ return PAISES[h % PAISES.length].code;
+}
+function dailyState(){
+ if (save.daily.date !== today()){
+  const p = BY[dailyCode()];
+  const others = [...shuffle(PAISES.filter(x=>x.cont===p.cont && x!==p)).slice(0,2), ...shuffle(PAISES.filter(x=>x.cont!==p.cont)).slice(0,3)];
+  save.daily = {date:today(), code:p.code, clues:1, solved:false, wrong:[], opts:shuffle([p,...others]).map(x=>x.code)};
+  store();
+ }
+ return save.daily;
+}
+function maskName(t, p){ return t.split(p.pais).join('este país'); }
+function renderDaily(){
+ const d = dailyState(), p = BY[d.code];
+ const clues = [
+  ['Dato curioso', maskName(p.datoCurioso, p)],
+  ['Continente', p.continente],
+  [p.hola ? 'Así saludan' : 'Moneda', p.hola ? `"${p.hola}" (${p.idioma})` : p.moneda],
+  ['Capital', p.capital]
+ ];
+ const prize = [500,350,250,150][Math.min(d.clues,4)-1];
+ $('dCard').innerHTML = `
+  <span class="step">🔍 Reto del día · ${new Date().toLocaleDateString('es',{weekday:'long', day:'numeric', month:'long'})}</span>
+  <div class="q">${d.solved ? `¡Lo descubriste! Era ${p.pais}` : '¿Qué país es el misterioso de hoy?'}</div>
+  <div class="clues">${clues.map((c,i) => i < d.clues || d.solved ? `<div class="clue"><b>Pista ${i+1} · ${c[0]}:</b> ${c[1]}</div>` : `<div class="clue lock">🔒 Pista ${i+1}</div>`).join('')}</div>
+  ${d.solved ? `<div class="mflag" style="font-size:90px">${flagHTML(p)}</div>${mapSVG({focus:p.code})}<p class="gain">+${fmt(d.prize||0)} puntos · Racha de detective: ${save.dStreak} 🔥</p><button class="big" id="dHome">Volver al inicio</button>`
+   : `<p style="margin:6px 0 0;color:var(--soft)">Toca la bandera correcta. Premio ahora: <b style="color:var(--ink)">${prize} puntos</b>. Cada error abre otra pista.</p>
+      <div class="opts">${d.opts.map(c => `<button class="opt fl${d.wrong.includes(c)?' bad':''}" data-d="${c}" ${d.wrong.includes(c)?'disabled':''} aria-label="Bandera ${d.opts.indexOf(c)+1}">${flagHTML(BY[c])}</button>`).join('')}</div>
+      ${d.clues<4 ? '<button class="sec" id="dMore" style="width:100%;margin-top:14px;background:#eef1ff;color:var(--ink);border-color:#d5dcff">Ver otra pista 🔓</button>' : ''}`}`;
+}
+function dailyPick(btn){
+ const d = save.daily, p = BY[d.code], c = btn.dataset.d;
+ if (d.solved || btn.disabled) return;
+ if (c === d.code){
+  const pts = Math.round([500,350,250,150][Math.min(d.clues,4)-1] * cfg().mult);
+  d.solved = true; d.prize = pts;
+  save.dStreak = (save.dLast && dayDiff(save.dLast, today())===1) ? save.dStreak+1 : 1;
+  save.dLast = today(); save.dWins++;
+  addPoints(pts); sfx.medal(); burst(btn, 30); checkMedals(); store();
+  setTimeout(renderDaily, 700);
+ } else {
+  d.wrong.push(c); d.clues = Math.min(4, d.clues+1); store(); sfx.bad();
+  toast(`Esa es ${BY[c].pais}. ¡Mira la nueva pista!`);
+  renderDaily();
+ }
+}
+
+/* ======================= JEFES ======================= */
+const BOSSES = {
+ AF:{e:'🦁', n:'Rey León del Sahara'},
+ AM:{e:'🦅', n:'Cóndor de los Andes'},
+ AS:{e:'🐉', n:'Dragón del Himalaya'},
+ EU:{e:'🐺', n:'Lobo de los Castillos'},
+ OC:{e:'🦈', n:'Tiburón del Pacífico'}
+};
+const bossNeed = k => Math.min(10, Math.ceil(PAISES.filter(p=>p.cont===k).length/2));
+const bossGot = k => PAISES.filter(p=>p.cont===k && save.passport[p.code]).length;
+function renderBosses(){
+ $('bList').innerHTML = Object.entries(BOSSES).map(([k,b]) => {
+  const need = bossNeed(k), got = bossGot(k), open = got >= need, won = save.bosses[k];
+  const sub = won ? `¡Derrotado ${won} ${won===1?'vez':'veces'}! Puedes volver a retarlo.` : open ? '¡Está despierto! Toca para pelear.' : `Duerme... rescata ${need-got} países más de ${CONT[k]} para despertarlo (${got}/${need}).`;
+  return `<button class="bcard${won?' win':''}${open?'':' lock'}" data-b="${k}"><span class="bface">${open?b.e:'💤'}</span><span><b>${b.n}</b><small>Jefe de ${CONT[k]} · ${sub}</small></span></button>`;
+ }).join('');
+}
+function bossQ(k){
+ const pool = PAISES.filter(p=>p.cont===k), got = pool.filter(p=>save.passport[p.code]);
+ const p = (got.length && Math.random()<.7) ? pick(got) : pick(pool);
+ const others = shuffle(pool.filter(x=>x!==p)).slice(0,3);
+ const t = rnd(0,2);
+ if (t===0) return {big:flagHTML(p), q:`¿Cuál es la capital de ${p.pais}?`, opts:shuffle([p,...others]).map(x=>x.capital), right:p.capital};
+ if (t===1) return {big:flagHTML(p), q:'¿De qué país es esta bandera?', opts:shuffle([p,...others]).map(x=>x.pais), right:p.pais};
+ return {big:'🏛️', q:`¿De qué país es la capital ${p.capital}?`, opts:shuffle([p,...others]).map(x=>x.pais), right:p.pais};
+}
+async function startBoss(k){
+ newDayToast();
+ const b = BOSSES[k];
+ B = {k, hp:100, hearts:3, raf:0, done:true, q:null, t0:0, limit:cfg().bossTimer, hits:0};
+ const myB = B;
+ show('boss'); sfx.roar();
+ $('bBox').innerHTML = `<div style="padding:40px 0"><div class="splash" style="font-size:96px">${b.e}</div><div class="ttl">¡${b.n}!</div><p style="font-weight:800;font-size:19px">Cada respuesta correcta le quita vida. Si respondes rápido, ¡golpe crítico! Tienes 3 corazones y ${String(B.limit).replace('.',',')} segundos por pregunta.</p></div>`;
+ await sleep(2200);
+ if (B !== myB) return;
+ bossNext();
+}
+function bossRender(){
+ const b = BOSSES[B.k];
+ $('bBox').innerHTML = `
+  <div class="bhead"><span class="bface" id="bFace">${b.e}</span><div style="flex:1"><b style="font-size:19px">${b.n}</b><div class="hp"><i id="bHp" style="width:${B.hp}%"></i></div></div></div>
+  <div class="hearts" style="margin-top:8px">${'❤️'.repeat(B.hearts)}${'🖤'.repeat(3-B.hearts)}</div>
+  <div class="bq"><div class="flag">${B.q.big}</div><div class="q">${B.q.q}</div>
+   <div class="tbar" style="background:#e3e7ff"><i id="bBar" style="background:#7d4ce0"></i></div>
+   <div class="opts" id="bOpts">${B.q.opts.map(o=>`<button class="opt" data-r="${o===B.q.right?1:0}">${o}</button>`).join('')}</div></div>`;
+}
+function bossNext(){
+ if (!B) return;
+ if (B.hp<=0) return bossEnd(true);
+ if (B.hearts<=0) return bossEnd(false);
+ B.q = bossQ(B.k); B.done = false; bossRender();
+ B.t0 = performance.now(); let lastSec = B.limit;
+ const loop = now => {
+  if (!B || B.done) return;
+  const left = B.limit - (now-B.t0)/1000;
+  $('bBar').style.width = Math.max(0,left/B.limit*100)+'%';
+  if (left <= 3 && Math.ceil(left) < lastSec){ lastSec = Math.ceil(left); sfx.tick(); }
+  if (left <= 0) return bossAnswer(null);
+  B.raf = requestAnimationFrame(loop);
+ };
+ B.raf = requestAnimationFrame(loop);
+}
+function bossAnswer(btn){
+ if (!B || B.done) return;
+ B.done = true; cancelAnimationFrame(B.raf);
+ const good = btn && btn.dataset.r==='1';
+ document.querySelectorAll('#bOpts .opt').forEach(o => { o.disabled = true; if (o.dataset.r==='1') o.classList.add('good'); });
+ if (good){
+  const fast = (performance.now()-B.t0)/1000 < B.limit/2, dmg = fast ? 25 : 15;
+  B.hp = Math.max(0, B.hp-dmg); B.hits++;
+  $('bHp').style.width = B.hp+'%'; restartAnim($('bFace'),'hit'); sfx.hit(); burst($('bFace'), 14);
+  toast(fast ? `💥 ¡Golpe crítico! −${dmg}` : `👊 ¡Golpe! −${dmg}`);
+ } else {
+  if (btn) btn.classList.add('bad');
+  B.hearts--; sfx.bad(); restartAnim($('bBox'),'shake');
+  toast(btn ? `💔 Era: ${B.q.right}` : `⏰ ¡Tiempo! Era: ${B.q.right}`);
+ }
+ const myB = B;
+ setTimeout(() => { if (B===myB) bossNext(); }, good ? 900 : 1600);
+}
+function bossEnd(win){
+ const b = BOSSES[B.k], k = B.k;
+ let html;
+ if (win){
+  const pts = Math.round(1000 * cfg().mult);
+  save.bosses[k] = (save.bosses[k]||0)+1; addPoints(pts); store(); checkMedals(); sfx.medal();
+  html = `<div class="splash" style="font-size:80px">🏆</div><div class="ttl">¡Derrotaste al ${b.n}!</div><div class="res"><div class="gain">+${fmt(pts)} puntos y monedas</div><ul><li>${B.hits} golpes certeros</li><li>Te quedaron ${B.hearts} ${B.hearts===1?'corazón':'corazones'}</li></ul></div>`;
+ } else {
+  html = `<div class="splash" style="font-size:80px">${b.e}</div><div class="ttl">¡Casi lo logras!</div><div class="res"><p style="margin:0;font-weight:700">Le quitaste ${100-B.hp} puntos de vida. Rescata más países de ${CONT[k]} para entrenar y vuelve a retarlo.</p></div>`;
+ }
+ $('bBox').innerHTML = html + `<button class="big" id="bBack">Volver a los jefes</button>`;
+ if (win) burst($('bBox'), 34);
+ B = null;
+ $('bBack').onclick = () => { sfx.click(); show('bosses'); };
 }
 
 /* ======================= MEDALLAS ======================= */
@@ -694,21 +1210,32 @@ const MEDALS = [
  {id:'m10', i:'🎒', n:'Explorador',          d:'Rescata 10 países',                 t:()=>count()>=10},
  {id:'m25', i:'🗺️', n:'Trotamundos',         d:'Rescata 25 países',                 t:()=>count()>=25},
  {id:'m50', i:'✈️', n:'Gran viajero',        d:'Rescata 50 países',                 t:()=>count()>=50},
- {id:'mall',i:'👑', n:'Maestro del mundo',   d:`Rescata los ${PAISES.length} países del juego`, t:()=>count()>=PAISES.length},
+ {id:'m100',i:'🧳', n:'Explorador legendario', d:'Rescata 100 países',              t:()=>count()>=100},
+ {id:'mall',i:'👑', n:'Maestro del mundo',   d:`Rescata los ${PAISES.length} países del mundo`, t:()=>count()>=PAISES.length},
  {id:'s3',  i:'🌟', n:'Estrella brillante',  d:'10 países con 3 estrellas',         t:()=>Object.values(save.passport).filter(s=>s===3).length>=10},
+ {id:'s50', i:'💫', n:'Constelación',        d:'50 países con 3 estrellas',         t:()=>Object.values(save.passport).filter(s=>s===3).length>=50},
  {id:'r5',  i:'🔥', n:'Racha de fuego',      d:'Logra una racha de 5',              t:()=>save.best>=5},
  {id:'r15', i:'☄️', n:'Racha imparable',     d:'Logra una racha de 15',             t:()=>save.best>=15},
  {id:'r30', i:'🌋', n:'Volcán de aciertos',  d:'Logra una racha de 30',             t:()=>save.best>=30},
- {id:'t1',  i:'⚡', n:'Turbo perfecto',      d:'5 de 5 en un Turbo ×15',            t:()=>save.perfect>=1},
+ {id:'t1',  i:'⚡', n:'Turbo perfecto',      d:'Todo bien en un Turbo ×15',         t:()=>save.perfect>=1},
  {id:'t5',  i:'🧠', n:'Calculadora humana',  d:'5 Turbos perfectos',                t:()=>save.perfect>=5},
- {id:'boss',i:'🐉', n:'Vencedor del Jefe',   d:'Turbo perfecto en Modo Jefe Final', t:()=>save.bossPerfect>=1},
+ {id:'boss',i:'🥷', n:'Vencedor del Turbo Jefe', d:'Turbo perfecto en Modo Jefe Final', t:()=>save.bossPerfect>=1},
+ {id:'l20', i:'🗣️', n:'Políglota',           d:'Acierta 20 saludos a la primera',   t:()=>save.langOK>=20},
+ {id:'c20', i:'💰', n:'Experto en monedas',  d:'Acierta 20 monedas a la primera',   t:()=>save.curOK>=20},
+ {id:'d1',  i:'🔍', n:'Detective',           d:'Resuelve un país misterioso',       t:()=>save.dWins>=1},
+ {id:'d7',  i:'🕵️', n:'Detective de la semana', d:'Resuelve el reto del día 7 días seguidos', t:()=>save.dStreak>=7},
+ {id:'a1',  i:'🛍️', n:'Primera compra',      d:'Compra algo para tu explorador',    t:()=>save.owned.length>=1},
+ {id:'a10', i:'🦸', n:'Explorador con estilo', d:'Ten 10 cosas en tu colección',    t:()=>save.owned.length>=10},
  {id:'p1',  i:'💎', n:'Mil puntos',          d:'Suma 1.000 puntos en total',        t:()=>save.total>=1000},
  {id:'p10', i:'🏆', n:'Leyenda',             d:'Suma 10.000 puntos en total',       t:()=>save.total>=10000},
- {id:'cAF', i:'🦁', n:'Rey de África',       d:'Rescata todos los países de África',  t:()=>contDone('AF')},
- {id:'cAM', i:'🦙', n:'Héroe de América',    d:'Rescata todos los países de América', t:()=>contDone('AM')},
- {id:'cAS', i:'🐼', n:'Sabio de Asia',       d:'Rescata todos los países de Asia',    t:()=>contDone('AS')},
- {id:'cEU', i:'🏰', n:'Caballero de Europa', d:'Rescata todos los países de Europa',  t:()=>contDone('EU')},
- {id:'cOC', i:'🐨', n:'Guardián de Oceanía', d:'Rescata todos los países de Oceanía', t:()=>contDone('OC')}
+ {id:'p50', i:'🌠', n:'Superleyenda',        d:'Suma 50.000 puntos en total',       t:()=>save.total>=50000},
+ ...Object.entries(BOSSES).map(([k,b]) => ({id:'b'+k, i:b.e, n:`Vencedor: ${b.n}`, d:`Derrota al jefe de ${CONT[k]}`, t:()=>!!save.bosses[k]})),
+ {id:'ball',i:'🌟', n:'Campeón de los 5 jefes', d:'Derrota a los 5 jefes',          t:()=>Object.keys(BOSSES).every(k=>save.bosses[k])},
+ {id:'cAF', i:'🌍', n:'Toda África',         d:'Rescata todos los países de África',  t:()=>contDone('AF')},
+ {id:'cAM', i:'🌎', n:'Toda América',        d:'Rescata todos los países de América', t:()=>contDone('AM')},
+ {id:'cAS', i:'🌏', n:'Toda Asia',           d:'Rescata todos los países de Asia',    t:()=>contDone('AS')},
+ {id:'cEU', i:'🏰', n:'Toda Europa',         d:'Rescata todos los países de Europa',  t:()=>contDone('EU')},
+ {id:'cOC', i:'🏝️', n:'Toda Oceanía',        d:'Rescata todos los países de Oceanía', t:()=>contDone('OC')}
 ];
 function checkMedals(){
  let any = false;
@@ -716,9 +1243,10 @@ function checkMedals(){
  if (any){ store(); setTimeout(sfx.medal, 300); }
 }
 function renderMedals(){
- $('mCount').textContent = `${save.medals.length} / ${MEDALS.length}`;
+ const ids = new Set(MEDALS.map(m=>m.id));
+ $('mCount').textContent = `${save.medals.filter(id=>ids.has(id)).length} / ${MEDALS.length}`;
  $('mList').innerHTML = MEDALS.map(m => `<div class="medal${save.medals.includes(m.id)?'':' lock'}"><div class="i">${m.i}</div><b>${m.n}</b><small>${m.d}</small></div>`).join('');
- const r = $('resetBtn'); r.classList.remove('arm'); r.textContent = 'Borrar todo el progreso';
+ const r = $('resetBtn'); r.classList.remove('arm'); r.textContent = 'Borrar todo el progreso y empezar de cero';
 }
 
 /* ======================= MODAL ======================= */
@@ -726,29 +1254,45 @@ function modal(html){ $('mBox').innerHTML = html; $('modal').classList.add('on')
 function closeModal(){ $('modal').classList.remove('on'); }
 
 /* ======================= EVENTOS ======================= */
-$('homeBtn').onclick = () => { sfx.click(); if (T){ T.done=true; cancelAnimationFrame(T.raf); T=null; } closeModal(); show('home'); };
+$('homeBtn').onclick = () => { sfx.click(); stopTimers(); closeModal(); show('home'); };
 $('muteBtn').onclick = () => { save.muted = !save.muted; store(); hud(); sfx.click(); };
 $('playBtn').onclick = startGame;
 $('passBtn').onclick = () => { sfx.click(); show('passport'); };
+$('mapBtn').onclick = () => { sfx.click(); show('map'); };
 $('medBtn').onclick = () => { sfx.click(); show('medals'); };
+$('avBtn').onclick = () => { sfx.click(); show('avatar'); };
+$('bossesBtn').onclick = () => { sfx.click(); show('bosses'); };
+$('dailyBtn').onclick = () => { sfx.click(); show('daily'); };
 $('tName').onclick = () => { save.showName = !save.showName; store(); sfx.click(); renderHome(); };
 $('tBoss').onclick = () => { save.boss = !save.boss; store(); sfx.click(); renderHome(); };
 $('contChips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; save.cont = b.dataset.c; store(); sfx.click(); renderHome(); };
 $('qOpts').onclick = e => { const b = e.target.closest('.opt'); if (b) answer(b); };
 $('tBox').onclick = e => { const b = e.target.closest('[data-k]'); if (b) key(b.dataset.k); };
-$('pList').onclick = e => {
- const b = e.target.closest('[data-p]'); if (!b) return; const p = BY[b.dataset.p]; sfx.click();
- modal(`<div class="mflag">${flagHTML(p)}</div><h2>${p.pais}</h2><div class="stars">${'⭐'.repeat(save.passport[p.code])}</div>
-  <div class="facts"><span>🏛️ ${p.capital}</span><span>🌍 ${p.continente}</span></div>
-  <div class="capsule"><h3>💊 Cápsula de Dato Curioso</h3><p>${p.datoCurioso}</p></div>
-  <button class="big" id="closeM">Cerrar</button>`);
- $('closeM').onclick = closeModal;
+$('bBox').onclick = e => { const b = e.target.closest('#bOpts .opt'); if (b) bossAnswer(b); };
+$('bList').onclick = e => {
+ const b = e.target.closest('[data-b]'); if (!b) return; const k = b.dataset.b;
+ if (bossGot(k) < bossNeed(k)){ sfx.bad(); toast(`💤 Rescata ${bossNeed(k)-bossGot(k)} países más de ${CONT[k]} para despertarlo.`); return; }
+ startBoss(k);
 };
-$('modal').onclick = e => { if (e.target.id==='modal' && $('passport').classList.contains('on')) closeModal(); };
+$('dCard').onclick = e => {
+ const o = e.target.closest('[data-d]'); if (o) return dailyPick(o);
+ if (e.target.closest('#dMore')){ save.daily.clues = Math.min(4, save.daily.clues+1); store(); sfx.click(); renderDaily(); }
+ if (e.target.closest('#dHome')){ sfx.click(); show('home'); }
+};
+$('pList').onclick = e => { const b = e.target.closest('[data-p]'); if (b) countryModal(BY[b.dataset.p]); };
+$('mapChips').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; mapView = b.dataset.v; sfx.click(); renderMap(); };
+$('mapBox').onclick = e => {
+ const t = e.target.closest('[data-c]'); if (!t) return; const p = BY[t.dataset.c];
+ if (save.passport[p.code]) countryModal(p); else toast('Aún no rescatas este país. ¡Juega para pintarlo!');
+};
+$('avTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; avTab = b.dataset.tab; sfx.click(); renderAvatar(); };
+$('avItems').onclick = e => { const b = e.target.closest('[data-item]'); if (b) useItem(b.dataset.item); };
+$('avStage').onclick = e => { const b = e.target.closest('[data-skin]'); if (!b) return; save.avatar.skin = +b.dataset.skin; store(); sfx.click(); renderAvatar(); };
+$('modal').onclick = e => { if (e.target.id==='modal' && !$('nextBtn')) closeModal(); };
 $('resetBtn').onclick = e => {
  const r = e.currentTarget;
  if (!r.classList.contains('arm')){ r.classList.add('arm'); r.textContent = '¿Seguro? Toca otra vez para borrar todo'; return; }
- save = {...DEF, muted:save.muted}; store();
+ save = {...DEF, coins:0, avatar:{...DEF.avatar}, owned:[], bosses:{}, daily:{}, passport:{}, medals:[], muted:save.muted}; store();
  run = {...run, score:0, streak:0, shield:0, x2:0, energy:0};
  hud(); toast('Progreso borrado. ¡A empezar la aventura!'); renderMedals();
 };
@@ -757,12 +1301,17 @@ addEventListener('keydown', e => {
   if (/^[0-9]$/.test(e.key)) key(e.key);
   else if (e.key==='Backspace') key('del');
   else if (e.key==='Enter') key('go');
- } else if ($('game').classList.contains('on') && !$('modal').classList.contains('on') && /^[1-4]$/.test(e.key)){
-  const b = document.querySelectorAll('#qOpts .opt')[e.key-1]; if (b) answer(b);
- } else if (e.key==='Enter' && $('nextBtn') && $('modal').classList.contains('on')) $('nextBtn').click();
+ } else if ($('modal').classList.contains('on')){
+  if (e.key==='Enter' && $('nextBtn')) $('nextBtn').click();
+  else if (e.key==='Escape' && !$('nextBtn')) closeModal();
+ } else if (/^[1-6]$/.test(e.key)){
+  const sel = $('game').classList.contains('on') ? '#qOpts .opt' : $('boss').classList.contains('on') ? '#bOpts .opt' : null;
+  const b = sel && document.querySelectorAll(sel)[e.key-1];
+  if (b) $('boss').classList.contains('on') ? bossAnswer(b) : answer(b);
+ }
 });
 
-hud(); renderHome();
+hud(); checkMedals(); renderHome();
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>

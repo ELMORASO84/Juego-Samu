@@ -2,7 +2,7 @@
 
 **Juego desarrollado por Leo Mora para su hijo Samu.**
 
-Un juego educativo para aprender capitales, continentes y datos curiosos de 69 países, con rondas relámpago de multiplicaciones del 1 al 15 (Turbo ×15).
+Un juego educativo para aprender capitales, continentes, saludos, monedas y datos curiosos de los 194 países del mundo (los 193 de la ONU más el Vaticano), con rondas relámpago de multiplicaciones del 1 al 15 (Turbo ×15).
 
 ## Jugar
 
@@ -16,12 +16,16 @@ Un juego educativo para aprender capitales, continentes y datos curiosos de 69 p
 
 ## Qué trae
 
-- Bandera del país, luego dos retos: su capital y su continente.
+- Bandera del país, luego tres retos: su capital, su continente y cómo saludan o qué moneda usan.
 - Pista del Explorador si se equivoca, y puede volver a intentar.
 - Cápsula de Dato Curioso al rescatar cada país.
 - Turbo ×15 cada 3 países, con tablas del 6 al 15 sobre todo.
 - Nivel diario: cada día que juega sube un nivel (hasta 10) y el reto se pone más difícil.
-- Modo Jefe Final, selector de continente, racha, escudos, 19 medallas y un Pasaporte.
+- Mapa del mundo que se va pintando con cada país rescatado.
+- País misterioso del día, con pistas y racha de detective.
+- Un jefe final por continente (león, cóndor, dragón, lobo y tiburón).
+- Explorador personalizable: trajes, gorros, naves y compañeros que se compran con monedas.
+- Modo Jefe Final del Turbo, selector de continente, racha, escudos, 35 medallas y un Pasaporte.
 - El progreso se guarda en el navegador del dispositivo. Se borra desde **Medallas → Borrar todo el progreso**.
 
 ## Archivos
