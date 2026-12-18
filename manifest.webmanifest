@@ -29,5 +29,11 @@
       "purpose": "maskable"
     }
   ],
-  "id": "./"
+  "id": "./",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://elmoraso84.github.io/Juego-Samu/manifest.webmanifest"
+    }
+  ]
 }

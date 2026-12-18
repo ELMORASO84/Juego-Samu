@@ -12,6 +12,7 @@
 <style>
 :root{color-scheme:dark;--bg:#1530a0;--card:#fff;--ink:#13204d;--soft:#5a6690;--coral:#ff5a5f;--sun:#ffcc29;--ok:#19c37d;--sky:#4fd1ff;--sea:#0e2478}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;color:#fff;font:17px/1.5 "Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;
  background:radial-gradient(circle at 20% 10%,#2a4fd6 0,transparent 45%),radial-gradient(circle at 85% 80%,#2340c4 0,transparent 40%),var(--bg);background-attachment:fixed}
@@ -274,7 +275,7 @@ h1,h2,h3{line-height:1.05;margin:0}
    </div>
   </div>
 
-  <div class="panel" id="install" hidden><h3>📲 Instala el juego en tu celular</h3><p id="instTxt" style="margin:0"></p><button class="big" id="instBtn" hidden>📲 Instalar app</button></div>
+  <div class="panel" id="install" hidden><h3>📲 Instala el juego en tu celular</h3><p id="instTxt" style="margin:0"></p><button class="big" id="instBtn" hidden>📲 Instalar app</button><a class="big" id="chromeBtn" hidden style="display:grid;place-items:center;text-decoration:none">🌐 Abrir en Chrome para instalar</a></div>
   <button class="daily" id="dailyBtn"></button>
 
   <div class="panel lvl"><h3 id="lvlTitle"></h3><div class="bar"><i id="lvlBar"></i></div><ul id="lvlInfo"></ul></div>
@@ -1316,23 +1317,32 @@ addEventListener('keydown', e => {
 {
  const IS_APP = !!document.querySelector('link[rel=manifest]');
  const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
- let deferred = null;
+ const ANDROID = /Android/i.test(navigator.userAgent);
+ const IOS = /iPhone|iPad/i.test(navigator.userAgent);
+ let deferred = null, installed = false;
+ const chromeURL = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`;
  const showInstall = () => {
-  $('install').hidden = false; $('instBtn').hidden = !deferred;
+  const box = $('install'), cb = $('chromeBtn');
+  box.hidden = false; $('instBtn').hidden = !deferred;
+  cb.hidden = !!deferred || installed || !ANDROID; cb.href = chromeURL;
   $('instTxt').innerHTML = deferred ? 'Toca el botón y el juego quedará con su propio ícono en el celular, listo para jugar sin internet.'
-   : /iPhone|iPad/.test(navigator.userAgent) ? 'En iPhone: abre este enlace en <b>Safari</b>, toca el botón de compartir y elige <b>Agregar a inicio</b>.'
-   : 'Si no ves el botón de instalar:<br>1. Abre este enlace directamente en <b>Google Chrome</b>, no dentro de WhatsApp, Claude u otra app. Si estás en una ventana así, toca ⋮ y elige <b>Abrir en Chrome</b>.<br>2. En Chrome, toca ⋮ y busca <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.';
+   : installed ? '✅ El juego ya está instalado en este celular. Búscalo entre tus apps: es el planeta con el ×15.'
+   : IOS ? 'En iPhone: abre este enlace en <b>Safari</b>, toca el botón de compartir y elige <b>Agregar a inicio</b>.'
+   : ANDROID ? 'Toca el botón para abrir el juego en Chrome. Allí aparecerá el botón <b>📲 Instalar app</b>.'
+   : 'Abre este enlace en Google Chrome en el celular para instalar el juego.';
  };
  if (IS_APP && !STANDALONE){
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; showInstall(); });
-  setTimeout(showInstall, 2500);
+  navigator.getInstalledRelatedApps?.().then(a => { if (a.length){ installed = true; showInstall(); } }).catch(()=>{});
+  setTimeout(showInstall, 2000);
  }
  $('instBtn').onclick = async () => {
   if (!deferred) return; deferred.prompt();
   const r = await deferred.userChoice; deferred = null;
-  if (r.outcome === 'accepted'){ $('install').hidden = true; toast('¡Listo! Busca el ícono del juego en tu celular.'); } else showInstall();
+  if (r.outcome === 'accepted'){ installed = true; toast('¡Listo! Busca el ícono del juego en tu celular.'); }
+  showInstall();
  };
- addEventListener('appinstalled', () => { $('install').hidden = true; });
+ addEventListener('appinstalled', () => { installed = true; deferred = null; showInstall(); });
 }
 
 hud(); checkMedals(); renderHome();
