@@ -6,7 +6,7 @@ Un juego educativo para aprender capitales, continentes y datos curiosos de 69 p
 
 ## Jugar
 
-👉 https://elmoraso84.github.io/juego-samu/
+👉 https://elmoraso84.github.io/Juego-Samu/
 
 ### Instalar como app en Android
 
