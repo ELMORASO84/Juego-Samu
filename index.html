@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Rescate Geográfico & Turbo 15</title>
+<meta name="claude:search" content="Juego educativo para niños: aparece la bandera de un país y hay que elegir su capital y su continente; al acertar se desbloquea un dato curioso y se guarda en un pasaporte. Cada tres países llega una ronda relámpago de multiplicaciones del 1 al 15 con temporizador. Estilo arcade de exploradores espaciales, colorido, con botones grandes para tablet y celular, medallas y racha.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1530a0">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#1530a0;--bg2:#0f2380;--card:#fff;--ink:#13204d;--soft:#5a6690;--coral:#ff5a5f;--sun:#ffcc29;--ok:#19c37d;--sky:#4fd1ff;--turbo:#ff6a2b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:#fff;font:17px/1.5 "Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;
+ background:radial-gradient(circle at 20% 10%,#2a4fd6 0,transparent 45%),radial-gradient(circle at 85% 80%,#2340c4 0,transparent 40%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+ background-image:radial-gradient(2px 2px at 10% 20%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 30% 70%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 70% 30%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 60%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 50% 90%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 92% 8%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 5% 85%,#fff 50%,transparent 51%);background-size:420px 420px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+h1,h2,h3{line-height:1.05;margin:0}
+.wrap{max-width:820px;margin:0 auto;padding:12px 16px 40px;position:relative}
+/* HUD */
+.hud{position:sticky;top:0;z-index:20;background:rgba(15,35,128,.92);backdrop-filter:blur(6px);border-bottom:2px solid rgba(255,255,255,.12)}
+.hud .in{max-width:820px;margin:0 auto;padding:8px 12px;display:flex;gap:6px;align-items:center}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-weight:700;display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:16px}
+.pill b{color:var(--sun)}
+.pill.x2{background:var(--sun);color:var(--ink)}
+.pill.hide{display:none}
+.hud .sp{flex:1}
+.ib{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.14);font-size:22px;display:grid;place-items:center}
+.ib:active{transform:scale(.94)}
+.brand{font-weight:900;letter-spacing:.3px;font-size:16px;color:var(--sun)}
+/* screens */
+.screen{display:none;animation:fade .35s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center;padding:16px 0 8px}
+.hero h1{font-size:clamp(32px,7vw,52px);font-weight:900}
+.hero h1 span{color:var(--sun);display:block}
+.hero p{color:#d7defc;margin:10px 0 0}
+.orbit{position:relative;aspect-ratio:1;max-width:320px;width:100%;margin:24px auto}
+.orbit .planet{position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7ee3ff,#1d8fd6 55%,#0b4f9c);box-shadow:0 0 50px rgba(79,209,255,.55),inset -18px -18px 40px rgba(0,0,0,.3);overflow:hidden}
+.orbit .planet::before,.orbit .planet::after{content:"";position:absolute;background:#3ccf7a;border-radius:45% 55% 60% 40%}
+.orbit .planet::before{width:46%;height:38%;left:14%;top:18%}
+.orbit .planet::after{width:34%;height:30%;right:10%;bottom:16%;border-radius:60% 40% 50% 50%}
+.ring{position:absolute;inset:0;border:2px dashed rgba(255,255,255,.3);border-radius:50%;animation:spin 28s linear infinite}
+.ring span{position:absolute;font-size:clamp(26px,6vw,38px);transform:translate(-50%,-50%);animation:spin 28s linear infinite reverse}
+.rocket{position:absolute;width:24%;right:2%;top:4%;animation:bob 3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+.panel{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.14);border-radius:22px;padding:16px;margin-top:14px}
+.panel h3{font-size:18px;margin-bottom:10px;color:var(--sun)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.14);font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.chip small{font-weight:400;font-size:13px;color:#cdd6ff}
+.chip.on{background:var(--sun);color:var(--ink)}
+.chip.on small{color:#4a3d00}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;width:100%;background:none;text-align:left;padding:4px 0}
+.tog + .tog{border-top:1px solid rgba(255,255,255,.12)}
+.tog small{display:block;color:#cdd6ff;font-size:14px}
+.sw{flex:none;width:58px;height:32px;border-radius:99px;background:rgba(255,255,255,.25);position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tog[aria-pressed=true] .sw{background:var(--ok)}
+.tog[aria-pressed=true] .sw::after{left:30px}
+.big{display:block;width:100%;min-height:68px;border-radius:20px;font-size:24px;font-weight:900;background:var(--sun);color:var(--ink);box-shadow:0 6px 0 #c99a00;margin-top:16px;transition:transform .1s}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c99a00}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sec{min-height:58px;border-radius:18px;font-size:18px;font-weight:800;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.2)}
+.sec:active{transform:scale(.97)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center}
+.stats div{background:rgba(0,0,0,.18);border-radius:16px;padding:10px 4px}
+.stats b{display:block;font-size:24px;color:var(--sun)}
+.stats span{font-size:13px;color:#cdd6ff}
+.lvl .bar{margin:4px 0 8px}.lvl ul{margin:0;padding-left:20px;color:#dfe5ff;font-size:15px}.lvl li{margin:2px 0}
+.warn{font-size:14px;color:#ffe08a;margin-top:8px}
+/* game */
+.energy{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.energy .lbl{font-weight:800;font-size:14px;white-space:nowrap}
+.bar{flex:1;height:18px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden;border:2px solid rgba(255,255,255,.2)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--sun));border-radius:99px;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.bar.full i{animation:glowbar 1s ease-in-out infinite}
+@keyframes glowbar{50%{filter:brightness(1.4)}}
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:18px 16px 20px;box-shadow:0 12px 0 rgba(0,0,0,.18);text-align:center;position:relative}
+.step{display:inline-block;background:#e9edff;color:var(--bg);border-radius:99px;padding:4px 14px;font-weight:800;font-size:14px}
+.flag{font-size:clamp(110px,30vw,170px);line-height:1.1;margin:6px 0 0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2));animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.fbadge{display:inline-grid;place-items:center;width:1.6em;height:1.1em;border-radius:.12em;background:linear-gradient(135deg,var(--bg),var(--sky));color:#fff;font-size:.6em;font-weight:900;letter-spacing:2px}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.cname{font-size:clamp(26px,6vw,36px);font-weight:900;min-height:1.1em}
+.cname.hidden{color:#b9c1dd;font-size:18px;font-weight:700}
+.q{font-size:clamp(20px,4.8vw,26px);font-weight:800;margin:10px 0 4px}
+.hint{display:none;margin:10px auto 0;max-width:560px;background:#fff4cc;border:2px dashed #e5b100;border-radius:18px;padding:10px 14px;color:#5a4300;text-align:left;font-size:16px}
+.hint.on{display:block;animation:pop .35s}
+.hint b{color:#b36b00}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.opt{min-height:76px;border-radius:20px;background:#eef1ff;color:var(--ink);font-size:clamp(18px,4.4vw,23px);font-weight:800;padding:10px;box-shadow:0 6px 0 #c5cdf2;transition:transform .1s,background .2s;overflow-wrap:anywhere}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 #c5cdf2}
+.opt.good{background:var(--ok);color:#fff;box-shadow:0 6px 0 #0f8a57;animation:pop .3s}
+.opt.bad{background:#ffd9da;color:#b3262b;box-shadow:0 6px 0 #f2a5a8;animation:shake .4s}
+.opt:disabled{cursor:default}
+.opt.bad:disabled{opacity:.7}
+.opt.glow{animation:glow 1s ease-in-out infinite;background:#fff4cc}
+@keyframes glow{50%{box-shadow:0 0 0 6px var(--sun),0 6px 0 #c5cdf2}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.card.shake{animation:shake .4s}
+/* turbo */
+#turbo{text-align:center}
+.tbox{background:linear-gradient(160deg,#ff8a2b,#ff4d4d);border-radius:28px;padding:16px;box-shadow:0 12px 0 rgba(0,0,0,.2)}
+.ttl{font-size:clamp(34px,9vw,56px);font-weight:900;font-style:italic;color:#fff;text-shadow:0 4px 0 #b3261e}
+.ttl span{color:var(--sun)}
+.dots{display:flex;justify-content:center;gap:8px;margin:8px 0}
+.dots i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.3)}
+.dots i.ok{background:var(--ok);box-shadow:0 0 0 3px #fff}
+.dots i.no{background:#7a1010}
+.dots i.cur{background:#fff;animation:glowbar .8s infinite}
+.mult{font-size:clamp(48px,14vw,84px);font-weight:900;line-height:1.1;margin:6px 0}
+.ans{display:inline-block;min-width:3.2em;background:#fff;color:var(--ink);border-radius:18px;padding:0 14px;min-height:1.15em}
+.ans.good{background:var(--ok);color:#fff}
+.ans.bad{background:#3a0b0b;color:#fff}
+.tbar{height:16px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden;margin:8px 0 4px}
+.tbar i{display:block;height:100%;background:var(--sun);width:100%}
+.tmsg{min-height:28px;font-weight:800;font-size:19px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.pad button{min-height:64px;border-radius:18px;background:#fff;color:var(--ink);font-size:30px;font-weight:900;box-shadow:0 5px 0 #c94a1c}
+.pad button:active{transform:translateY(4px);box-shadow:0 1px 0 #c94a1c}
+.pad .del{background:#ffe1d1;font-size:22px}
+.pad .go{background:var(--ok);color:#fff;font-size:22px;box-shadow:0 5px 0 #0f8a57}
+.splash{font-size:clamp(46px,13vw,92px);font-weight:900;font-style:italic;color:var(--sun);text-shadow:0 5px 0 #b3261e;animation:zoom .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes zoom{from{transform:scale(.2) rotate(-10deg);opacity:0}}
+.res{background:#fff;color:var(--ink);border-radius:22px;padding:16px;margin-top:10px;text-align:left}
+.res li{margin:6px 0;font-weight:700}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,12,50,.7);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.mbox{background:#fff;color:var(--ink);border-radius:28px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:20px;text-align:center;animation:zoom .5s cubic-bezier(.3,1.5,.5,1)}
+.mbox .mflag{font-size:90px;line-height:1.1}
+.mbox h2{font-size:30px;margin:4px 0}
+.stars{font-size:34px;letter-spacing:4px}
+.stars .off{opacity:.2;filter:grayscale(1)}
+.capsule{background:linear-gradient(135deg,#e8fbff,#fff6d6);border:3px solid var(--sky);border-radius:22px;padding:14px;margin:14px 0;text-align:left;position:relative}
+.capsule h3{font-size:16px;color:#0b7bb0;margin-bottom:6px}
+.capsule p{margin:0;font-size:18px}
+.facts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:6px}
+.facts span{background:#eef1ff;border-radius:99px;padding:4px 12px;font-weight:700;font-size:15px}
+.gain{font-size:22px;font-weight:900;color:var(--ok)}
+.mbox .big{margin-top:12px}
+/* passport */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+.top h2{font-size:clamp(28px,6vw,40px)}
+.cont h3{margin:18px 0 8px;font-size:20px;display:flex;justify-content:space-between;color:var(--sun)}
+.cont h3 small{color:#cdd6ff;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.stamp{background:#fff;color:var(--ink);border-radius:18px;padding:10px 8px;text-align:center;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.stamp .f{font-size:44px;line-height:1.1}
+.stamp b{font-size:15px}
+.stamp small{font-size:13px;color:var(--soft)}
+.stamp .st{font-size:14px}
+.stamp.lock{background:rgba(255,255,255,.1);color:#cdd6ff;border:2px dashed rgba(255,255,255,.25)}
+.stamp.lock small{color:#b5c0ee}
+.stamp.lock .f{filter:grayscale(1) brightness(.8);opacity:.5}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.medal{background:#fff;color:var(--ink);border-radius:20px;padding:14px 10px;text-align:center}
+.medal .i{font-size:46px;line-height:1.1}
+.medal b{display:block;font-size:16px}
+.medal small{font-size:13px;color:var(--soft)}
+.medal.lock{background:rgba(255,255,255,.1);color:#cdd6ff}
+.medal.lock .i{filter:grayscale(1);opacity:.4}
+.medal.lock small{color:#b5c0ee}
+.danger{margin-top:24px;background:rgba(255,90,95,.2);border:2px solid var(--coral);min-height:52px;border-radius:16px;padding:8px 16px;font-weight:800;width:100%}
+.danger.arm{background:var(--coral)}
+/* toast + confetti */
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,420px)}
+.toast div{background:var(--sun);color:var(--ink);font-weight:800;border-radius:18px;padding:10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:toast 3.2s ease forwards;text-align:center}
+@keyframes toast{0%{opacity:0;transform:translateY(-20px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
+.conf{position:fixed;width:12px;height:12px;border-radius:3px;pointer-events:none;z-index:70;animation:boom .9s ease-out forwards}
+@keyframes boom{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+.foot{text-align:center;color:#aebaf0;font-size:13px;margin-top:20px}
+@media(max-width:560px){.pill{padding:5px 9px;font-size:15px;gap:4px}.ib{width:42px;height:42px;font-size:20px}.hud .in{padding:8px}.hero{grid-template-columns:1fr}.orbit{max-width:230px;order:-1}.hero{text-align:center}.hud .brand{display:none}.opt{min-height:70px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hud"><div class="in">
+ <button class="ib" id="homeBtn" aria-label="Inicio">🏠</button>
+ <span class="brand">Rescate Geo & Turbo 15</span>
+ <span class="sp"></span>
+ <span class="pill" title="Puntos">⭐ <b id="hScore">0</b></span>
+ <span class="pill" title="Racha">🔥 <b id="hStreak">0</b></span>
+ <span class="pill" id="hShieldP" title="Escudos">🛡️ <b id="hShield">0</b></span>
+ <span class="pill x2 hide" id="hX2">×2</span>
+ <button class="ib" id="muteBtn" aria-label="Sonido">🔊</button>
+</div></header>
+
+<main class="wrap">
+ <!-- INICIO -->
+ <section class="screen on" id="home">
+  <div class="hero">
+   <div>
+    <h1>Rescate Geográfico <span>& Turbo ×15</span></h1>
+    <p>Tú ya conoces todas las banderas. Ahora rescata cada país: descubre su capital, su continente y su secreto. Cada 3 rescates se enciende el Turbo de multiplicar.</p>
+   </div>
+   <div class="orbit" aria-hidden="true">
+    <div class="planet"></div>
+    <div class="ring" id="ring"></div>
+    <svg class="rocket" viewBox="0 0 64 64"><g transform="rotate(35 32 32)"><path d="M32 4c9 8 13 20 13 32H19C19 24 23 12 32 4z" fill="#fff"/><circle cx="32" cy="24" r="6" fill="#4fd1ff" stroke="#13204d" stroke-width="3"/><path d="M19 36l-8 10h10zM45 36l8 10H43z" fill="#ff5a5f"/><path d="M25 46h14l-7 14z" fill="#ffcc29"/></g></svg>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>¿Dónde será la misión?</h3>
+   <div class="chips" id="contChips"></div>
+  </div>
+  <div class="panel lvl"><h3 id="lvlTitle"></h3><div class="bar"><i id="lvlBar"></i></div><ul id="lvlInfo"></ul></div>
+  <div class="panel">
+   <button class="tog" id="tName" aria-pressed="true"><span>Mostrar nombre del país<small>Apágalo para jugar solo con la bandera</small></span><i class="sw"></i></button>
+   <button class="tog" id="tBoss" aria-pressed="false"><span>Modo Jefe Final<small>Turbo 4 segundos más rápido y tablas del 9 al 15</small></span><i class="sw"></i></button>
+   <p class="warn" id="flagWarn" hidden>Este navegador no muestra banderas emoji, así que verás el código del país y su nombre. En Android y iPhone se ven perfectas.</p>
+  </div>
+  <button class="big" id="playBtn">🚀 ¡Despegar!</button>
+  <div class="row2">
+   <button class="sec" id="passBtn">🛂 Pasaporte</button>
+   <button class="sec" id="medBtn">🏅 Medallas</button>
+  </div>
+  <div class="stats">
+   <div><b id="sPass">0</b><span>países rescatados</span></div>
+   <div><b id="sTotal">0</b><span>puntos totales</span></div>
+   <div><b id="sBest">0</b><span>mejor racha</span></div>
+  </div>
+ </section>
+
+ <!-- JUEGO -->
+ <section class="screen" id="game">
+  <div class="energy"><span class="lbl">⚡ Energía Turbo</span><div class="bar" id="eBar"><i></i></div></div>
+  <div class="card" id="qCard">
+   <span class="step" id="qStep">Reto 1 de 2</span>
+   <div class="flag" id="qFlag"></div>
+   <div class="cname" id="qName"></div>
+   <div class="q" id="qText"></div>
+   <div class="hint" id="qHint"></div>
+   <div class="opts" id="qOpts"></div>
+  </div>
+ </section>
+
+ <!-- TURBO -->
+ <section class="screen" id="turbo">
+  <div class="tbox" id="tBox"></div>
+ </section>
+
+ <!-- PASAPORTE -->
+ <section class="screen" id="passport">
+  <div class="top"><h2>🛂 Mi Pasaporte</h2><span class="pill" id="pCount"></span></div>
+  <p>Toca un país rescatado para volver a leer su dato curioso. Las estrellas muestran qué tan bien lo hiciste: 3 estrellas si acertaste todo a la primera.</p>
+  <div id="pList"></div>
+ </section>
+
+ <!-- MEDALLAS -->
+ <section class="screen" id="medals">
+  <div class="top"><h2>🏅 Medallas</h2><span class="pill" id="mCount"></span></div>
+  <div class="medals" id="mList"></div>
+  <button class="danger" id="resetBtn">Borrar todo el progreso y empezar de cero</button>
+ </section>
+ <p class="foot">Juego desarrollado por Leo Mora para su hijo Samu 💙<br>Rescate Geográfico & Turbo 15 · el progreso se guarda en este dispositivo</p>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ======================= BASE DE DATOS ======================= */
+const CONT = {AF:'África', AM:'América', AS:'Asia', EU:'Europa', OC:'Oceanía'};
+const CONT_HINT = {
+ AF:'Piensa en el continente del desierto del Sahara, el río Nilo y los leones de la sabana.',
+ AM:'Piensa en el continente que va desde Canadá hasta la Patagonia, con la selva amazónica y los Andes.',
+ AS:'Piensa en el continente más grande y con más gente del mundo, donde está el monte Everest.',
+ EU:'Piensa en el continente de los castillos, la Torre Eiffel y muchos países pequeñitos juntos.',
+ OC:'Piensa en el continente de islas del océano Pacífico, canguros y koalas.'
+};
+// [código ISO, país, capital, continente, dato curioso]
+const DATA = [
+ // ÁFRICA
+ ['EG','Egipto','El Cairo','AF','La Gran Pirámide de Guiza tiene unos 4.500 años y fue la construcción más alta del mundo durante casi 3.800 años.'],
+ ['KE','Kenia','Nairobi','AF','Nairobi tiene un parque nacional con leones, jirafas y rinocerontes ¡a pocos kilómetros de sus rascacielos!'],
+ ['NG','Nigeria','Abuja','AF','Es el país con más habitantes de África, y su cine, llamado Nollywood, produce más películas al año que Hollywood.'],
+ ['ZA','Sudáfrica','Pretoria','AF','¡Tiene tres capitales! Pretoria (gobierno), Ciudad del Cabo (parlamento) y Bloemfontein (justicia).'],
+ ['MA','Marruecos','Rabat','AF','En la ciudad de Fez está Al Qarawiyyin, fundada en el año 859: la universidad más antigua del mundo que sigue funcionando.'],
+ ['ET','Etiopía','Adís Abeba','AF','Usa su propio calendario de 13 meses, y va unos 7 años "atrasado" respecto al nuestro.'],
+ ['MG','Madagascar','Antananarivo','AF','Casi el 90 % de sus plantas y animales no existen en ningún otro lugar del planeta, como los lémures.'],
+ ['GH','Ghana','Acra','AF','Allí está el lago Volta, el lago artificial más grande del mundo por superficie.'],
+ ['SN','Senegal','Dakar','AF','Tiene un lago de color rosado, el lago Retba, que se pinta así por unas algas microscópicas.'],
+ ['TZ','Tanzania','Dodoma','AF','Allí está el Kilimanjaro, la montaña más alta de África, con 5.895 metros y nieve en la cima.'],
+ ['DZ','Argelia','Argel','AF','Es el país más grande de África, y más del 80 % de su territorio es desierto del Sahara.'],
+ ['RW','Ruanda','Kigali','AF','Prohibió las bolsas de plástico en 2008 y en sus montañas viven gorilas de montaña.'],
+ ['CM','Camerún','Yaundé','AF','La llaman "África en miniatura" porque tiene playas, desierto, selva, sabana y montañas.'],
+ // AMÉRICA
+ ['CO','Colombia','Bogotá','AM','Es el país con más especies de aves del mundo: ¡más de 1.900 tipos distintos!'],
+ ['MX','México','Ciudad de México','AM','El chocolate, el maíz y el aguacate vienen de allí. Los aztecas usaban granos de cacao como dinero.'],
+ ['BR','Brasil','Brasilia','AM','Brasilia se construyó en menos de 4 años y, vista desde el aire, tiene forma de avión.'],
+ ['AR','Argentina','Buenos Aires','AM','Allí está el Aconcagua, la montaña más alta de América, con 6.961 metros.'],
+ ['PE','Perú','Lima','AM','Los incas construyeron Machu Picchu sin cemento: las piedras encajan tan bien que no cabe ni una hoja de papel.'],
+ ['CL','Chile','Santiago','AM','El desierto de Atacama es el desierto más seco del mundo (sin contar los polos): hay zonas donde casi nunca ha llovido.'],
+ ['CA','Canadá','Ottawa','AM','Tiene más lagos que todos los demás países del mundo juntos.'],
+ ['US','Estados Unidos','Washington D. C.','AM','Su capital no es Nueva York. Washington D. C. es un distrito especial que no pertenece a ningún estado.'],
+ ['CU','Cuba','La Habana','AM','Allí vive el colibrí zunzuncito, el ave más pequeña del mundo: pesa menos de 2 gramos.'],
+ ['BO','Bolivia','Sucre','AM','Sucre es la capital oficial y La Paz es la sede del gobierno. Además tiene el Salar de Uyuni, que con lluvia parece un espejo gigante.'],
+ ['EC','Ecuador','Quito','AM','La cima de su volcán Chimborazo es el punto de la Tierra más lejano del centro del planeta, ¡más que el Everest!'],
+ ['VE','Venezuela','Caracas','AM','Allí está el Salto Ángel, la cascada más alta del mundo, con 979 metros de caída.'],
+ ['PA','Panamá','Ciudad de Panamá','AM','Por el Canal de Panamá los barcos pasan del océano Atlántico al Pacífico sin rodear toda Sudamérica.'],
+ ['CR','Costa Rica','San José','AM','No tiene ejército desde 1948, y en su pequeño territorio vive cerca del 5 % de todas las especies del mundo.'],
+ ['JM','Jamaica','Kingston','AM','Es la tierra de Usain Bolt, que corrió los 100 metros en 9,58 segundos: el récord mundial.'],
+ ['UY','Uruguay','Montevideo','AM','Ganó el primer Mundial de fútbol de la historia, en 1930, jugando en su propia casa.'],
+ ['PY','Paraguay','Asunción','AM','Comparte con Brasil la represa de Itaipú, una de las centrales eléctricas más grandes del mundo.'],
+ // ASIA
+ ['JP','Japón','Tokio','AS','Sus trenes bala (Shinkansen) viajan a más de 300 km/h y casi nunca llegan tarde: el retraso promedio es de menos de un minuto.'],
+ ['CN','China','Pekín','AS','Si se suman todas sus partes, la Gran Muralla mide más de 21.000 kilómetros.'],
+ ['IN','India','Nueva Delhi','AS','El ajedrez nació allí hace unos 1.500 años, con un juego llamado chaturanga.'],
+ ['KR','Corea del Sur','Seúl','AS','Es la cuna del taekwondo y tiene uno de los internet más rápidos del mundo.'],
+ ['ID','Indonesia','Yakarta','AS','Tiene más de 17.000 islas y allí viven los dragones de Komodo, los lagartos más grandes del mundo. Está construyendo una nueva capital llamada Nusantara.'],
+ ['TH','Tailandia','Bangkok','AS','El nombre completo de Bangkok en tailandés tiene 168 letras: ¡el nombre de ciudad más largo del mundo!'],
+ ['SA','Arabia Saudita','Riad','AS','Es uno de los países más grandes del mundo que no tiene ni un solo río permanente.'],
+ ['TR','Turquía','Ankara','AS','Su ciudad más famosa, Estambul, está en dos continentes a la vez: Europa y Asia. ¡Pero la capital es Ankara!'],
+ ['MN','Mongolia','Ulán Bator','AS','Ulán Bator es la capital más fría del mundo, y en Mongolia hay más caballos que personas.'],
+ ['NP','Nepal','Katmandú','AS','Su bandera es la única del mundo que no es rectangular, y allí está el Everest, la montaña más alta (8.849 m).'],
+ ['VN','Vietnam','Hanói','AS','Es el segundo mayor productor de café del mundo, solo superado por Brasil.'],
+ ['PH','Filipinas','Manila','AS','Su bandera se pone al revés, con el rojo arriba, cuando el país está en guerra.'],
+ ['QA','Catar','Doha','AS','Fue el primer país de Oriente Medio en organizar un Mundial de fútbol, en 2022.'],
+ ['KZ','Kazajistán','Astaná','AS','Es el país sin salida al mar más grande del mundo, y desde allí despegó Yuri Gagarin, el primer ser humano en viajar al espacio.'],
+ // EUROPA
+ ['ES','España','Madrid','EU','En Madrid está Sobrino de Botín, abierto desde 1725: el restaurante más antiguo del mundo que sigue funcionando.'],
+ ['FR','Francia','París','EU','Es el país más visitado del mundo, y la Torre Eiffel crece unos 15 cm en verano porque el metal se dilata con el calor.'],
+ ['IT','Italia','Roma','EU','Dentro de Roma hay otro país entero: el Vaticano, el país más pequeño del mundo.'],
+ ['DE','Alemania','Berlín','EU','Allí se inventaron los ositos de goma, en 1922, y tiene más de 1.500 tipos de salchichas.'],
+ ['GB','Reino Unido','Londres','EU','El metro de Londres, inaugurado en 1863, es el más antiguo del mundo.'],
+ ['PT','Portugal','Lisboa','EU','Es el mayor productor de corcho del mundo: sale de la corteza de un árbol llamado alcornoque.'],
+ ['NL','Países Bajos','Ámsterdam','EU','Hay más bicicletas que personas, y una gran parte del país está por debajo del nivel del mar.'],
+ ['GR','Grecia','Atenas','EU','Allí nacieron los Juegos Olímpicos, hace más de 2.700 años, en la ciudad de Olimpia.'],
+ ['NO','Noruega','Oslo','EU','En el norte, durante el verano, el sol no se oculta en semanas: se llama "sol de medianoche".'],
+ ['IS','Islandia','Reikiavik','EU','No hay mosquitos, y gran parte de su energía sale del calor de volcanes y aguas termales.'],
+ ['CH','Suiza','Berna','EU','Su bandera es cuadrada, como la del Vaticano, y tiene cuatro idiomas oficiales.'],
+ ['RU','Rusia','Moscú','EU','Es el país más grande del mundo: tiene 11 husos horarios, así que cuando en un lado amanece, en otro es de noche.'],
+ ['FI','Finlandia','Helsinki','EU','Tiene unos 188.000 lagos y alrededor de 3 millones de saunas para 5,5 millones de personas.'],
+ ['PL','Polonia','Varsovia','EU','Allí nació Marie Curie, la primera persona en ganar dos premios Nobel.'],
+ ['HR','Croacia','Zagreb','EU','La corbata se inventó allí: viene de los pañuelos que usaban los soldados croatas hace casi 400 años.'],
+ // OCEANÍA
+ ['AU','Australia','Canberra','OC','La Gran Barrera de Coral es la estructura más grande del mundo hecha por seres vivos: ¡se ve desde el espacio!'],
+ ['NZ','Nueva Zelanda','Wellington','OC','Fue el primer país en dar el voto a las mujeres, en 1893, y hay unas 5 ovejas por cada persona.'],
+ ['FJ','Fiyi','Suva','OC','Está formado por más de 300 islas, y su capital está en la isla más grande, Viti Levu.'],
+ ['PG','Papúa Nueva Guinea','Port Moresby','OC','Allí se hablan más de 800 idiomas: es el país con más lenguas del mundo.'],
+ ['WS','Samoa','Apia','OC','En 2011 se saltó un día entero, el 30 de diciembre, para cambiar de lado de la línea internacional de cambio de fecha.'],
+ ['TO','Tonga','Nukualofa','OC','Es el único reino del Pacífico que nunca fue colonia de otro país.'],
+ ['KI','Kiribati','Tarawa','OC','Es el único país que está en los cuatro hemisferios a la vez: norte, sur, este y oeste.'],
+ ['VU','Vanuatu','Port Vila','OC','Tiene una oficina de correos bajo el agua, donde puedes bucear y enviar postales impermeables.'],
+ ['TV','Tuvalu','Funafuti','OC','Es uno de los países más pequeños del mundo y gana dinero vendiendo su dominio de internet ".tv".'],
+ ['SB','Islas Salomón','Honiara','OC','Durante la Segunda Guerra Mundial hubo grandes batallas allí, y hoy sus aguas guardan barcos hundidos que visitan buzos de todo el mundo.']
+];
+const flagEmoji = c => String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65));
+const PAISES = DATA.map(([code,pais,capital,cont,dato]) => ({code,pais,bandera:flagEmoji(code),capital,continente:CONT[cont],cont,datoCurioso:dato}));
+const BY = Object.fromEntries(PAISES.map(p => [p.code,p]));
+
+/* ======================= GUARDADO ======================= */
+const SKEY = 'rescate-geo-turbo15-v1';
+const DEF = {passport:{}, total:0, best:0, turbos:0, perfect:0, bossPerfect:0, medals:[], muted:false, showName:true, boss:false, cont:'ALL', days:0, lastDay:''};
+let save = (() => { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch(e) { return {...DEF}; } })();
+const store = () => { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch(e) {} };
+
+/* ======================= NIVEL DIARIO ======================= */
+// Cada día distinto en que juega sube 1 nivel (máximo 10).
+const MAXL = 10;
+const today = () => new Date().toLocaleDateString('sv');
+const levelToday = () => Math.min(MAXL, Math.max(1, save.lastDay===today() ? save.days : save.days+1));
+function markDay(){ if (save.lastDay !== today()){ save.days++; save.lastDay = today(); store(); } }
+function cfg(L = levelToday()){
+ const timer = Math.max(5.5, 10 - (L-1)*0.5);
+ return {
+  L,
+  timer: save.boss ? Math.max(4, timer-4) : timer,
+  n: 5 + Math.floor((L-1)/3),
+  aMin: save.boss ? 9 : L<4 ? 6 : L<7 ? 7 : 9,
+  bMin: save.boss ? 6 : L<3 ? 2 : L<6 ? 4 : 6,
+  low: L<4 ? .15 : 0,
+  capOpts: L>=5 ? 6 : 4,
+  mult: 1 + (L-1)*0.1
+ };
+}
+
+/* ======================= UTILIDADES ======================= */
+const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const shuffle = a => { a = [...a]; for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const fmt = n => n.toLocaleString('es');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const FLAGS_OK = (() => { try { const c=document.createElement('canvas'); c.width=c.height=32; const x=c.getContext('2d'); x.font='28px sans-serif'; x.textBaseline='top'; x.fillText(flagEmoji('CO'),0,0); const d=x.getImageData(0,0,32,32).data; for (let i=0;i<d.length;i+=4){ if (d[i+3]>0 && (Math.abs(d[i]-d[i+1])>40 || Math.abs(d[i+1]-d[i+2])>40)) return true; } return false; } catch(e) { return true; } })();
+const flagHTML = p => FLAGS_OK ? p.bandera : `<span class="fbadge">${p.code}</span>`;
+
+/* ======================= SONIDO (Web Audio) ======================= */
+let ac;
+function tone(f, d, type='sine', when=0, vol=.14){
+ if (save.muted) return;
+ try {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + when;
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+.015); g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+.05);
+ } catch(e) {}
+}
+const sfx = {
+ ok(){ tone(660,.15,'triangle'); tone(880,.18,'triangle',.09); tone(1320,.28,'triangle',.18); },
+ bad(){ tone(260,.22,'sawtooth',0,.05); tone(196,.3,'sawtooth',.12,.05); },
+ click(){ tone(520,.06,'square',0,.04); },
+ turbo(){ [392,523,659,784,1047].forEach((f,i)=>tone(f,.16,'square',i*.08,.06)); },
+ medal(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',i*.11)); },
+ fast(){ tone(1200,.08,'square',0,.05); tone(1600,.12,'square',.07,.05); },
+ tick(){ tone(900,.04,'square',0,.025); }
+};
+
+/* ======================= EFECTOS ======================= */
+function burst(el, n=18){
+ if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ const r = el.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+ const cols = ['#ffcc29','#19c37d','#4fd1ff','#ff5a5f','#ffffff','#ff6a2b'];
+ for (let i=0;i<n;i++){
+  const s = document.createElement('i'); s.className='conf';
+  const a = Math.random()*Math.PI*2, d = 60 + Math.random()*120;
+  s.style.cssText = `left:${cx}px;top:${cy}px;background:${cols[i%cols.length]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`;
+  document.body.appendChild(s); setTimeout(()=>s.remove(), 950);
+ }
+}
+function toast(msg){ const d=document.createElement('div'); d.textContent=msg; $('toast').appendChild(d); setTimeout(()=>d.remove(),3300); }
+
+/* ======================= ESTADO DE PARTIDA ======================= */
+let run = {score:0, streak:0, shield:0, x2:0, energy:0, deck:[], cur:null, phase:'cap', capMiss:0, contMiss:0, earned:0, lock:false};
+const hot = window.claude?.hot;
+if (hot?.data?.run) Object.assign(run, hot.data.run, {deck:[], cur:null, lock:false});
+hot?.snapshot?.(() => ({run:{score:run.score, streak:run.streak, shield:run.shield, x2:run.x2, energy:run.energy}}));
+
+function hud(){
+ $('hScore').textContent = fmt(run.score);
+ $('hStreak').textContent = run.streak;
+ $('hShield').textContent = run.shield;
+ $('hX2').classList.toggle('hide', !run.x2);
+ $('muteBtn').textContent = save.muted ? '🔇' : '🔊';
+ const b = $('eBar'); b.querySelector('i').style.width = Math.min(100, run.energy/3*100) + '%'; b.classList.toggle('full', run.energy>=3);
+}
+function addPoints(n){ run.score += n; save.total += n; store(); hud(); }
+
+/* ======================= PANTALLAS ======================= */
+function show(id){
+ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id===id));
+ scrollTo({top:0, behavior:'smooth'});
+ if (id==='home') renderHome();
+ if (id==='passport') renderPassport();
+ if (id==='medals') renderMedals();
+}
+
+function renderHome(){
+ const opts = [['ALL','Todos los continentes'], ...Object.entries(CONT)];
+ $('contChips').innerHTML = opts.map(([k,n]) => {
+  const list = PAISES.filter(p => k==='ALL' || p.cont===k), got = list.filter(p => save.passport[p.code]).length;
+  return `<button class="chip${save.cont===k?' on':''}" data-c="${k}">${n}<small>${got} de ${list.length} rescatados</small></button>`;
+ }).join('');
+ $('tName').setAttribute('aria-pressed', save.showName);
+ $('tBoss').setAttribute('aria-pressed', save.boss);
+ $('sPass').textContent = `${Object.keys(save.passport).length}/${PAISES.length}`;
+ $('sTotal').textContent = fmt(save.total);
+ $('sBest').textContent = save.best;
+ $('flagWarn').hidden = FLAGS_OK;
+ const c = cfg();
+ $('lvlTitle').textContent = `📈 Nivel del día: ${c.L} de ${MAXL}`;
+ $('lvlBar').style.width = c.L/MAXL*100 + '%';
+ $('lvlInfo').innerHTML = [
+  `Turbo: ${c.n} multiplicaciones, ${String(c.timer).replace('.',',')} segundos cada una, tablas desde el ${c.aMin}`,
+  `Capitales: ${c.capOpts} opciones para elegir`,
+  `Puntos ×${String(c.mult.toFixed(1)).replace('.',',')} por la dificultad`,
+  c.L<MAXL ? 'Cada día que juegue sube un nivel.' : '¡Nivel máximo alcanzado!'
+ ].map(t=>`<li>${t}</li>`).join('');
+ const pick = shuffle(PAISES).slice(0,8);
+ $('ring').innerHTML = pick.map((p,i) => { const a = i/8*Math.PI*2; return `<span style="left:${50+50*Math.cos(a)}%;top:${50+50*Math.sin(a)}%">${flagHTML(p)}</span>`; }).join('');
+}
+
+/* ======================= RONDAS DE PAÍSES ======================= */
+function buildDeck(){
+ const list = PAISES.filter(p => save.cont==='ALL' || p.cont===save.cont);
+ run.deck = [...shuffle(list.filter(p => !save.passport[p.code])), ...shuffle(list.filter(p => save.passport[p.code]))];
+}
+function startGame(){
+ const before = levelToday(); markDay(); if (save.days>1 && save.days<=MAXL && before===save.days && save.lastDay===today() && run._lvlShown!==today()){ run._lvlShown=today(); setTimeout(()=>toast(`📈 ¡Nuevo día, nuevo reto! Nivel ${levelToday()}`),400); }
+ sfx.click(); buildDeck(); show('game'); nextCountry();
+}
+function nextCountry(){
+ if (!run.deck.length) buildDeck();
+ run.cur = run.deck.shift(); run.phase='cap'; run.capMiss=0; run.contMiss=0; run.earned=0; run.lock=false;
+ renderQ();
+}
+function renderQ(){
+ const p = run.cur, cap = run.phase==='cap';
+ const f = $('qFlag'); f.innerHTML = flagHTML(p); f.style.animation='none'; f.offsetWidth; f.style.animation='';
+ const nm = $('qName');
+ if (save.showName || !FLAGS_OK){ nm.textContent = p.pais; nm.className='cname'; }
+ else { nm.textContent = cap ? '¿Reconoces esta bandera?' : p.pais; nm.className = cap ? 'cname hidden' : 'cname'; }
+ $('qStep').textContent = cap ? 'Reto 1 de 2 · Capital' : 'Reto 2 de 2 · Continente';
+ $('qText').textContent = cap ? '¿Cuál es su capital?' : `¿En qué continente está ${p.pais}?`;
+ $('qHint').className='hint'; $('qHint').innerHTML='';
+ let opts;
+ if (cap){
+  const same = shuffle(PAISES.filter(x => x.cont===p.cont && x.code!==p.code)).slice(0,cfg().capOpts-1).map(x=>x.capital);
+  opts = shuffle([p.capital, ...same]);
+ } else {
+  opts = shuffle([p.continente, ...shuffle(Object.values(CONT).filter(c => c!==p.continente)).slice(0,3)]);
+ }
+ const right = cap ? p.capital : p.continente;
+ $('qOpts').innerHTML = opts.map((o,i) => `<button class="opt" data-v="${o}" data-r="${o===right?1:0}">${o}</button>`).join('');
+}
+function answer(btn){
+ if (run.lock || btn.disabled) return;
+ const p = run.cur, cap = run.phase==='cap', good = btn.dataset.r==='1';
+ if (good){
+  run.lock = true;
+  btn.classList.add('good'); sfx.ok(); burst(btn);
+  document.querySelectorAll('#qOpts .opt').forEach(b => b.disabled = true);
+  const miss = cap ? run.capMiss : run.contMiss;
+  let pts = cap ? [100,60,30][Math.min(miss,2)] : [50,30,15][Math.min(miss,2)];
+  if (miss===0){ run.streak++; if (run.streak>save.best){ save.best=run.streak; } pts += 5*Math.min(run.streak,10); }
+  if (run.x2) pts *= 2;
+  pts = Math.round(pts*cfg().mult);
+  run.earned += pts; addPoints(pts); checkMedals();
+  setTimeout(() => { if (cap){ run.phase='cont'; run.lock=false; renderQ(); } else complete(); }, 850);
+ } else {
+  btn.classList.add('bad'); btn.disabled = true; sfx.bad();
+  const card = $('qCard'); card.classList.remove('shake'); card.offsetWidth; card.classList.add('shake');
+  if (run.streak>0){
+   if (run.shield>0){ run.shield--; toast('🛡️ ¡Tu escudo protegió la racha!'); }
+   else run.streak = 0;
+  }
+  hud();
+  const h = $('qHint');
+  if (cap){
+   run.capMiss++;
+   if (run.capMiss===1){
+    h.innerHTML = `🧭 <b>Pista del Explorador:</b> la capital de ${p.pais} empieza por la letra <b>"${p.capital[0]}"</b>. ¡Inténtalo otra vez!`;
+   } else {
+    const wrong = [...document.querySelectorAll('#qOpts .opt:not(:disabled)')].filter(b => b.dataset.r==='0');
+    if (wrong[0]){ wrong[0].disabled = true; wrong[0].classList.add('bad'); }
+    h.innerHTML = `🧭 <b>Pista del Explorador:</b> empieza por <b>"${p.capital[0]}"</b> y tiene <b>${p.capital.replace(/[^\p{L}]/gu,'').length} letras</b>. Ya quité otra opción incorrecta.`;
+   }
+  } else {
+   run.contMiss++;
+   if (run.contMiss===1) h.innerHTML = `🧭 <b>Pista del Explorador:</b> ${CONT_HINT[p.cont]}`;
+   else {
+    h.innerHTML = `🧭 <b>Pista del Explorador:</b> ¡mira el continente que brilla! ${CONT_HINT[p.cont]}`;
+    document.querySelector('#qOpts .opt[data-r="1"]').classList.add('glow');
+   }
+  }
+  h.className='hint'; h.offsetWidth; h.className='hint on';
+ }
+}
+function complete(){
+ const p = run.cur;
+ const stars = Math.max(1, 3 - (run.capMiss>0) - (run.contMiss>0));
+ const isNew = !save.passport[p.code];
+ save.passport[p.code] = Math.max(save.passport[p.code]||0, stars);
+ if (run.x2) run.x2--;
+ run.energy = Math.min(3, run.energy+1);
+ store(); hud();
+ const turboNext = run.energy>=3;
+ modal(`
+  <div class="mflag">${flagHTML(p)}</div>
+  <h2>¡${p.pais} rescatado!</h2>
+  <div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">⭐</span>`).join('')}</div>
+  <div class="facts"><span>🏛️ ${p.capital}</span><span>🌍 ${p.continente}</span></div>
+  <div class="capsule"><h3>💊 Cápsula de Dato Curioso</h3><p>${p.datoCurioso}</p></div>
+  <div class="gain">+${fmt(run.earned)} puntos</div>
+  <div style="color:var(--soft);font-size:15px">${isNew ? '🛂 ¡Nuevo sello en tu pasaporte!' : '🛂 Ya estaba en tu pasaporte'}</div>
+  <button class="big" id="nextBtn">${turboNext ? '⚡ ¡Activar Turbo ×15!' : 'Siguiente país ➜'}</button>`);
+ burst($('mBox'), 26);
+ checkMedals();
+ $('nextBtn').onclick = () => { sfx.click(); closeModal(); turboNext ? startTurbo() : nextCountry(); };
+}
+
+/* ======================= TURBO ×15 ======================= */
+let T = null;
+function genQ(){
+ const c = cfg();
+ const a = Math.random() < c.low ? rnd(3,5) : rnd(c.aMin,15);
+ const b = Math.random() < .7 ? rnd(Math.max(6,c.bMin),15) : rnd(c.bMin,15);
+ return Math.random()<.5 ? [a,b] : [b,a];
+}
+async function startTurbo(){
+ show('turbo'); sfx.turbo();
+ const c = cfg(), N = c.n, limit = c.timer;
+ T = {i:0, N, limit, res:[], pts:0, input:'', t0:0, raf:0, done:false, q:null};
+ $('tBox').innerHTML = `<div style="padding:40px 0"><div class="splash">TURBO ×15</div><p style="font-weight:800;font-size:20px">Nivel ${c.L} · ${save.boss ? '🐉 MODO JEFE FINAL · ' : ''}${N} multiplicaciones, ${String(limit).replace('.',',')} s cada una. ¡Responde rápido y gana ×2!</p></div>`;
+ await sleep(1800);
+ $('tBox').innerHTML = `
+  <div class="ttl">TURBO <span>×15</span></div>
+  <div class="dots" id="tDots">${'<i></i>'.repeat(N)}</div>
+  <div class="mult"><span id="tQ"></span> = <span class="ans" id="tA"></span></div>
+  <div class="tbar"><i id="tBar"></i></div>
+  <div class="tmsg" id="tMsg"></div>
+  <div class="pad" id="tPad">${[7,8,9,4,5,6,1,2,3].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="del" data-k="del">⌫</button><button data-k="0">0</button><button class="go" data-k="go">OK</button></div>`;
+ nextT();
+}
+function nextT(){
+ if (T.i >= T.N) return endTurbo();
+ T.q = genQ(); T.input=''; T.done=false;
+ $('tQ').textContent = `${T.q[0]} × ${T.q[1]}`;
+ const a = $('tA'); a.textContent=''; a.className='ans';
+ $('tMsg').textContent = '';
+ [...$('tDots').children].forEach((d,i) => d.className = T.res[i]===undefined ? (i===T.i?'cur':'') : (T.res[i]?'ok':'no'));
+ T.t0 = performance.now(); let lastSec = T.limit;
+ cancelAnimationFrame(T.raf);
+ const loop = now => {
+  if (T.done) return;
+  const left = T.limit - (now - T.t0)/1000;
+  $('tBar').style.width = Math.max(0, left/T.limit*100) + '%';
+  $('tBar').style.background = left < T.limit*0.3 ? '#fff' : '';
+  if (left <= 3 && Math.ceil(left) < lastSec){ lastSec = Math.ceil(left); sfx.tick(); }
+  if (left <= 0) return judge(true);
+  T.raf = requestAnimationFrame(loop);
+ };
+ T.raf = requestAnimationFrame(loop);
+}
+function key(k){
+ if (!T || T.done) return;
+ const ans = String(T.q[0]*T.q[1]);
+ if (k==='del'){ T.input = T.input.slice(0,-1); }
+ else if (k==='go'){ if (T.input) judge(false); return; }
+ else if (T.input.length < 3){ T.input += k; sfx.click(); }
+ $('tA').textContent = T.input;
+ if (T.input.length >= ans.length) judge(false);
+}
+function judge(timeout){
+ T.done = true; cancelAnimationFrame(T.raf);
+ const ans = T.q[0]*T.q[1], a = $('tA'), m = $('tMsg');
+ const ok = !timeout && Number(T.input)===ans;
+ const secs = (performance.now()-T.t0)/1000;
+ T.res.push(ok);
+ if (ok){
+  const fast = secs < T.limit/2; let pts = Math.round(20 * (fast?2:1) * (save.boss?2:1) * cfg().mult);
+  T.pts += pts; a.className='ans good'; burst(a, 14);
+  fast ? sfx.fast() : sfx.ok();
+  m.textContent = fast ? `⚡ ¡Rapidísimo! ×2 → +${pts}` : `✔ ¡Correcto! +${pts}`;
+ } else {
+  sfx.bad(); a.className='ans bad'; a.textContent = ans;
+  m.textContent = timeout ? `⏰ ¡Se acabó el tiempo! Era ${T.q[0]} × ${T.q[1]} = ${ans}` : `Casi: ${T.q[0]} × ${T.q[1]} = ${ans}`;
+ }
+ T.i++;
+ setTimeout(nextT, ok ? 900 : 1700);
+}
+function endTurbo(){
+ const ok = T.res.filter(Boolean).length, perfect = ok===T.N;
+ const rewards = [];
+ addPoints(T.pts);
+ save.turbos++;
+ if (perfect){ run.shield++; save.perfect++; if (save.boss) save.bossPerfect++; rewards.push('🛡️ ¡Ganaste un Escudo! Protege tu racha si te equivocas.'); }
+ if (ok>=T.N-1){ run.x2 = 2; rewards.push('×2 ¡Puntos dobles en los próximos 2 países!'); }
+ if (ok>=Math.ceil(T.N*.6)){ const b = 10*run.streak + 50; addPoints(b); rewards.push(`🔥 Bonus de racha: +${b} puntos`); }
+ if (!rewards.length) rewards.push('💪 ¡Buen intento! En el próximo Turbo lo rompes.');
+ run.energy = 0; store(); hud(); checkMedals();
+ if (perfect) sfx.medal();
+ $('tBox').innerHTML = `
+  <div class="ttl">${perfect ? '¡TURBO PERFECTO!' : 'TURBO <span>completado</span>'}</div>
+  <div class="dots">${T.res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div>
+  <div class="res"><div class="gain">${ok} de ${T.N} correctas · +${fmt(T.pts)} puntos</div><ul>${rewards.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+  <button class="big" id="tCont">Seguir explorando ➜</button>`;
+ if (perfect) burst($('tBox'), 30);
+ T = null;
+ $('tCont').onclick = () => { sfx.click(); show('game'); nextCountry(); };
+}
+
+/* ======================= PASAPORTE ======================= */
+function renderPassport(){
+ const n = Object.keys(save.passport).length;
+ $('pCount').textContent = `${n} / ${PAISES.length}`;
+ $('pList').innerHTML = Object.entries(CONT).map(([k,name]) => {
+  const list = PAISES.filter(p => p.cont===k), got = list.filter(p => save.passport[p.code]).length;
+  return `<div class="cont"><h3>${name} <small>${got} de ${list.length}</small></h3><div class="grid">${list.map(p => {
+   const s = save.passport[p.code];
+   return s ? `<button class="stamp" data-p="${p.code}"><span class="f">${flagHTML(p)}</span><b>${p.pais}</b><small>${p.capital}</small><span class="st">${'⭐'.repeat(s)}</span></button>`
+            : `<div class="stamp lock"><span class="f">${flagHTML(p)}</span><b>???</b><small>Por rescatar</small></div>`;
+  }).join('')}</div></div>`;
+ }).join('');
+}
+
+/* ======================= MEDALLAS ======================= */
+const count = () => Object.keys(save.passport).length;
+const contDone = k => PAISES.filter(p=>p.cont===k).every(p=>save.passport[p.code]);
+const MEDALS = [
+ {id:'m1',  i:'🧭', n:'Primer rescate',      d:'Rescata tu primer país',            t:()=>count()>=1},
+ {id:'m10', i:'🎒', n:'Explorador',          d:'Rescata 10 países',                 t:()=>count()>=10},
+ {id:'m25', i:'🗺️', n:'Trotamundos',         d:'Rescata 25 países',                 t:()=>count()>=25},
+ {id:'m50', i:'✈️', n:'Gran viajero',        d:'Rescata 50 países',                 t:()=>count()>=50},
+ {id:'mall',i:'👑', n:'Maestro del mundo',   d:`Rescata los ${PAISES.length} países del juego`, t:()=>count()>=PAISES.length},
+ {id:'s3',  i:'🌟', n:'Estrella brillante',  d:'10 países con 3 estrellas',         t:()=>Object.values(save.passport).filter(s=>s===3).length>=10},
+ {id:'r5',  i:'🔥', n:'Racha de fuego',      d:'Logra una racha de 5',              t:()=>save.best>=5},
+ {id:'r15', i:'☄️', n:'Racha imparable',     d:'Logra una racha de 15',             t:()=>save.best>=15},
+ {id:'r30', i:'🌋', n:'Volcán de aciertos',  d:'Logra una racha de 30',             t:()=>save.best>=30},
+ {id:'t1',  i:'⚡', n:'Turbo perfecto',      d:'5 de 5 en un Turbo ×15',            t:()=>save.perfect>=1},
+ {id:'t5',  i:'🧠', n:'Calculadora humana',  d:'5 Turbos perfectos',                t:()=>save.perfect>=5},
+ {id:'boss',i:'🐉', n:'Vencedor del Jefe',   d:'Turbo perfecto en Modo Jefe Final', t:()=>save.bossPerfect>=1},
+ {id:'p1',  i:'💎', n:'Mil puntos',          d:'Suma 1.000 puntos en total',        t:()=>save.total>=1000},
+ {id:'p10', i:'🏆', n:'Leyenda',             d:'Suma 10.000 puntos en total',       t:()=>save.total>=10000},
+ {id:'cAF', i:'🦁', n:'Rey de África',       d:'Rescata todos los países de África',  t:()=>contDone('AF')},
+ {id:'cAM', i:'🦙', n:'Héroe de América',    d:'Rescata todos los países de América', t:()=>contDone('AM')},
+ {id:'cAS', i:'🐼', n:'Sabio de Asia',       d:'Rescata todos los países de Asia',    t:()=>contDone('AS')},
+ {id:'cEU', i:'🏰', n:'Caballero de Europa', d:'Rescata todos los países de Europa',  t:()=>contDone('EU')},
+ {id:'cOC', i:'🐨', n:'Guardián de Oceanía', d:'Rescata todos los países de Oceanía', t:()=>contDone('OC')}
+];
+function checkMedals(){
+ let any = false;
+ MEDALS.forEach(m => { if (!save.medals.includes(m.id) && m.t()){ save.medals.push(m.id); any = true; setTimeout(()=>toast(`${m.i} ¡Medalla desbloqueada: ${m.n}!`), 300); } });
+ if (any){ store(); setTimeout(sfx.medal, 300); }
+}
+function renderMedals(){
+ $('mCount').textContent = `${save.medals.length} / ${MEDALS.length}`;
+ $('mList').innerHTML = MEDALS.map(m => `<div class="medal${save.medals.includes(m.id)?'':' lock'}"><div class="i">${m.i}</div><b>${m.n}</b><small>${m.d}</small></div>`).join('');
+ const r = $('resetBtn'); r.classList.remove('arm'); r.textContent = 'Borrar todo el progreso';
+}
+
+/* ======================= MODAL ======================= */
+function modal(html){ $('mBox').innerHTML = html; $('modal').classList.add('on'); }
+function closeModal(){ $('modal').classList.remove('on'); }
+
+/* ======================= EVENTOS ======================= */
+$('homeBtn').onclick = () => { sfx.click(); if (T){ T.done=true; cancelAnimationFrame(T.raf); T=null; } closeModal(); show('home'); };
+$('muteBtn').onclick = () => { save.muted = !save.muted; store(); hud(); sfx.click(); };
+$('playBtn').onclick = startGame;
+$('passBtn').onclick = () => { sfx.click(); show('passport'); };
+$('medBtn').onclick = () => { sfx.click(); show('medals'); };
+$('tName').onclick = () => { save.showName = !save.showName; store(); sfx.click(); renderHome(); };
+$('tBoss').onclick = () => { save.boss = !save.boss; store(); sfx.click(); renderHome(); };
+$('contChips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; save.cont = b.dataset.c; store(); sfx.click(); renderHome(); };
+$('qOpts').onclick = e => { const b = e.target.closest('.opt'); if (b) answer(b); };
+$('tBox').onclick = e => { const b = e.target.closest('[data-k]'); if (b) key(b.dataset.k); };
+$('pList').onclick = e => {
+ const b = e.target.closest('[data-p]'); if (!b) return; const p = BY[b.dataset.p]; sfx.click();
+ modal(`<div class="mflag">${flagHTML(p)}</div><h2>${p.pais}</h2><div class="stars">${'⭐'.repeat(save.passport[p.code])}</div>
+  <div class="facts"><span>🏛️ ${p.capital}</span><span>🌍 ${p.continente}</span></div>
+  <div class="capsule"><h3>💊 Cápsula de Dato Curioso</h3><p>${p.datoCurioso}</p></div>
+  <button class="big" id="closeM">Cerrar</button>`);
+ $('closeM').onclick = closeModal;
+};
+$('modal').onclick = e => { if (e.target.id==='modal' && $('passport').classList.contains('on')) closeModal(); };
+$('resetBtn').onclick = e => {
+ const r = e.currentTarget;
+ if (!r.classList.contains('arm')){ r.classList.add('arm'); r.textContent = '¿Seguro? Toca otra vez para borrar todo'; return; }
+ save = {...DEF, muted:save.muted}; store();
+ run = {...run, score:0, streak:0, shield:0, x2:0, energy:0};
+ hud(); toast('Progreso borrado. ¡A empezar la aventura!'); renderMedals();
+};
+addEventListener('keydown', e => {
+ if ($('turbo').classList.contains('on') && T){
+  if (/^[0-9]$/.test(e.key)) key(e.key);
+  else if (e.key==='Backspace') key('del');
+  else if (e.key==='Enter') key('go');
+ } else if ($('game').classList.contains('on') && !$('modal').classList.contains('on') && /^[1-4]$/.test(e.key)){
+  const b = document.querySelectorAll('#qOpts .opt')[e.key-1]; if (b) answer(b);
+ } else if (e.key==='Enter' && $('nextBtn') && $('modal').classList.contains('on')) $('nextBtn').click();
+});
+
+hud(); renderHome();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
