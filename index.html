@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#1530a0">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="three.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#1530a0;--card:#fff;--ink:#13204d;--soft:#5a6690;--coral:#ff5a5f;--sun:#ffcc29;--ok:#19c37d;--sky:#4fd1ff;--sea:#0e2478}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -215,6 +216,10 @@ h1,h2,h3{line-height:1.05;margin:0}
 /* explorador */
 .avstage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(160deg,#2a8fe0,#1530a0);border-radius:26px;padding:16px}
 .avstage .av{width:130px;height:auto}
+.avstage #avBox.av3d{width:200px;height:260px;margin:auto;touch-action:pan-y}
+.orbit #heroAv.av3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);width:52%;height:66%;z-index:2}
+.avsub{grid-column:1/-1;margin:6px 0 0;font-weight:800;color:#fff}
+.hairc{grid-column:1/-1}.hairc .chip{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
 .avstage .bigship{font-size:56px}
 .wallet{font-size:22px;font-weight:900;color:var(--sun)}
 .tabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0 10px;padding-bottom:4px}
@@ -722,7 +727,7 @@ const BY = Object.fromEntries(PAISES.map(p => [p.code,p]));
 /* ======================= GUARDADO ======================= */
 const SKEY = 'rescate-geo-turbo15-v1';
 const DEF = {passport:{}, total:0, best:0, turbos:0, perfect:0, bossPerfect:0, medals:[], muted:false, showName:true, boss:false, cont:'ALL', days:0, lastDay:'',
- coins:null, avatar:{skin:0, suit:'t0', hat:'h0', ship:'s0', pet:'p0', flag:'CO'}, owned:[], bosses:{}, daily:{}, dStreak:0, dLast:'', dWins:0, langOK:0, curOK:0, maestro:false, maeOK:0, gems:0, chests:0, wonders:{}, colombia:{}, records:{}, modeBest:{}};
+ coins:null, avatar:{skin:0, suit:'t0', hat:'h0', ship:'s0', pet:'p0', flag:'CO', hair:'corto', hairC:0, glasses:'g0'}, owned:[], bosses:{}, daily:{}, dStreak:0, dLast:'', dWins:0, langOK:0, curOK:0, maestro:false, maeOK:0, gems:0, chests:0, wonders:{}, colombia:{}, records:{}, modeBest:{}};
 let save = (() => { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch(e) { return {...DEF}; } })();
 if (save.coins == null) save.coins = save.total; // quien ya jugaba recibe sus puntos como monedas
 save.avatar = Object.assign({}, DEF.avatar, save.avatar);
@@ -807,6 +812,10 @@ const SHOP = {
   {id:'t0',n:'Clásico',c:'#e2a43b',p:0},{id:'t1',n:'Azul océano',c:'#2b7fff',p:200},{id:'t2',n:'Verde selva',c:'#22a35a',p:400},
   {id:'t3',n:'Rojo volcán',c:'#e8463b',p:700},{id:'t4',n:'Morado galaxia',c:'#7d4ce0',p:1000},{id:'t5',n:'Dorado campeón',c:'#ffcc29',p:2500},{id:'t6',n:'Arcoíris',c:'rainbow',p:5000},
   {id:'x1',n:'Hielo polar',c:'hielo',p:-1,r:'raro'},{id:'x2',n:'Lava ardiente',c:'lava',p:-1,r:'raro'},{id:'x3',n:'Galaxia brillante',c:'galaxia',p:-1,r:'épico'},{id:'x4',n:'Oro real',c:'oro',p:-1,r:'legendario'}]},
+ glasses:{name:'Gafas', items:[
+  {id:'g0',n:'Sin gafas',e:'',p:0},{id:'g1',n:'Redondas',e:'👓',p:0},{id:'g2',n:'Cuadradas',e:'👓',p:150},{id:'g3',n:'De sol',e:'🕶️',p:300},
+  {id:'g4',n:'Aviador dorado',e:'🕶️',p:800},{id:'g6',n:'Corazones',e:'💕',p:1200},{id:'g5',n:'Visor futurista',e:'🥽',p:1500},
+  {id:'x17',n:'Gafas de diamante',e:'💎',p:-1,r:'épico'}]},
  hat:{name:'Gorros', items:[
   {id:'h0',n:'Sin gorro',e:'',p:0},{id:'h1',n:'Gorra',e:'🧢',p:150},{id:'h2',n:'Casco de rescate',e:'⛑️',p:500},{id:'h3',n:'Sombrero de copa',e:'🎩',p:800},
   {id:'h4',n:'Birrete de sabio',e:'🎓',p:1200},{id:'h5',n:'Corona',e:'👑',p:3000},
@@ -842,6 +851,8 @@ function avatarSVG(a = save.avatar){
   <circle cx="43" cy="57" r="4.5" fill="#ff7a7a" opacity=".45"/><circle cx="77" cy="57" r="4.5" fill="#ff7a7a" opacity=".45"/>
   <path d="M50 59 q10 9 20 0" stroke="#13204d" stroke-width="3" fill="none" stroke-linecap="round"/>
   ${suit.c==='galaxia' ? '<circle cx="36" cy="104" r="1.8" fill="#fff"/><circle cx="80" cy="114" r="1.5" fill="#fff"/><circle cx="86" cy="92" r="1.2" fill="#fff"/><circle cx="40" cy="124" r="1.2" fill="#fff"/>' : ''}
+  ${a.hair==='rapado' ? '' : `<path d="M32 46 q2-28 28-28 q26 0 28 28 q-8-12-28-14 q-20 2-28 14z" fill="${(HAIR_COLORS[a.hairC||0]||HAIR_COLORS[0])[0]}" stroke="#13204d" stroke-width="2.5"/>`}
+  ${a.glasses && a.glasses!=='g0' ? `<g fill="${['g3','g4'].includes(a.glasses)?'#10121f':'none'}" stroke="${a.glasses==='g4'?'#d4a000':a.glasses==='g6'?'#ff4f9a':a.glasses==='x17'?'#4fd1ff':'#13204d'}" stroke-width="2.5"><circle cx="50" cy="48" r="8"/><circle cx="70" cy="48" r="8"/><path d="M58 48h4"/></g>` : ''}
   ${hat.e ? `<text x="60" y="30" font-size="40" text-anchor="middle">${hat.e}</text>` : ''}
   ${pet.e ? `<text x="104" y="138" font-size="32" text-anchor="middle">${pet.e}</text>` : ''}
  </svg>`;
@@ -852,16 +863,229 @@ function avFlag(code='CO'){
  if (code==='CO' || !FLAGS_OK) return `<g transform="translate(47 82)"><rect width="26" height="18" rx="3" fill="#003893"/><rect width="26" height="9" rx="3" fill="#fcd116"/><rect y="9" width="26" height="4.5" fill="#003893"/><rect y="13.5" width="26" height="4.5" rx="2" fill="#ce1126"/><rect y="7" width="26" height="2" fill="#fcd116"/><rect width="26" height="18" rx="3" fill="none" stroke="#13204d" stroke-width="1.5"/></g>`;
  return `<text x="60" y="99" font-size="20" text-anchor="middle">${flagEmoji(code)}</text>`;
 }
+/* ======================= EXPLORADOR 3D (Three.js) ======================= */
+// Si Three.js no carga (sin internet en el archivo suelto) o el celular no tiene WebGL, se usa el dibujo 2D.
+const HAIR_STYLES = [['corto','Corto'],['puntas','Puntas'],['rizado','Rizado'],['largo','Largo'],['coleta','Coleta'],['mohicano','Mohicano'],['rapado','Rapado']];
+const HAIR_COLORS = [['#1d1410','Negro'],['#5a3519','Castaño'],['#a8692c','Castaño claro'],['#e8c15a','Rubio'],['#c4471c','Pelirrojo'],['#3a6df0','Azul'],['#22b573','Verde'],['#ff5fa8','Rosado'],['#8a4fff','Morado']];
+const AV3D = (() => {
+ const T = window.THREE;
+ if (!T) return null;
+ let renderer;
+ try {
+  renderer = new T.WebGLRenderer({antialias:true, alpha:true});
+  if (!renderer.getContext()) return null;
+ } catch(e) { return null; }
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+ renderer.outputColorSpace = T.SRGBColorSpace;
+ const canvas = renderer.domElement;
+ canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab';
+ const scene = new T.Scene();
+ const camera = new T.PerspectiveCamera(28, 1, 0.1, 50);
+ camera.position.set(0, 1.35, 7.4); camera.lookAt(0, 1.15, 0);
+ scene.add(new T.HemisphereLight(0xffffff, 0x5a6fd0, 1.25));
+ const key = new T.DirectionalLight(0xffffff, 1.9); key.position.set(2.5, 4, 4); scene.add(key);
+ const rim = new T.DirectionalLight(0x9fdcff, 1.1); rim.position.set(-3, 2.5, -3); scene.add(rim);
+
+ const geo = {};
+ const G = (k, f) => geo[k] || (geo[k] = f());
+ const mat = (c, o={}) => new T.MeshStandardMaterial(Object.assign({color:c, roughness:.55, metalness:0}, o));
+ const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+ const emojiTex = (e) => tex(128,128,(x)=>{ x.font='100px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(e,64,72); });
+ const mesh = (g, m, p=[0,0,0], s=null, r=null) => { const o = new T.Mesh(g, m); o.position.set(...p); if (s) o.scale.set(...s); if (r) o.rotation.set(...r); return o; };
+
+ function suitMaterial(c){
+  const grad = (stops, vertical=true) => tex(64,256,(x,w,h)=>{ const g = vertical ? x.createLinearGradient(0,0,0,h) : x.createLinearGradient(0,0,w,0); stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1), s)); x.fillStyle=g; x.fillRect(0,0,w,h); });
+  if (c==='rainbow') return mat(0xffffff, {map:tex(64,256,(x,w,h)=>{ const cs=['#ff5a5f','#ff9f1c','#ffcc29','#19c37d','#4fd1ff','#7d4ce0']; const n=cs.length*2; for(let i=0;i<n;i++){ x.fillStyle=cs[i%cs.length]; x.fillRect(0,i*h/n,w,h/n+1); } }), roughness:.4});
+  if (c==='hielo') return mat(0xffffff, {map:grad(['#e8fbff','#8fe3ff','#3aa7e0']), roughness:.2, metalness:.1});
+  if (c==='lava') return mat(0xffffff, {map:grad(['#ffd23f','#ff6a2b','#b3150b']), emissive:0x551000, emissiveIntensity:.4});
+  if (c==='oro') return mat(0xffffff, {map:grad(['#fff3b0','#ffcc29','#d49a00','#fff3b0']), roughness:.25, metalness:.65});
+  if (c==='galaxia') return mat(0xffffff, {map:tex(256,256,(x,w,h)=>{ const g=x.createRadialGradient(w/2,h/2,10,w/2,h/2,w*.7); g.addColorStop(0,'#c77dff'); g.addColorStop(.6,'#3b1a8f'); g.addColorStop(1,'#0e0640'); x.fillStyle=g; x.fillRect(0,0,w,h); for(let i=0;i<70;i++){ x.fillStyle=`rgba(255,255,255,${.4+Math.random()*.6})`; x.beginPath(); x.arc(Math.random()*w,Math.random()*h,Math.random()*2+.5,0,7); x.fill(); } }), roughness:.35});
+  return mat(c);
+ }
+ function flagTexture(code){
+  return tex(160,120,(x,w,h)=>{
+   x.fillStyle='#ffffff'; x.beginPath(); x.roundRect ? x.roundRect(0,0,w,h,16) : x.rect(0,0,w,h); x.fill();
+   if (code==='CO' || !FLAGS_OK){
+    if (code==='CO'){ x.fillStyle='#fcd116'; x.fillRect(10,10,w-20,(h-20)/2); x.fillStyle='#003893'; x.fillRect(10,10+(h-20)/2,w-20,(h-20)/4); x.fillStyle='#ce1126'; x.fillRect(10,10+(h-20)*3/4,w-20,(h-20)/4); }
+    else { x.fillStyle='#1530a0'; x.font='bold 54px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(code,w/2,h/2); }
+   } else { x.font='104px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(flagEmoji(code), w/2, h/2+8); }
+  });
+ }
+
+ function hair(style, color){
+  const g = new T.Group(), m = mat(color, {roughness:.7});
+  const cap = (k=.55, rx=-.28) => mesh(G('cap'+k, () => new T.SphereGeometry(.66, 40, 20, 0, Math.PI*2, 0, Math.PI*k)), m, [0,1.78,-.02], null, [rx,0,0]);
+  if (style==='rapado'){ g.add(mesh(G('cap.42', () => new T.SphereGeometry(.635, 40, 20, 0, Math.PI*2, 0, Math.PI*.42)), m, [0,1.78,-.03], null, [-.32,0,0])); return g; }
+  g.add(cap());
+  // flequillo
+  const fr = G('fringe', () => new T.SphereGeometry(.17, 16, 12));
+  if (style!=='mohicano') [-.32,-.11,.11,.32].forEach((x,i) => g.add(mesh(fr, m, [x, 2.14-Math.abs(x)*.25, .42-Math.abs(x)*.12], [1,.7,.8], [0,0,(i-1.5)*.15])));
+  if (style==='puntas'){
+   const cone = G('spike', () => new T.ConeGeometry(.13, .42, 12));
+   for (let i=0;i<9;i++){ const a = i/9*Math.PI*2; const o = mesh(cone, m, [Math.cos(a)*.38, 2.32, Math.sin(a)*.32-.05]); o.rotation.set(Math.sin(a)*.7, 0, -Math.cos(a)*.7); g.add(o); }
+   g.add(mesh(cone, m, [0,2.45,-.05]));
+  }
+  if (style==='rizado'){
+   const b = G('curl', () => new T.SphereGeometry(.2, 14, 10));
+   for (let i=0;i<70;i++){ const y = 1 - (i+.5)/70*1.4, r = Math.sqrt(1-y*y), a = i*2.4; const p = [Math.cos(a)*r*.68, 1.78+y*.68, Math.sin(a)*r*.68]; if (y < -.05 && p[2] > -.1) continue; if (p[2] > .38 && y < .55) continue; g.add(mesh(b, m, p)); }
+  }
+  if (style==='largo'){
+   g.add(mesh(G('long', () => new T.CapsuleGeometry(.5, .7, 8, 20)), m, [0,1.45,-.28], [1.15,1,.55]));
+   const lock = G('lock', () => new T.CapsuleGeometry(.12, .55, 6, 12));
+   g.add(mesh(lock, m, [-.58,1.5,.12])); g.add(mesh(lock, m, [.58,1.5,.12]));
+  }
+  if (style==='coleta'){
+   g.add(mesh(G('bun', () => new T.SphereGeometry(.2, 16, 12)), m, [0,2.0,-.66]));
+   g.add(mesh(G('tail', () => new T.CapsuleGeometry(.14, .55, 6, 12)), m, [0,1.62,-.78], null, [.35,0,0]));
+  }
+  if (style==='mohicano'){
+   g.children[0].scale.set(.96,.85,.96);
+   const fin = G('fin', () => new T.ConeGeometry(.12, .38, 10));
+   for (let i=0;i<6;i++){ const a = -0.3 + i*.38; g.add(mesh(fin, m, [0, 1.78+Math.cos(a)*.72, Math.sin(a)*.72], null, [a,0,0])); }
+  }
+  return g;
+ }
+
+ function glasses(id){
+  const g = new T.Group(); if (!id || id==='g0') return g;
+  const black = mat(0x1b1f3b, {roughness:.3}), gold = mat(0xd4a000, {roughness:.25, metalness:.8});
+  const lensDark = new T.MeshStandardMaterial({color:0x10121f, roughness:.1, metalness:.3, transparent:true, opacity:.82});
+  const y = 1.8, z = .6, xs = [-.23,.23];
+  const ring = (r, tube, seg, m, rotZ=0) => mesh(new T.TorusGeometry(r, tube, 10, seg), m, [0,0,0], null, [0,0,rotZ]);
+  const frame = m => { g.add(mesh(new T.CylinderGeometry(.018,.018,.16,8), m, [0,y+.02,z+.02], null, [0,0,Math.PI/2])); [-1,1].forEach(s => g.add(mesh(new T.BoxGeometry(.03,.03,.5), m, [s*.47,y+.02,z-.24], null, [0,s*.12,0]))); };
+  if (id==='g1' || id==='g3' || id==='x17'){
+   const m = id==='x17' ? mat(0x7fe7ff, {roughness:.1, metalness:.6, emissive:0x1aa0c0, emissiveIntensity:.5}) : black;
+   xs.forEach(x => { const r = ring(.15,.026,32,m); r.position.set(x,y,z); g.add(r); if (id!=='g1'){ const l = mesh(new T.CircleGeometry(.145,32), id==='x17' ? new T.MeshStandardMaterial({color:0xbff6ff, transparent:true, opacity:.5, metalness:.5, roughness:.05}) : lensDark, [x,y,z-.005]); g.add(l); } });
+   frame(m);
+  }
+  if (id==='g2'){ xs.forEach(x => { const r = ring(.19,.028,4,black,Math.PI/4); r.position.set(x,y,z); r.scale.set(1,.78,1); g.add(r); }); frame(black); }
+  if (id==='g4'){ xs.forEach(x => { const r = ring(.16,.018,32,gold); r.position.set(x,y-.02,z); r.scale.set(1,.85,1); g.add(r); const l = mesh(new T.CircleGeometry(.155,32), new T.MeshStandardMaterial({color:0x2a6f7a, transparent:true, opacity:.75, metalness:.4, roughness:.1}), [x,y-.02,z-.005], [1,.85,1]); g.add(l); }); frame(gold); }
+  if (id==='g5'){
+   g.add(mesh(new T.CylinderGeometry(.66,.66,.24,40,1,true,-1.0,2.0), new T.MeshStandardMaterial({color:0x4fd1ff, emissive:0x2aa8ff, emissiveIntensity:.6, transparent:true, opacity:.75, side:T.DoubleSide, metalness:.3, roughness:.1}), [0,y,0.02], null, [0,Math.PI,0]));
+  }
+  if (id==='g6'){
+   const sh = new T.Shape(); sh.moveTo(0,-.12); sh.bezierCurveTo(-.2,0,-.18,.16,-.08,.16); sh.bezierCurveTo(-.03,.16,0,.12,0,.08); sh.bezierCurveTo(0,.12,.03,.16,.08,.16); sh.bezierCurveTo(.18,.16,.2,0,0,-.12);
+   const hm = new T.MeshStandardMaterial({color:0xff4f9a, transparent:true, opacity:.85, roughness:.2});
+   xs.forEach(x => g.add(mesh(new T.ExtrudeGeometry(sh, {depth:.03, bevelEnabled:false}), hm, [x,y-.02,z-.01], [1.3,1.3,1])));
+   frame(mat(0xff4f9a));
+  }
+  return g;
+ }
+
+ function hat(h){
+  const g = new T.Group();
+  const top = 2.32;
+  if (h==='h1'){ const m = mat(0x2b7fff); g.add(mesh(new T.SphereGeometry(.68,32,16,0,Math.PI*2,0,Math.PI*.5), m, [0,1.9,0], [1,.75,1], [-.12,0,0])); g.add(mesh(new T.CylinderGeometry(.42,.42,.05,32,1,false,0,Math.PI), m, [0,1.98,.45], [1,1,1.3], [0,Math.PI/2+Math.PI/2,0])); g.add(mesh(new T.SphereGeometry(.07,10,8), mat(0xffffff), [0,2.42,-.05])); }
+  if (h==='h2'){ const m = mat(0xe8463b, {roughness:.3}); g.add(mesh(new T.SphereGeometry(.72,32,16,0,Math.PI*2,0,Math.PI*.5), m, [0,1.86,0], [1,.82,1], [-.1,0,0])); g.add(mesh(new T.TorusGeometry(.72,.05,8,40), m, [0,1.86,0], null, [Math.PI/2-.1,0,0])); const w = mat(0xffffff); g.add(mesh(new T.BoxGeometry(.3,.09,.04), w, [0,2.25,.5], null, [-.75,0,0])); g.add(mesh(new T.BoxGeometry(.09,.3,.04), w, [0,2.25,.5], null, [-.75,0,0])); }
+  if (h==='h3'){ const m = mat(0x1b1f3b, {roughness:.4}); g.add(mesh(new T.CylinderGeometry(.42,.44,.7,32), m, [0,top+.3,0], null, [-.08,0,0])); g.add(mesh(new T.CylinderGeometry(.72,.72,.05,40), m, [0,top-.04,0], null, [-.08,0,0])); g.add(mesh(new T.CylinderGeometry(.445,.445,.12,32), mat(0xe8463b), [0,top+.06,0], null, [-.08,0,0])); }
+  if (h==='h4'){ const m = mat(0x1b1f3b); g.add(mesh(new T.CylinderGeometry(.5,.52,.3,32), m, [0,top-.02,0])); g.add(mesh(new T.BoxGeometry(1.1,.05,1.1), m, [0,top+.15,0], null, [0,Math.PI/4,0])); g.add(mesh(new T.CylinderGeometry(.015,.015,.45,6), mat(0xffcc29), [.5,top-.05,.1])); g.add(mesh(new T.SphereGeometry(.06,10,8), mat(0xffcc29), [.5,top-.3,.1])); }
+  if (h==='h5'){ const gold = mat(0xffcc29, {roughness:.2, metalness:.8}); g.add(mesh(new T.CylinderGeometry(.42,.42,.22,32,1,true), new T.MeshStandardMaterial({color:0xffcc29, roughness:.2, metalness:.8, side:T.DoubleSide}), [0,top+.02,0])); for (let i=0;i<8;i++){ const a=i/8*Math.PI*2; g.add(mesh(new T.ConeGeometry(.08,.22,8), gold, [Math.cos(a)*.42, top+.22, Math.sin(a)*.42])); g.add(mesh(new T.SphereGeometry(.045,10,8), mat(i%2?0xe8463b:0x2b7fff, {roughness:.1}), [Math.cos(a)*.43, top+.02, Math.sin(a)*.43])); } }
+  const em = {x5:'🌟', x6:'🔥', x7:'💎'}[h];
+  if (em){ const s = new T.Sprite(new T.SpriteMaterial({map:emojiTex(em), transparent:true})); s.position.set(0, top+.35, 0); s.scale.set(.9,.9,.9); g.add(s); }
+  return g;
+ }
+
+ let root = null, eyes = [], body = null, head = null, pet = null, sig = '', pop = 1;
+ function build(a){
+  if (root){ scene.remove(root); const keep = new Set(Object.values(geo)); root.traverse(o => { if (o.material?.map) o.material.map.dispose(); o.material?.dispose?.(); if (o.geometry && !keep.has(o.geometry)) o.geometry.dispose(); }); }
+  root = new T.Group(); scene.add(root);
+  const skin = mat(SKINS[a.skin] || SKINS[0], {roughness:.6});
+  const suit = suitMaterial(item('suit', a.suit).c);
+  const dark = mat(0x3a2414, {roughness:.8}), boot = mat(0x5a3519, {roughness:.7});
+  // sombra
+  root.add(mesh(new T.CircleGeometry(.75, 32), new T.MeshBasicMaterial({map:tex(128,128,(x)=>{ const g=x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,'rgba(0,0,30,.45)'); g.addColorStop(1,'rgba(0,0,30,0)'); x.fillStyle=g; x.fillRect(0,0,128,128); }), transparent:true, depthWrite:false}), [0,.01,0], null, [-Math.PI/2,0,0]));
+  body = new T.Group(); root.add(body);
+  // piernas y botas
+  [-1,1].forEach(s => { body.add(mesh(new T.CapsuleGeometry(.15,.28,6,14), suit, [s*.18,.42,0])); body.add(mesh(new T.SphereGeometry(.2,20,14), boot, [s*.18,.14,.06], [1,.7,1.25])); });
+  // cuerpo
+  body.add(mesh(new T.CapsuleGeometry(.42,.38,10,28), suit, [0,.95,0], [1,1,.86]));
+  body.add(mesh(new T.TorusGeometry(.41,.045,10,40), dark, [0,.7,0], [1,.86,1], [Math.PI/2,0,0]));
+  body.add(mesh(new T.BoxGeometry(.14,.1,.05), mat(0xffcc29, {metalness:.7, roughness:.3}), [0,.7,.37]));
+  // bandera en el pecho
+  body.add(mesh(new T.PlaneGeometry(.34,.255), new T.MeshStandardMaterial({map:flagTexture(a.flag || 'CO'), roughness:.6}), [0,1.04,.372], null, [-.06,0,0]));
+  // mochila
+  body.add(mesh(new T.BoxGeometry(.62,.66,.3), mat(0x8a5a2b, {roughness:.8}), [0,1.0,-.42]));
+  body.add(mesh(new T.CapsuleGeometry(.1,.4,4,10), mat(0x6b4420), [0,1.38,-.42], null, [0,0,Math.PI/2]));
+  // brazos
+  [-1,1].forEach(s => { const arm = new T.Group(); arm.position.set(s*.47,1.2,0); arm.rotation.z = s*.32; arm.add(mesh(new T.CapsuleGeometry(.12,.38,6,12), suit, [0,-.25,0])); arm.add(mesh(new T.SphereGeometry(.13,16,12), skin, [0,-.52,0])); arm.userData.s = s; body.add(arm); });
+  // cabeza
+  head = new T.Group(); head.position.set(0,0,0); root.add(head);
+  head.add(mesh(new T.SphereGeometry(.62,40,28), skin, [0,1.78,0], [1,.96,.95]));
+  [-1,1].forEach(s => head.add(mesh(new T.SphereGeometry(.13,16,12), skin, [s*.6,1.76,0], [.7,1,1])));
+  eyes = [];
+  [-1,1].forEach(s => { const e = new T.Group(); e.position.set(s*.22,1.8,.53); e.add(mesh(new T.SphereGeometry(.1,20,16), mat(0x1b1f3b, {roughness:.2}), [0,0,0], [1,1.18,.6])); e.add(mesh(new T.SphereGeometry(.033,10,8), mat(0xffffff, {emissive:0xffffff, emissiveIntensity:.6}), [.03,.05,.06])); head.add(e); eyes.push(e); });
+  const hc = HAIR_COLORS[a.hairC||0]?.[0] || '#1d1410';
+  [-1,1].forEach(s => head.add(mesh(new T.CapsuleGeometry(.025,.12,4,8), mat(hc), [s*.22,1.98,.55], null, [0,0,Math.PI/2 + s*.15])));
+  head.add(mesh(new T.SphereGeometry(.05,12,10), mat(new T.Color(SKINS[a.skin] || SKINS[0]).multiplyScalar(.9)), [0,1.68,.6]));
+  head.add(mesh(new T.TorusGeometry(.11,.022,8,20,Math.PI), mat(0x7a2b2b), [0,1.6,.56], null, [0,0,Math.PI]));
+  const cheek = new T.MeshStandardMaterial({color:0xff7a7a, transparent:true, opacity:.45, roughness:.9});
+  [-1,1].forEach(s => head.add(mesh(new T.SphereGeometry(.09,14,10), cheek, [s*.36,1.64,.47], [1,.6,.4])));
+  head.add(hair(a.hair || 'corto', hc));
+  head.add(glasses(a.glasses));
+  head.add(hat(a.hat));
+  // mascota
+  const pe = item('pet', a.pet).e;
+  pet = null;
+  if (pe){ pet = new T.Sprite(new T.SpriteMaterial({map:emojiTex(pe), transparent:true})); pet.scale.set(.75,.75,.75); pet.position.set(.95,.4,.35); root.add(pet); }
+  pop = .6;
+ }
+
+ let host = null, raf = 0, rot = .35, vel = 0, dragX = null, blinkAt = 0, wave = 0;
+ function size(){ const w = host.clientWidth || 200, h = host.clientHeight || 240; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+ function loop(now){
+  if (!host || !host.isConnected || host.offsetParent === null){ raf = 0; return; }
+  const t = now/1000;
+  if (dragX === null){ vel *= .92; rot += vel; rot += (Math.sin(t*.5)*.35 - rot) * .01; }
+  pop += (1 - pop) * .12;
+  root.rotation.y = rot; root.scale.setScalar(pop);
+  body.scale.y = 1 + Math.sin(t*2.2)*.012;
+  head.rotation.z = Math.sin(t*1.1)*.04; head.position.y = Math.sin(t*2.2)*.01;
+  if (now > blinkAt){ blinkAt = now + 2500 + Math.random()*3000; }
+  const bl = Math.max(0, 1 - Math.abs(blinkAt - now - 2400)/80);
+  eyes.forEach(e => e.scale.y = 1 - bl*.9);
+  if (wave > 0){ wave -= .02; body.children.filter(c=>c.userData.s===1).forEach(a => a.rotation.z = .32 + Math.sin(wave*20)*.6 + .9*Math.min(1,wave*3)); }
+  if (pet) pet.position.y = .45 + Math.abs(Math.sin(t*3))*.12;
+  renderer.render(scene, camera);
+  raf = requestAnimationFrame(loop);
+ }
+ canvas.addEventListener('pointerdown', e => { dragX = e.clientX; vel = 0; canvas.setPointerCapture?.(e.pointerId); canvas.style.cursor='grabbing'; });
+ canvas.addEventListener('pointermove', e => { if (dragX === null) return; const d = (e.clientX - dragX) * .012; rot += d; vel = d; dragX = e.clientX; });
+ const up = e => { if (dragX !== null && Math.abs(vel) < .002){ wave = 1; } dragX = null; canvas.style.cursor='grab'; };
+ canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+ return {
+  mount(el, a){
+   const s = JSON.stringify(a);
+   if (s !== sig){ sig = s; build(a); }
+   if (canvas.parentNode !== el){ el.innerHTML = ''; el.appendChild(canvas); }
+   host = el; size();
+   if (!raf) raf = requestAnimationFrame(loop);
+  },
+  wave(){ wave = 1; }
+ };
+})();
+addEventListener('resize', () => { if (AV3D && document.querySelector('.av3d canvas')) AV3D.mount(document.querySelector('.av3d canvas').parentNode, save.avatar); });
+
+// Dibuja el explorador: en 3D si se puede, si no el dibujo 2D de siempre
+function drawAvatar(el){ if (AV3D){ el.classList.add('av3d'); AV3D.mount(el, save.avatar); } else el.innerHTML = avatarSVG(); }
+const TABS = [['suit','Trajes'],['hair','Cabello'],['glasses','Gafas'],['hat','Gorros'],['ship','Naves'],['pet','Compañeros'],['flag','Mi país']];
 const flagChoices = () => ['CO', ...PAISES.filter(p => p.code!=='CO').sort((a,b)=>a.pais.localeCompare(b.pais,'es')).map(p=>p.code)];
 function renderAvatar(){
  $('wallet').textContent = `🪙 ${fmt(save.coins)}`;
  $('walletG').textContent = `💎 ${save.gems}`;
  $('chestBtn').textContent = `🎁 Abrir cofre · 💎 ${CHEST}`;
  $('chestBtn').disabled = save.gems < CHEST;
- $('avStage').innerHTML = `${avatarSVG()}<div><div class="bigship">${item('ship',save.avatar.ship).e}</div>
+ $('avStage').innerHTML = `<div id="avBox"></div><div><div class="bigship">${item('ship',save.avatar.ship).e}</div>
   <b style="font-size:20px">¡Tu explorador está listo para la misión!</b>
-  <div class="chips" style="margin-top:10px">${SKINS.map((c,i)=>`<button class="chip${save.avatar.skin===i?' on':''}" data-skin="${i}" aria-label="Tono de piel ${i+1}"><span style="display:block;width:26px;height:26px;border-radius:50%;background:${c};border:2px solid #fff"></span></button>`).join('')}</div></div>`;
- $('avTabs').innerHTML = [...Object.entries(SHOP).map(([k,v]) => [k,v.name]), ['flag','Mi país']].map(([k,n]) => `<button class="tab${avTab===k?' on':''}" data-tab="${k}">${n}</button>`).join('');
+  <div class="chips" style="margin-top:10px">${SKINS.map((c,i)=>`<button class="chip${save.avatar.skin===i?' on':''}" data-skin="${i}" aria-label="Tono de piel ${i+1}"><span style="display:block;width:26px;height:26px;border-radius:50%;background:${c};border:2px solid #fff"></span></button>`).join('')}</div>
+  ${AV3D ? '<small style="display:block;margin-top:8px;color:#d7defc">👆 Arrástralo para girarlo · tócalo para que salude</small>' : ''}</div>`;
+ drawAvatar($('avBox'));
+ $('avTabs').innerHTML = TABS.map(([k,n]) => `<button class="tab${avTab===k?' on':''}" data-tab="${k}">${n}</button>`).join('');
+ if (avTab==='hair'){
+  $('avItems').innerHTML = `<p class="avsub">Color</p><div class="chips hairc">${HAIR_COLORS.map(([c,n],i)=>`<button class="chip${(save.avatar.hairC||0)===i?' on':''}" data-hairc="${i}" aria-label="${n}"><span style="display:block;width:30px;height:30px;border-radius:50%;background:${c};border:2px solid #fff"></span><small>${n}</small></button>`).join('')}</div><p class="avsub">Peinado</p>`
+   + HAIR_STYLES.map(([id,n]) => { const on = (save.avatar.hair||'corto')===id;
+    return `<button class="item${on?' on':''}" data-hair="${id}"><span class="ic">${hairIcon(id)}</span><b>${n}</b><small>${on?'✓ Puesto':'Gratis · Usar'}</small></button>`; }).join('');
+  return;
+ }
  if (avTab==='flag'){
   $('avItems').innerHTML = flagChoices().map(c => { const p = BY[c], on = (save.avatar.flag||'CO')===c;
    return `<button class="item${on?' on':''}" data-flag="${c}"><span class="ic">${flagHTML(p)}</span><b>${p.pais}</b><small>${on?'✓ Puesta':'Usar'}</small></button>`; }).join('')
@@ -876,6 +1100,7 @@ function renderAvatar(){
   return `<button class="item${on?' on':''}${!own && (it.p<0 || save.coins<it.p)?' cant':''}" data-item="${it.id}"><span class="ic">${ic}</span><b>${it.n}</b>${it.r?`<span class="rar ${it.r}">${it.r}</span>`:''}<small>${lbl}</small></button>`;
  }).join('');
 }
+function hairIcon(id){ return {corto:'💇',puntas:'⚡',rizado:'🌀',largo:'👱',coleta:'🎀',mohicano:'🦔',rapado:'👨‍🦲'}[id] || '💇'; }
 function useItem(id){
  const it = item(avTab,id), own = it.p===0 || save.owned.includes(id);
  if (!own){
@@ -940,7 +1165,7 @@ function renderHome(){
  const db = $('dailyBtn'); db.classList.toggle('done', d);
  db.innerHTML = d ? `<span class="q">${flagHTML(BY[dailyCode()])}</span><span><b>Reto del día completado</b><small>Racha de detective: ${save.dStreak} ${save.dStreak===1?'día':'días'}. Vuelve mañana por otro país misterioso.</small></span>`
                   : `<span class="q">❓</span><span><b>País misterioso del día</b><small>Descubre qué país es con pistas. ¡Menos pistas, más premio!${save.dStreak?` Racha: ${save.dStreak} 🔥`:''}</small></span>`;
- $('heroAv').innerHTML = avatarSVG();
+ drawAvatar($('heroAv'));
  $('heroShip').textContent = item('ship',save.avatar.ship).e;
  const pickF = shuffle(PAISES).slice(0,8);
  $('ring').innerHTML = pickF.map((p,i) => { const a = i/8*Math.PI*2; return `<span style="left:${50+50*Math.cos(a)}%;top:${50+50*Math.sin(a)}%">${flagHTML(p)}</span>`; }).join('');
@@ -1509,6 +1734,8 @@ $('avTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) r
 $('avItems').onclick = e => {
  const f = e.target.closest('[data-flag]');
  if (f){ save.avatar.flag = f.dataset.flag; store(); sfx.click(); renderAvatar(); burst($('avStage'), 12); return; }
+ const h = e.target.closest('[data-hair]'), hc = e.target.closest('[data-hairc]');
+ if (h || hc){ if (h) save.avatar.hair = h.dataset.hair; else save.avatar.hairC = +hc.dataset.hairc; store(); sfx.click(); renderAvatar(); AV3D?.wave(); return; }
  const b = e.target.closest('[data-item]'); if (b) useItem(b.dataset.item);
 };
 $('avStage').onclick = e => { const b = e.target.closest('[data-skin]'); if (!b) return; save.avatar.skin = +b.dataset.skin; store(); sfx.click(); renderAvatar(); };
