@@ -852,7 +852,7 @@ function avFlag(code='CO'){
  if (code==='CO' || !FLAGS_OK) return `<g transform="translate(47 82)"><rect width="26" height="18" rx="3" fill="#003893"/><rect width="26" height="9" rx="3" fill="#fcd116"/><rect y="9" width="26" height="4.5" fill="#003893"/><rect y="13.5" width="26" height="4.5" rx="2" fill="#ce1126"/><rect y="7" width="26" height="2" fill="#fcd116"/><rect width="26" height="18" rx="3" fill="none" stroke="#13204d" stroke-width="1.5"/></g>`;
  return `<text x="60" y="99" font-size="20" text-anchor="middle">${flagEmoji(code)}</text>`;
 }
-const flagChoices = () => ['CO', ...PAISES.filter(p => save.passport[p.code] && p.code!=='CO').sort((a,b)=>a.pais.localeCompare(b.pais,'es')).map(p=>p.code)];
+const flagChoices = () => ['CO', ...PAISES.filter(p => p.code!=='CO').sort((a,b)=>a.pais.localeCompare(b.pais,'es')).map(p=>p.code)];
 function renderAvatar(){
  $('wallet').textContent = `🪙 ${fmt(save.coins)}`;
  $('walletG').textContent = `💎 ${save.gems}`;
@@ -861,11 +861,11 @@ function renderAvatar(){
  $('avStage').innerHTML = `${avatarSVG()}<div><div class="bigship">${item('ship',save.avatar.ship).e}</div>
   <b style="font-size:20px">¡Tu explorador está listo para la misión!</b>
   <div class="chips" style="margin-top:10px">${SKINS.map((c,i)=>`<button class="chip${save.avatar.skin===i?' on':''}" data-skin="${i}" aria-label="Tono de piel ${i+1}"><span style="display:block;width:26px;height:26px;border-radius:50%;background:${c};border:2px solid #fff"></span></button>`).join('')}</div></div>`;
- $('avTabs').innerHTML = [...Object.entries(SHOP).map(([k,v]) => [k,v.name]), ['flag','Bandera']].map(([k,n]) => `<button class="tab${avTab===k?' on':''}" data-tab="${k}">${n}</button>`).join('');
+ $('avTabs').innerHTML = [...Object.entries(SHOP).map(([k,v]) => [k,v.name]), ['flag','Mi país']].map(([k,n]) => `<button class="tab${avTab===k?' on':''}" data-tab="${k}">${n}</button>`).join('');
  if (avTab==='flag'){
   $('avItems').innerHTML = flagChoices().map(c => { const p = BY[c], on = (save.avatar.flag||'CO')===c;
    return `<button class="item${on?' on':''}" data-flag="${c}"><span class="ic">${flagHTML(p)}</span><b>${p.pais}</b><small>${on?'✓ Puesta':'Usar'}</small></button>`; }).join('')
-   + `<p style="grid-column:1/-1;color:#cdd6ff;font-size:15px;margin:4px 0 0">Puedes llevar la bandera de cualquier país que hayas rescatado.</p>`;
+   + `<p style="grid-column:1/-1;color:#cdd6ff;font-size:15px;margin:4px 0 0">Elige tu nacionalidad: su bandera aparecerá en el pecho de tu explorador.</p>`;
   return;
  }
  $('avItems').innerHTML = SHOP[avTab].items.map(it => {
