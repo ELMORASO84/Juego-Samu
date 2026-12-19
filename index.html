@@ -851,7 +851,7 @@ function avatarSVG(a = save.avatar){
   <circle cx="43" cy="57" r="4.5" fill="#ff7a7a" opacity=".45"/><circle cx="77" cy="57" r="4.5" fill="#ff7a7a" opacity=".45"/>
   <path d="M50 59 q10 9 20 0" stroke="#13204d" stroke-width="3" fill="none" stroke-linecap="round"/>
   ${suit.c==='galaxia' ? '<circle cx="36" cy="104" r="1.8" fill="#fff"/><circle cx="80" cy="114" r="1.5" fill="#fff"/><circle cx="86" cy="92" r="1.2" fill="#fff"/><circle cx="40" cy="124" r="1.2" fill="#fff"/>' : ''}
-  ${a.hair==='rapado' ? '' : `<path d="M32 46 q2-28 28-28 q26 0 28 28 q-8-12-28-14 q-20 2-28 14z" fill="${(HAIR_COLORS[a.hairC||0]||HAIR_COLORS[0])[0]}" stroke="#13204d" stroke-width="2.5"/>`}
+  ${a.hair==='calvo' ? '<ellipse cx="50" cy="30" rx="7" ry="3.5" fill="#fff" opacity=".5"/>' : a.hair==='rapado' ? '' : `<path d="M32 46 q2-28 28-28 q26 0 28 28 q-8-12-28-14 q-20 2-28 14z" fill="${(HAIR_COLORS[a.hairC||0]||HAIR_COLORS[0])[0]}" stroke="#13204d" stroke-width="2.5"/>`}
   ${a.glasses && a.glasses!=='g0' ? `<g fill="${['g3','g4'].includes(a.glasses)?'#10121f':'none'}" stroke="${a.glasses==='g4'?'#d4a000':a.glasses==='g6'?'#ff4f9a':a.glasses==='x17'?'#4fd1ff':'#13204d'}" stroke-width="2.5"><circle cx="50" cy="48" r="8"/><circle cx="70" cy="48" r="8"/><path d="M58 48h4"/></g>` : ''}
   ${hat.e ? `<text x="60" y="30" font-size="40" text-anchor="middle">${hat.e}</text>` : ''}
   ${pet.e ? `<text x="104" y="138" font-size="32" text-anchor="middle">${pet.e}</text>` : ''}
@@ -865,7 +865,7 @@ function avFlag(code='CO'){
 }
 /* ======================= EXPLORADOR 3D (Three.js) ======================= */
 // Si Three.js no carga (sin internet en el archivo suelto) o el celular no tiene WebGL, se usa el dibujo 2D.
-const HAIR_STYLES = [['corto','Corto'],['puntas','Puntas'],['rizado','Rizado'],['largo','Largo'],['coleta','Coleta'],['mohicano','Mohicano'],['rapado','Rapado']];
+const HAIR_STYLES = [['corto','Corto'],['puntas','Puntas'],['rizado','Rizado'],['largo','Largo'],['coleta','Coleta'],['mohicano','Mohicano'],['rapado','Rapado'],['calvo','Calvo']];
 const HAIR_COLORS = [['#1d1410','Negro'],['#5a3519','Castaño'],['#a8692c','Castaño claro'],['#e8c15a','Rubio'],['#c4471c','Pelirrojo'],['#3a6df0','Azul'],['#22b573','Verde'],['#ff5fa8','Rosado'],['#8a4fff','Morado']];
 const AV3D = (() => {
  const T = window.THREE;
@@ -915,7 +915,8 @@ const AV3D = (() => {
  function hair(style, color){
   const g = new T.Group(), m = mat(color, {roughness:.7});
   const cap = (k=.55, rx=-.28) => mesh(G('cap'+k, () => new T.SphereGeometry(.66, 40, 20, 0, Math.PI*2, 0, Math.PI*k)), m, [0,1.78,-.02], null, [rx,0,0]);
-  if (style==='rapado'){ g.add(mesh(G('cap.42', () => new T.SphereGeometry(.635, 40, 20, 0, Math.PI*2, 0, Math.PI*.42)), m, [0,1.78,-.03], null, [-.32,0,0])); return g; }
+  if (style==='calvo') return g;
+ if (style==='rapado'){ g.add(mesh(G('cap.42', () => new T.SphereGeometry(.635, 40, 20, 0, Math.PI*2, 0, Math.PI*.42)), m, [0,1.78,-.03], null, [-.32,0,0])); return g; }
   g.add(cap());
   // flequillo
   const fr = G('fringe', () => new T.SphereGeometry(.17, 16, 12));
@@ -1101,7 +1102,7 @@ function renderAvatar(){
   return `<button class="item${on?' on':''}${!own && (it.p<0 || save.coins<it.p)?' cant':''}" data-item="${it.id}"><span class="ic">${ic}</span><b>${it.n}</b>${it.r?`<span class="rar ${it.r}">${it.r}</span>`:''}<small>${lbl}</small></button>`;
  }).join('');
 }
-function hairIcon(id){ return {corto:'💇',puntas:'⚡',rizado:'🌀',largo:'👱',coleta:'🎀',mohicano:'🦔',rapado:'👨‍🦲'}[id] || '💇'; }
+function hairIcon(id){ return {corto:'💇',puntas:'⚡',rizado:'🌀',largo:'👱',coleta:'🎀',mohicano:'🦔',rapado:'💈',calvo:'👨‍🦲'}[id] || '💇'; }
 function useItem(id){
  const it = item(avTab,id), own = it.p===0 || save.owned.includes(id);
  if (!own){
