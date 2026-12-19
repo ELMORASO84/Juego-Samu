@@ -961,7 +961,8 @@ const AV3D = (() => {
   if (id==='g2'){ xs.forEach(x => { const r = ring(.19,.028,4,black,Math.PI/4); r.position.set(x,y,z); r.scale.set(1,.78,1); g.add(r); }); frame(black); }
   if (id==='g4'){ xs.forEach(x => { const r = ring(.16,.018,32,gold); r.position.set(x,y-.02,z); r.scale.set(1,.85,1); g.add(r); const l = mesh(new T.CircleGeometry(.155,32), new T.MeshStandardMaterial({color:0x2a6f7a, transparent:true, opacity:.75, metalness:.4, roughness:.1}), [x,y-.02,z-.005], [1,.85,1]); g.add(l); }); frame(gold); }
   if (id==='g5'){
-   g.add(mesh(new T.CylinderGeometry(.66,.66,.24,40,1,true,-1.0,2.0), new T.MeshStandardMaterial({color:0x4fd1ff, emissive:0x2aa8ff, emissiveIntensity:.6, transparent:true, opacity:.75, side:T.DoubleSide, metalness:.3, roughness:.1}), [0,y,0.02], null, [0,Math.PI,0]));
+   g.add(mesh(new T.CylinderGeometry(.66,.66,.24,40,1,true,-1.0,2.0), new T.MeshStandardMaterial({color:0x4fd1ff, emissive:0x2aa8ff, emissiveIntensity:.6, transparent:true, opacity:.75, side:T.DoubleSide, metalness:.3, roughness:.1}), [0,y,0.02]));
+   [-1,1].forEach(k => g.add(mesh(new T.TorusGeometry(.66,.025,8,40,2.0), mat(0xdfe7ff, {metalness:.6, roughness:.2}), [0,y+k*.12,0.02], null, [Math.PI/2,0,Math.PI/2-1.0]))); g.add(mesh(new T.SphereGeometry(.05,10,8), mat(0x4fd1ff,{emissive:0x4fd1ff,emissiveIntensity:1}), [.62,y,.28]));
   }
   if (id==='g6'){
    const sh = new T.Shape(); sh.moveTo(0,-.12); sh.bezierCurveTo(-.2,0,-.18,.16,-.08,.16); sh.bezierCurveTo(-.03,.16,0,.12,0,.08); sh.bezierCurveTo(0,.12,.03,.16,.08,.16); sh.bezierCurveTo(.18,.16,.2,0,0,-.12);
