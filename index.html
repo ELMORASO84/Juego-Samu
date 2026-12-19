@@ -722,7 +722,7 @@ const BY = Object.fromEntries(PAISES.map(p => [p.code,p]));
 /* ======================= GUARDADO ======================= */
 const SKEY = 'rescate-geo-turbo15-v1';
 const DEF = {passport:{}, total:0, best:0, turbos:0, perfect:0, bossPerfect:0, medals:[], muted:false, showName:true, boss:false, cont:'ALL', days:0, lastDay:'',
- coins:null, avatar:{skin:0, suit:'t0', hat:'h0', ship:'s0', pet:'p0'}, owned:[], bosses:{}, daily:{}, dStreak:0, dLast:'', dWins:0, langOK:0, curOK:0, maestro:false, maeOK:0, gems:0, chests:0, wonders:{}, colombia:{}, records:{}, modeBest:{}};
+ coins:null, avatar:{skin:0, suit:'t0', hat:'h0', ship:'s0', pet:'p0', flag:'CO'}, owned:[], bosses:{}, daily:{}, dStreak:0, dLast:'', dWins:0, langOK:0, curOK:0, maestro:false, maeOK:0, gems:0, chests:0, wonders:{}, colombia:{}, records:{}, modeBest:{}};
 let save = (() => { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch(e) { return {...DEF}; } })();
 if (save.coins == null) save.coins = save.total; // quien ya jugaba recibe sus puntos como monedas
 save.avatar = Object.assign({}, DEF.avatar, save.avatar);
@@ -821,19 +821,21 @@ const SHOP = {
   {id:'x11',n:'T-rex',e:'🦖',p:-1,r:'raro'},{id:'x12',n:'Pulpo',e:'🐙',p:-1,r:'raro'},{id:'x13',n:'Búho sabio',e:'🦉',p:-1,r:'raro'},{id:'x14',n:'Mini dragón',e:'🐲',p:-1,r:'épico'},{id:'x15',n:'León',e:'🦁',p:-1,r:'épico'},{id:'x16',n:'Amigo alien',e:'👽',p:-1,r:'legendario'}]}
 };
 const item = (cat,id) => SHOP[cat].items.find(i=>i.id===id) || SHOP[cat].items[0];
+let avUid = 0;
 function avatarSVG(a = save.avatar){
  const suit = item('suit',a.suit), hat = item('hat',a.hat), pet = item('pet',a.pet), skin = SKINS[a.skin] || SKINS[0];
- const fill = ({rainbow:'url(#rb)', hielo:'url(#gh)', lava:'url(#gl)', galaxia:'url(#gg)', oro:'url(#go)'})[suit.c] || suit.c;
+ const u = 'a' + (++avUid);
+ const fill = ({rainbow:`url(#rb${u})`, hielo:`url(#gh${u})`, lava:`url(#gl${u})`, galaxia:`url(#gg${u})`, oro:`url(#go${u})`})[suit.c] || suit.c;
  return `<svg class="av" viewBox="0 0 120 140" aria-label="Tu explorador">
-  <defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".25" stop-color="#ffcc29"/><stop offset=".5" stop-color="#19c37d"/><stop offset=".75" stop-color="#4fd1ff"/><stop offset="1" stop-color="#7d4ce0"/></linearGradient>
-  <linearGradient id="gh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset=".5" stop-color="#8fe3ff"/><stop offset="1" stop-color="#3aa7e0"/></linearGradient>
-  <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset=".45" stop-color="#ff6a2b"/><stop offset="1" stop-color="#b3150b"/></linearGradient>
-  <radialGradient id="gg"><stop offset="0" stop-color="#c77dff"/><stop offset=".6" stop-color="#3b1a8f"/><stop offset="1" stop-color="#0e0640"/></radialGradient>
-  <linearGradient id="go" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".4" stop-color="#ffcc29"/><stop offset=".7" stop-color="#d49a00"/><stop offset="1" stop-color="#fff3b0"/></linearGradient></defs>
+  <defs><linearGradient id="rb${u}" x1="0" x2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".25" stop-color="#ffcc29"/><stop offset=".5" stop-color="#19c37d"/><stop offset=".75" stop-color="#4fd1ff"/><stop offset="1" stop-color="#7d4ce0"/></linearGradient>
+  <linearGradient id="gh${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset=".5" stop-color="#8fe3ff"/><stop offset="1" stop-color="#3aa7e0"/></linearGradient>
+  <linearGradient id="gl${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset=".45" stop-color="#ff6a2b"/><stop offset="1" stop-color="#b3150b"/></linearGradient>
+  <radialGradient id="gg${u}"><stop offset="0" stop-color="#c77dff"/><stop offset=".6" stop-color="#3b1a8f"/><stop offset="1" stop-color="#0e0640"/></radialGradient>
+  <linearGradient id="go${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".4" stop-color="#ffcc29"/><stop offset=".7" stop-color="#d49a00"/><stop offset="1" stop-color="#fff3b0"/></linearGradient></defs>
 
   <rect x="14" y="82" width="20" height="34" rx="8" fill="#8a5a2b"/>
   <rect x="22" y="72" width="76" height="62" rx="26" fill="${fill}" stroke="#13204d" stroke-width="3"/>
-  <rect x="50" y="84" width="20" height="14" rx="4" fill="#fff" opacity=".9"/><circle cx="60" cy="91" r="4" fill="#ff5a5f"/>
+  ${avFlag(a.flag)}
   <circle cx="60" cy="48" r="28" fill="${skin}" stroke="#13204d" stroke-width="3"/>
   <circle cx="50" cy="48" r="3.8" fill="#13204d"/><circle cx="70" cy="48" r="3.8" fill="#13204d"/>
   <circle cx="51.5" cy="46.5" r="1.2" fill="#fff"/><circle cx="71.5" cy="46.5" r="1.2" fill="#fff"/>
@@ -845,6 +847,12 @@ function avatarSVG(a = save.avatar){
  </svg>`;
 }
 let avTab = 'suit';
+// Bandera en el pecho del explorador: Colombia por defecto; puede elegir cualquier país que haya rescatado
+function avFlag(code='CO'){
+ if (code==='CO' || !FLAGS_OK) return `<g transform="translate(47 82)"><rect width="26" height="18" rx="3" fill="#003893"/><rect width="26" height="9" rx="3" fill="#fcd116"/><rect y="9" width="26" height="4.5" fill="#003893"/><rect y="13.5" width="26" height="4.5" rx="2" fill="#ce1126"/><rect y="7" width="26" height="2" fill="#fcd116"/><rect width="26" height="18" rx="3" fill="none" stroke="#13204d" stroke-width="1.5"/></g>`;
+ return `<text x="60" y="99" font-size="20" text-anchor="middle">${flagEmoji(code)}</text>`;
+}
+const flagChoices = () => ['CO', ...PAISES.filter(p => save.passport[p.code] && p.code!=='CO').sort((a,b)=>a.pais.localeCompare(b.pais,'es')).map(p=>p.code)];
 function renderAvatar(){
  $('wallet').textContent = `🪙 ${fmt(save.coins)}`;
  $('walletG').textContent = `💎 ${save.gems}`;
@@ -853,12 +861,18 @@ function renderAvatar(){
  $('avStage').innerHTML = `${avatarSVG()}<div><div class="bigship">${item('ship',save.avatar.ship).e}</div>
   <b style="font-size:20px">¡Tu explorador está listo para la misión!</b>
   <div class="chips" style="margin-top:10px">${SKINS.map((c,i)=>`<button class="chip${save.avatar.skin===i?' on':''}" data-skin="${i}" aria-label="Tono de piel ${i+1}"><span style="display:block;width:26px;height:26px;border-radius:50%;background:${c};border:2px solid #fff"></span></button>`).join('')}</div></div>`;
- $('avTabs').innerHTML = Object.entries(SHOP).map(([k,v]) => `<button class="tab${avTab===k?' on':''}" data-tab="${k}">${v.name}</button>`).join('');
+ $('avTabs').innerHTML = [...Object.entries(SHOP).map(([k,v]) => [k,v.name]), ['flag','Bandera']].map(([k,n]) => `<button class="tab${avTab===k?' on':''}" data-tab="${k}">${n}</button>`).join('');
+ if (avTab==='flag'){
+  $('avItems').innerHTML = flagChoices().map(c => { const p = BY[c], on = (save.avatar.flag||'CO')===c;
+   return `<button class="item${on?' on':''}" data-flag="${c}"><span class="ic">${flagHTML(p)}</span><b>${p.pais}</b><small>${on?'✓ Puesta':'Usar'}</small></button>`; }).join('')
+   + `<p style="grid-column:1/-1;color:#cdd6ff;font-size:15px;margin:4px 0 0">Puedes llevar la bandera de cualquier país que hayas rescatado.</p>`;
+  return;
+ }
  $('avItems').innerHTML = SHOP[avTab].items.map(it => {
   const own = it.p===0 || save.owned.includes(it.id), on = save.avatar[avTab]===it.id;
   const bg = {rainbow:'linear-gradient(90deg,#ff5a5f,#ffcc29,#19c37d,#4fd1ff,#7d4ce0)', hielo:'linear-gradient(135deg,#e8fbff,#3aa7e0)', lava:'linear-gradient(#ffd23f,#ff6a2b,#b3150b)', galaxia:'radial-gradient(#c77dff,#0e0640)', oro:'linear-gradient(135deg,#fff3b0,#ffcc29,#d49a00)'}[it.c] || it.c;
   const ic = avTab==='suit' ? `<span class="sw2" style="background:${bg}"></span>` : (it.e || '✖️');
-  const lbl = on ? '✓ Puesto' : own ? 'Usar' : it.p<0 ? '🔒 Solo en cofre' : `🪙 ${fmt(it.p)}`;
+  const lbl = on ? '✓ Puesto' : own ? 'Usar' : it.p<0 ? '🔒 Solo en cofre 💎' : save.coins<it.p ? `🔒 🪙 ${fmt(it.p)} · faltan ${fmt(it.p-save.coins)}` : `🪙 ${fmt(it.p)} · ¡Cómpralo!`;
   return `<button class="item${on?' on':''}${!own && (it.p<0 || save.coins<it.p)?' cant':''}" data-item="${it.id}"><span class="ic">${ic}</span><b>${it.n}</b>${it.r?`<span class="rar ${it.r}">${it.r}</span>`:''}<small>${lbl}</small></button>`;
  }).join('');
 }
@@ -1492,7 +1506,11 @@ $('mapBox').onclick = e => {
  if (save.passport[p.code]) countryModal(p); else toast('Aún no rescatas este país. ¡Juega para pintarlo!');
 };
 $('avTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; avTab = b.dataset.tab; sfx.click(); renderAvatar(); };
-$('avItems').onclick = e => { const b = e.target.closest('[data-item]'); if (b) useItem(b.dataset.item); };
+$('avItems').onclick = e => {
+ const f = e.target.closest('[data-flag]');
+ if (f){ save.avatar.flag = f.dataset.flag; store(); sfx.click(); renderAvatar(); burst($('avStage'), 12); return; }
+ const b = e.target.closest('[data-item]'); if (b) useItem(b.dataset.item);
+};
 $('avStage').onclick = e => { const b = e.target.closest('[data-skin]'); if (!b) return; save.avatar.skin = +b.dataset.skin; store(); sfx.click(); renderAvatar(); };
 $('modal').onclick = e => { if (e.target.id==='modal' && !$('nextBtn')) closeModal(); };
 $('resetBtn').onclick = e => {
