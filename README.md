@@ -24,7 +24,7 @@ Un juego educativo para aprender capitales, continentes, saludos, monedas y dato
 - Mapa del mundo que se va pintando con cada país rescatado.
 - País misterioso del día, con pistas y racha de detective.
 - Un jefe final por continente (león, cóndor, dragón, lobo y tiburón).
-- Explorador en 3D (hecho con [Three.js](https://threejs.org), incluido en la app para que funcione sin internet): se gira arrastrándolo y saluda al tocarlo. Tiene cabello (7 peinados, 9 colores), gafas, trajes, gorros, naves, compañeros y la bandera de su país en el pecho.
+- Explorador en 3D (hecho con [Three.js](https://threejs.org), incluido en la app para que funcione sin internet): se gira arrastrándolo y saluda al tocarlo. Tiene cabello, gafas, trajes, gorros y la bandera de su país en el pecho. Las mascotas también son 3D, y con ¡Despegar! se sube a su nave (cohete, globo, velero, avión, helicóptero, platillo, águila, dragón o cometa) y sale volando.
 - Modo Maestro: escribir la capital (no importan tildes ni mayúsculas).
 - Más modos: Mapa mudo, Banderas al revés, Ríos, montañas y maravillas, Colombia a fondo (32 departamentos) y Récord contra el reloj.
 - Diamantes difíciles de conseguir y cofres misteriosos con objetos exclusivos al azar (raros, épicos y legendarios).

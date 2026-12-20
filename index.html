@@ -216,7 +216,7 @@ h1,h2,h3{line-height:1.05;margin:0}
 /* explorador */
 .avstage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(160deg,#2a8fe0,#1530a0);border-radius:26px;padding:16px}
 .avstage .av{width:130px;height:auto}
-.avstage #avBox.av3d{width:200px;height:260px;margin:auto;touch-action:pan-y}
+.avstage #avBox.av3d{width:230px;height:300px;margin:auto;touch-action:pan-y}
 .orbit #heroAv.av3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);width:52%;height:66%;z-index:2}
 .avsub{grid-column:1/-1;margin:6px 0 0;font-weight:800;color:#fff}
 .hairc{grid-column:1/-1}.hairc .chip{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
@@ -787,7 +787,8 @@ const sfx = {
  tick(){ tone(900,.04,'square',0,.025); },
  roar(){ tone(110,.5,'sawtooth',0,.08); tone(82,.6,'sawtooth',.15,.08); },
  hit(){ tone(180,.12,'square',0,.08); tone(90,.2,'square',.06,.08); },
- coin(){ tone(988,.08,'square',0,.05); tone(1319,.2,'square',.07,.05); }
+ coin(){ tone(988,.08,'square',0,.05); tone(1319,.2,'square',.07,.05); },
+ launch(){ [0,.3,.6].forEach(d=>tone(700,.08,'square',d+.4,.04)); [180,240,320,420,560,740,980].forEach((f,i)=>tone(f,.3,'sawtooth',1.4+i*.14,.035)); [880,1100,1320].forEach((f,i)=>tone(f,.25,'triangle',3.4+i*.12,.05)); }
 };
 
 /* ======================= EFECTOS ======================= */
@@ -987,7 +988,220 @@ const AV3D = (() => {
   return g;
  }
 
- let root = null, eyes = [], body = null, head = null, pet = null, sig = '', pop = 1;
+ /* ---------- Mascotas y naves en 3D (se inserta dentro de AV3D) ---------- */
+ const SPH = (r, w=20, h=14) => new T.SphereGeometry(r, w, h);
+ const CAP = (r, l, s=12) => new T.CapsuleGeometry(r, l, 6, s);
+ const CONE = (r, h, s=14) => new T.ConeGeometry(r, h, s);
+ const CYL = (a, b, h, s=20, open=false) => new T.CylinderGeometry(a, b, h, s, 1, open);
+ const BOX = (x, y, z) => new T.BoxGeometry(x, y, z);
+ const glass = (o=.22, c=0xbfefff) => new T.MeshStandardMaterial({color:c, transparent:true, opacity:o, roughness:.05, metalness:.2, depthWrite:false, side:T.DoubleSide});
+ const glow = (c, o=.9) => new T.MeshStandardMaterial({color:c, emissive:c, emissiveIntensity:1.2, transparent:true, opacity:o, depthWrite:false});
+ function cuteEye(p, r=.07){ const e = new T.Group(); e.position.set(...p); e.add(mesh(SPH(r,16,12), mat(0x111426,{roughness:.15}))); e.add(mesh(SPH(r*.36,10,8), mat(0xffffff,{emissive:0xffffff,emissiveIntensity:.7}), [r*.3,r*.35,r*.72])); return e; }
+ const wing = (shape, m, d=.03) => mesh(new T.ExtrudeGeometry(shape, {depth:d, bevelEnabled:false}), m);
+ function batWing(){ const s = new T.Shape(); s.moveTo(0,0); s.lineTo(.9,.5); s.lineTo(.75,.05); s.lineTo(.6,.25); s.lineTo(.45,-.05); s.lineTo(.3,.12); s.lineTo(.15,-.12); s.lineTo(0,0); return s; }
+
+ // Animales de cuatro patas: perro, gato, zorro, panda, león, unicornio, mini dragón
+ function quad(o){
+  const g = new T.Group(), c = mat(o.c, {roughness:.75}), b = mat(o.b ?? o.c, {roughness:.75}), legM = mat(o.leg ?? o.c, {roughness:.75}), earM = mat(o.earC ?? o.c, {roughness:.75});
+  g.add(mesh(CAP(.2,.3), c, [0,.32,0], [1,1,1], [Math.PI/2,0,0]));
+  g.add(mesh(SPH(.16), b, [0,.27,.08], [1,.8,1.2]));
+  const legs = [];
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([x,z]) => { const l = mesh(CAP(.07, o.longLegs ? .24 : .14), legM, [x*.12, o.longLegs ? .17 : .12, z*.15]); legs.push(l); g.add(l); });
+  if (o.hoof) legs.forEach(l => g.add(mesh(CYL(.075,.08,.06), mat(o.hoof), [l.position.x,.03,l.position.z])));
+  const head = new T.Group(); head.position.set(0, o.longLegs ? .7 : .6, .27); g.add(head);
+  head.add(mesh(SPH(.24,24,18), c));
+  head.add(mesh(SPH(.11), b, [0,-.07,.19], [1,.75,.9]));
+  head.add(mesh(SPH(.04,10,8), mat(o.nose ?? 0x2a1a14, {roughness:.3}), [0,-.03,.29]));
+  if (o.patch) [-1,1].forEach(s => head.add(mesh(SPH(.085), mat(o.patch), [s*.1,.04,.17], [1,1.25,.6], [0,0,s*.5])));
+  [-1,1].forEach(s => head.add(cuteEye([s*.1,.05,.2])));
+  if (o.ear==='flop') [-1,1].forEach(s => head.add(mesh(CAP(.065,.14), earM, [s*.21,.02,-.02], null, [0,0,s*.35])));
+  if (o.ear==='point') [-1,1].forEach(s => { head.add(mesh(CONE(.09,.2), earM, [s*.14,.24,-.02], null, [0,0,-s*.3])); head.add(mesh(CONE(.05,.11), mat(0xffb3c0), [s*.14,.22,.03], null, [0,0,-s*.3])); });
+  if (o.ear==='round') [-1,1].forEach(s => head.add(mesh(SPH(.075), earM, [s*.17,.19,-.03], [1,1,.6])));
+  if (o.tongue) head.add(mesh(SPH(.04,10,8), mat(0xff6f8a), [0,-.13,.25], [1,.6,1]));
+  if (o.whisk) [-1,1].forEach(s => [0,1].forEach(k => head.add(mesh(CYL(.004,.004,.16,4), mat(0x333333), [s*.13,-.06+k*.03,.24], null, [0,0,Math.PI/2+s*(k-.5)*.3]))));
+  if (o.mane){ const m = mat(o.mane, {roughness:.9}); for (let i=0;i<14;i++){ const a = i/14*Math.PI*2; head.add(mesh(SPH(.1,12,10), m, [Math.cos(a)*.24, Math.sin(a)*.24, -.08])); } }
+  if (o.horn){ head.add(mesh(CONE(.045,.26,12), mat(0xffd700,{metalness:.6,roughness:.25}), [0,.28,.1], null, [.35,0,0])); const m = mat(o.horn); for (let i=0;i<6;i++) g.add(mesh(SPH(.075,10,8), mat([0xff7ac8,0xb68cff,0x4fd1ff][i%3]), [0,.86-i*.07,.1-i*.08])); }
+  if (o.horns) [-1,1].forEach(s => head.add(mesh(CONE(.04,.16,8), mat(0xfff1c4), [s*.1,.24,-.06], null, [-.4,0,-s*.25])));
+  const tail = new T.Group(); tail.position.set(0,.38,-.3); g.add(tail);
+  if (o.tail==='long') tail.add(mesh(CAP(.035,.32), c, [0,.14,-.06], null, [-.4,0,0]));
+  if (o.tail==='short') tail.add(mesh(SPH(.07), c));
+  if (o.tail==='bushy'){ tail.add(mesh(CAP(.1,.22), c, [0,.08,-.12], null, [-1.0,0,0])); tail.add(mesh(SPH(.09), mat(0xffffff), [0,.17,-.25])); }
+  if (o.tail==='tuft'){ tail.add(mesh(CAP(.025,.3), c, [0,.05,-.15], null, [-1.1,0,0])); tail.add(mesh(SPH(.07), mat(o.tuftC ?? o.mane ?? o.c), [0,.12,-.3])); }
+  if (o.tail==='spade'){ tail.add(mesh(CAP(.05,.32), c, [0,.05,-.17], null, [-1.2,0,0])); tail.add(mesh(CONE(.08,.14,4), mat(o.b), [0,.13,-.35], null, [-1.2,0,0])); }
+  const wings = [];
+  if (o.wings){ const wm = new T.MeshStandardMaterial({color:o.wings, roughness:.6, side:T.DoubleSide}); [-1,1].forEach(s => { const p = new T.Group(); p.position.set(s*.12,.5,-.02); const w = wing(batWing(), wm); w.scale.set(s*.55,.55,.55); w.rotation.y = s*.15; p.add(w); g.add(p); wings.push(p); }); }
+  g.userData.anim = t => { tail.rotation.y = Math.sin(t*9)*.45; head.rotation.z = Math.sin(t*1.7)*.08; wings.forEach((w,i) => w.rotation.z = (i?-1:1)*(.3 + Math.sin(t*8)*.35)); };
+  return g;
+ }
+ // Aves: loro, búho, pingüino
+ function bird(o){
+  const g = new T.Group(), c = mat(o.c, {roughness:.7});
+  g.add(mesh(SPH(.26,24,18), c, [0,.36,0], [1,1.15,1]));
+  g.add(mesh(SPH(.2), mat(o.b, {roughness:.8}), [0,.3,.15], [.95,1.05,.6]));
+  if (o.head) g.add(mesh(SPH(.2,20,16), mat(o.head), [0,.58,.02]));
+  const ey = o.head ? .62 : .5;
+  if (o.ring) [-1,1].forEach(s => g.add(mesh(new T.CircleGeometry(.1,24), mat(o.ring), [s*.1,ey,.205])));
+  [-1,1].forEach(s => g.add(cuteEye([s*.1,ey,o.ring ? .22 : (o.head ? .17 : .22)], o.ring ? .065 : .055)));
+  g.add(mesh(CONE(.05,.13,10), mat(o.beak, {roughness:.4}), [0,ey-.08,o.head ? .22 : .27], null, [Math.PI/2,0,0]));
+  if (o.tufts) [-1,1].forEach(s => g.add(mesh(CONE(.05,.15,8), c, [s*.15,.72,0], null, [0,0,-s*.35])));
+  if (o.tailC) g.add(mesh(CAP(.05,.32), mat(o.tailC), [0,.12,-.25], null, [.5,0,0]));
+  const wings = [-1,1].map(s => { const p = new T.Group(); p.position.set(s*.24,.45,0); p.add(mesh(SPH(.15), mat(o.w ?? o.c), [0,-.13,0], [.3,1,.75])); g.add(p); return p; });
+  [-1,1].forEach(s => g.add(mesh(SPH(.06,10,8), mat(o.feet ?? 0xff9f1c), [s*.1,.03,.06], [1,.5,1.4])));
+  g.userData.anim = t => wings.forEach((w,i) => w.rotation.z = (i?-1:1)*(.15 + Math.abs(Math.sin(t*(o.flap ?? 6)))*.5));
+  return g;
+ }
+ function turtle(){
+  const g = new T.Group(), skin = mat(0x8bd35a, {roughness:.7});
+  const shell = tex(256,128,(x,w,h)=>{ x.fillStyle='#2f8a3a'; x.fillRect(0,0,w,h); x.strokeStyle='#bfe07a'; x.lineWidth=5; for (let i=0;i<6;i++) for (let j=0;j<3;j++){ const cx=i*48+(j%2)*24, cy=j*48+10; x.beginPath(); for (let k=0;k<6;k++){ const a=k/6*Math.PI*2; x.lineTo(cx+Math.cos(a)*22, cy+Math.sin(a)*22); } x.closePath(); x.stroke(); } });
+  g.add(mesh(new T.SphereGeometry(.34,32,16,0,Math.PI*2,0,Math.PI/2), mat(0xffffff,{map:shell, roughness:.5}), [0,.12,0], [1,.85,1.1]));
+  g.add(mesh(CYL(.34,.32,.06,28), mat(0xd9c27a), [0,.12,0], [1,1,1.1]));
+  const head = new T.Group(); head.position.set(0,.22,.38); g.add(head);
+  head.add(mesh(SPH(.14), skin)); [-1,1].forEach(s => head.add(cuteEye([s*.07,.05,.1],.04)));
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([x,z]) => g.add(mesh(SPH(.08), skin, [x*.26,.07,z*.24], [1,.7,1.2])));
+  g.add(mesh(CONE(.05,.12,8), skin, [0,.1,-.4], null, [-Math.PI/2,0,0]));
+  g.userData.anim = t => { head.position.z = .38 + Math.sin(t*2)*.04; head.rotation.y = Math.sin(t*1.3)*.4; };
+  return g;
+ }
+ function octopus(){
+  const g = new T.Group(), m = mat(0xb05cff, {roughness:.5});
+  g.add(mesh(SPH(.27,28,20), m, [0,.5,0], [1,1.15,1]));
+  [-1,1].forEach(s => g.add(cuteEye([s*.1,.52,.23],.06)));
+  g.add(mesh(new T.TorusGeometry(.05,.012,6,12,Math.PI), mat(0x4a1a6a), [0,.42,.25], null, [0,0,Math.PI]));
+  const legs = [];
+  for (let i=0;i<8;i++){ const a = i/8*Math.PI*2, p = new T.Group(); p.position.set(Math.cos(a)*.17,.27,Math.sin(a)*.17); p.rotation.y = -a; for (let k=0;k<4;k++) p.add(mesh(SPH(.065-k*.012,10,8), m, [.06+k*.08,-.04-k*.06,0])); g.add(p); legs.push(p); }
+  g.userData.anim = t => legs.forEach((l,i) => l.rotation.z = Math.sin(t*4+i)*.35);
+  return g;
+ }
+ function alien(){
+  const g = new T.Group(), m = mat(0x7dff7a, {roughness:.45});
+  g.add(mesh(CAP(.13,.16), m, [0,.24,0]));
+  [-1,1].forEach(s => { g.add(mesh(CAP(.04,.14), m, [s*.17,.27,0], null, [0,0,s*.6])); g.add(mesh(CAP(.05,.06), m, [s*.07,.05,0])); });
+  const head = new T.Group(); head.position.set(0,.62,0); g.add(head);
+  head.add(mesh(SPH(.25,28,20), m, [0,0,0], [1.1,.95,1]));
+  [-1,1].forEach(s => head.add(mesh(SPH(.09,16,12), mat(0x0b0b1a,{roughness:.05,metalness:.4}), [s*.11,.0,.19], [1,1.4,.5], [0,0,s*.5])));
+  [-1,1].forEach(s => { head.add(mesh(CYL(.012,.012,.22,6), m, [s*.1,.28,0], null, [0,0,-s*.3])); head.add(mesh(SPH(.045,10,8), glow(0xfff36b,1), [s*.14,.39,0])); });
+  g.userData.anim = t => { g.position.y = .08 + Math.sin(t*2.5)*.05; head.rotation.z = Math.sin(t*1.5)*.15; };
+  return g;
+ }
+ function trex(){
+  const g = new T.Group(), m = mat(0x3fbf5a, {roughness:.7}), b = mat(0xc8f08a, {roughness:.8});
+  g.add(mesh(CAP(.2,.25), m, [0,.42,0], null, [.5,0,0]));
+  g.add(mesh(SPH(.15), b, [0,.42,.12], [1,1.2,.6]));
+  [-1,1].forEach(s => { g.add(mesh(CAP(.08,.18), m, [s*.13,.16,-.02])); g.add(mesh(SPH(.08), m, [s*.13,.04,.06], [1,.5,1.4])); g.add(mesh(CAP(.03,.08), m, [s*.15,.46,.18], null, [1.2,0,0])); });
+  g.add(mesh(CONE(.15,.55,14), m, [0,.32,-.42], null, [-Math.PI/2-.3,0,0]));
+  const head = new T.Group(); head.position.set(0,.78,.12); g.add(head);
+  head.add(mesh(CAP(.17,.2,16), m, [0,0,.06], [1,.95,1], [Math.PI/2,0,0]));
+  const jaw = mesh(CAP(.12,.16), b, [0,-.1,.08], [1,.6,1], [Math.PI/2,0,0]); head.add(jaw);
+  for (let i=0;i<4;i++) [-1,1].forEach(s => head.add(mesh(CONE(.018,.05,6), mat(0xffffff), [s*(.04+i*.025),-.05,.3-i*.03], null, [Math.PI,0,0])));
+  [-1,1].forEach(s => head.add(cuteEye([s*.12,.08,.1],.05)));
+  g.userData.anim = t => { head.rotation.x = Math.sin(t*2)*.08; jaw.position.y = -.1 - Math.max(0,Math.sin(t*1.3))*.04; };
+  return g;
+ }
+ const PETS3D = {
+  p1:()=>quad({c:0xf4d9a8, b:0xfff4e0, ear:'flop', earC:0x9a5b2c, tail:'short', tongue:true}),
+  p2:()=>quad({c:0xffa64d, b:0xffe8cc, ear:'point', tail:'long', nose:0xff7a99, whisk:true}),
+  p3:()=>bird({c:0x22c55e, b:0xfff176, head:0xef4444, beak:0xffcc29, w:0x2b7fff, tailC:0x2b7fff, flap:9}),
+  p4:()=>turtle(),
+  p5:()=>bird({c:0x1f2937, b:0xffffff, beak:0xff9f1c, feet:0xff9f1c, flap:4}),
+  p6:()=>quad({c:0xff7a1a, b:0xffffff, ear:'point', earC:0xff7a1a, tail:'bushy', leg:0x3a2a20}),
+  p7:()=>quad({c:0xffffff, b:0xffffff, ear:'round', earC:0x1b1b1b, leg:0x1b1b1b, patch:0x1b1b1b, tail:'short'}),
+  p8:()=>quad({c:0xffffff, b:0xffffff, ear:'point', tail:'tuft', tuftC:0xff7ac8, horn:0xb68cff, longLegs:true, hoof:0xffc0e8}),
+  x11:()=>trex(),
+  x12:()=>octopus(),
+  x13:()=>bird({c:0x8b5a2b, b:0xe9cfa3, beak:0xffb020, ring:0xfff2b0, tufts:true, flap:3}),
+  x14:()=>quad({c:0x8a4fff, b:0xffd166, ear:'point', earC:0x8a4fff, tail:'spade', horns:true, wings:0xff5fa8}),
+  x15:()=>quad({c:0xf2b84b, b:0xffe3a3, ear:'round', mane:0xb5651d, tail:'tuft'}),
+  x16:()=>alien()
+ };
+
+ // ---------- Naves: cada una dice dónde va parado el explorador ----------
+ function stripes(cols, horiz=false){ return tex(256,256,(x,w,h)=>{ const n = cols.length*2; for (let i=0;i<n;i++){ x.fillStyle = cols[i%cols.length]; if (horiz) x.fillRect(0,i*h/n,w,h/n+1); else x.fillRect(i*w/n,0,w/n+1,h); } }); }
+ function flyer(o){
+  // águila o dragón: el explorador va montado en la espalda
+  const g = new T.Group(), m = mat(o.c, {roughness:.7});
+  g.add(mesh(CAP(.6,1.3,20), m, [0,.9,0], [1,.85,1], [Math.PI/2,0,0]));
+  g.add(mesh(SPH(.5), mat(o.b), [0,.75,.25], [1,.8,1.3]));
+  const head = new T.Group(); head.position.set(0,1.45,1.25); g.add(head);
+  head.add(mesh(SPH(.45,24,18), mat(o.headC ?? o.c, {roughness:.7})));
+  [-1,1].forEach(s => head.add(cuteEye([s*.2,.12,.34],.09)));
+  if (o.beak) head.add(mesh(CONE(.15,.4,14), mat(o.beak), [0,-.05,.5], null, [Math.PI/2+.25,0,0]));
+  if (o.snout){ head.add(mesh(CAP(.22,.25,14), mat(o.c), [0,-.08,.42], null, [Math.PI/2,0,0])); [-1,1].forEach(s => { head.add(mesh(SPH(.04,8,6), mat(0x222222), [s*.08,-.02,.68])); head.add(mesh(CONE(.07,.35,10), mat(0xfff1c4), [s*.2,.35,-.15], null, [-.5,0,-s*.3])); }); }
+  const wm = o.bat ? new T.MeshStandardMaterial({color:o.wingC, roughness:.6, side:T.DoubleSide}) : mat(o.wingC, {roughness:.75});
+  const wings = [-1,1].map(s => { const p = new T.Group(); p.position.set(s*.45,1.15,.1);
+   if (o.bat){ const w = wing(batWing(), wm, .04); w.scale.set(s*2.2,2.2,2.2); w.rotation.x = -Math.PI/2; p.add(w); }
+   else { p.add(mesh(SPH(1,24,12), wm, [s*1.05,0,0], [1.1,.1,.55])); for (let i=0;i<4;i++) p.add(mesh(SPH(.4,12,8), wm, [s*(1.7+i*.12),0,-.1-i*.22], [1,.08,.35])); }
+   g.add(p); return p; });
+  g.add(mesh(o.bat ? CONE(.25,1.6,12) : SPH(.5,16,10), m, [0,.95,-1.4], o.bat ? null : [1,.12,1], o.bat ? [-Math.PI/2-.2,0,0] : null));
+  [-1,1].forEach(s => g.add(mesh(SPH(.14,10,8), mat(o.feet ?? 0xffcc29), [s*.3,.25,.3], [1,.7,1.4])));
+  g.rotation.y = .5;
+  return {g, seat:[0,.95,-.05], k:.5, anim:(t,fly) => { const sp = fly ? 9 : 2.5; wings.forEach((w,i) => w.rotation.z = (i?-1:1)*Math.sin(t*sp)*(fly ? .55 : .15)); head.rotation.x = Math.sin(t*2)*.08; }};
+ }
+ const SHIPS3D = {
+  s0:()=>{ const g = new T.Group(), white = mat(0xffffff,{roughness:.35,metalness:.2}), red = mat(0xe8463b,{roughness:.4});
+   g.add(mesh(CYL(.8,.65,2.2,32), mat(0xffffff,{map:stripes(['#ffffff','#ffffff','#e8463b'],true), roughness:.35}), [0,1.6,0]));
+   g.add(mesh(new T.TorusGeometry(.8,.09,12,40), red, [0,2.7,0], null, [Math.PI/2,0,0]));
+   g.add(mesh(new T.SphereGeometry(1.75,32,16,0,Math.PI*2,0,Math.PI/2), glass(.18), [0,2.7,0]));
+   g.add(mesh(new T.CircleGeometry(.25,24), mat(0x4fd1ff,{emissive:0x1a6fa0,emissiveIntensity:.5}), [0,1.7,.79]));
+   g.add(mesh(new T.TorusGeometry(.25,.05,8,24), white, [0,1.7,.79]));
+   for (let i=0;i<4;i++){ const a = i/4*Math.PI*2+Math.PI/4, f = mesh(BOX(.12,1.0,.7), red, [Math.cos(a)*.8,.85,Math.sin(a)*.8], null, [0,-a,0]); f.rotation.y = -a + Math.PI/2; g.add(f); }
+   g.add(mesh(CYL(.45,.6,.4,24), mat(0x6b7280,{metalness:.7,roughness:.3}), [0,.32,0]));
+   const fl = new T.Group(); fl.position.y = .1; fl.add(mesh(CONE(.45,1.3,20), glow(0xff8a1f,.85), [0,-.65,0], null, [Math.PI,0,0])); fl.add(mesh(CONE(.25,.8,16), glow(0xfff36b,.95), [0,-.4,0], null, [Math.PI,0,0])); g.add(fl);
+   return {g, seat:[0,1.75,0], k:.5, flame:fl}; },
+  s1:()=>{ const g = new T.Group(), brown = mat(0xa86b32,{roughness:.9});
+   g.add(mesh(CYL(.75,.62,.95,28,true), new T.MeshStandardMaterial({color:0xa86b32, roughness:.9, side:T.DoubleSide, map:stripes(['#a86b32','#8a5526'])}), [0,.48,0]));
+   g.add(mesh(new T.CircleGeometry(.62,28), brown, [0,.02,0], null, [-Math.PI/2,0,0]));
+   g.add(mesh(new T.TorusGeometry(.75,.07,8,32), mat(0x6b4420), [0,.95,0], null, [Math.PI/2,0,0]));
+   [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([x,z]) => g.add(mesh(CYL(.02,.02,2.3,4), mat(0x3a2414), [x*.6,2.1,z*.6], null, [-z*.12,0,x*.12])));
+   g.add(mesh(SPH(1.55,32,24), mat(0xffffff,{map:stripes(['#ff5a5f','#ffcc29','#19c37d','#4fd1ff','#7d4ce0']), roughness:.5}), [0,4.5,0], [1,1.12,1]));
+   g.add(mesh(CYL(.45,.35,.3,20), mat(0x6b7280,{metalness:.6}), [0,3.05,0]));
+   const fl = new T.Group(); fl.add(mesh(CONE(.18,.5,12), glow(0xff8a1f), [0,3.45,0])); g.add(fl);
+   return {g, seat:[0,.12,0], k:.4, flame:fl, alwaysFlame:true}; },
+  s2:()=>{ const g = new T.Group();
+   g.add(mesh(CAP(.55,1.6,24), mat(0xb5651d,{roughness:.6}), [0,.5,0], [1.15,.75,1], [Math.PI/2,0,0]));
+   g.add(mesh(CAP(.57,1.62,24), mat(0xffffff), [0,.5,0], [1.16,.2,1.01], [Math.PI/2,0,0]));
+   g.add(mesh(CYL(.05,.06,3.4,10), mat(0x6b4420), [0,2.1,-.75]));
+   const sh = new T.Shape(); sh.moveTo(0,0); sh.lineTo(0,2.6); sh.lineTo(1.5,0); sh.lineTo(0,0);
+   const sail = wing(sh, new T.MeshStandardMaterial({color:0xffffff, roughness:.8, side:T.DoubleSide}), .02); sail.position.set(.06,.75,-.75); sail.rotation.y = -Math.PI/2+.25; g.add(sail);
+   g.add(mesh(new T.PlaneGeometry(.5,.32), new T.MeshStandardMaterial({map:flagTexture(save.avatar.flag || 'CO'), side:T.DoubleSide}), [.27,3.65,-.75]));
+   g.rotation.y = 1.0;
+   return {g, seat:[0,.35,.2], k:.55, anim:(t,fly) => { g.rotation.z = Math.sin(t*1.6)*.06; sail.scale.z = 1 + Math.sin(t*3)*.08; }}; },
+  s3:()=>{ const g = new T.Group(), red = mat(0xe8463b,{roughness:.35}), yel = mat(0xffcc29,{roughness:.4});
+   g.add(mesh(CAP(.5,2.2,24), red, [0,.8,0], [1,.95,1], [Math.PI/2,0,0]));
+   g.add(mesh(BOX(3.8,.1,.85), yel, [0,.72,.25]));
+   [-1,1].forEach(s => g.add(mesh(new T.CircleGeometry(.18,20), mat(0x2b7fff), [s*1.55,.78,.25], null, [-Math.PI/2,0,0])));
+   g.add(mesh(BOX(1.4,.08,.5), yel, [0,1.0,-1.45])); g.add(mesh(BOX(.08,.6,.5), red, [0,1.3,-1.5]));
+   g.add(mesh(new T.PlaneGeometry(.9,.45), glass(.35), [0,1.45,.62], null, [-.5,0,0]));
+   g.add(mesh(CONE(.18,.3,16), mat(0xdddddd,{metalness:.6}), [0,.8,1.72], null, [Math.PI/2,0,0]));
+   const prop = new T.Group(); prop.position.set(0,.8,1.78); [0,1].forEach(i => prop.add(mesh(BOX(.12,1.3,.04), mat(0x3a2a20), [0,0,0], null, [0,0,i*Math.PI/2]))); g.add(prop);
+   [-1,1].forEach(s => { g.add(mesh(CYL(.03,.03,.5,6), mat(0x333333), [s*.5,.35,.5])); g.add(mesh(new T.TorusGeometry(.13,.06,8,16), mat(0x222222), [s*.5,.13,.5], null, [0,Math.PI/2,0])); });
+   g.rotation.y = .6;
+   return {g, seat:[-.11,.6,-.16], k:.48, tilt:.35, anim:(t,fly) => { prop.rotation.z = t*(fly ? 40 : 6); }}; },
+  s4:()=>{ const g = new T.Group(), body = mat(0x2b7fff,{roughness:.35});
+   g.add(mesh(new T.SphereGeometry(1.05,32,20,0,Math.PI*2,Math.PI*.42,Math.PI*.58), body, [0,1.15,0]));
+   g.add(mesh(new T.SphereGeometry(1.06,32,20,0,Math.PI*2,0,Math.PI*.42), glass(.18), [0,1.15,0], [1,1.45,1]));
+   g.add(mesh(CYL(.12,.2,1.9,12), body, [0,1.1,-1.75], null, [Math.PI/2+.15,0,0]));
+   const tr = new T.Group(); tr.position.set(.15,1.35,-2.65); [0,1].forEach(i => tr.add(mesh(BOX(.05,.6,.08), mat(0x333333), [0,0,0], null, [i*Math.PI/2,0,0]))); tr.rotation.y = Math.PI/2; g.add(tr);
+   g.add(mesh(CYL(.06,.06,.35,8), mat(0x333333), [0,2.85,0]));
+   const rot = new T.Group(); rot.position.set(0,3.02,0); [0,1].forEach(i => rot.add(mesh(BOX(3.6,.04,.18), mat(0x222222), [0,0,0], null, [0,i*Math.PI/2,0]))); g.add(rot);
+   [-1,1].forEach(s => { g.add(mesh(CAP(.05,1.6,8), mat(0x333333), [s*.6,.05,0], null, [Math.PI/2,0,0])); g.add(mesh(CYL(.03,.03,.3,6), mat(0x333333), [s*.6,.2,.4])); g.add(mesh(CYL(.03,.03,.3,6), mat(0x333333), [s*.6,.2,-.4])); });
+   return {g, seat:[0,.55,0], k:.5, anim:(t,fly) => { rot.rotation.y = t*(fly ? 30 : 3); tr.rotation.x = t*(fly ? 40 : 4); }}; },
+  s5:()=>{ const g = new T.Group();
+   g.add(mesh(SPH(1.9,40,20), mat(0xb8c4d6,{metalness:.8,roughness:.25}), [0,.75,0], [1,.26,1]));
+   g.add(mesh(new T.TorusGeometry(1.9,.06,8,48), mat(0x7d4ce0,{metalness:.6}), [0,.75,0], null, [Math.PI/2,0,0]));
+   const lights = []; for (let i=0;i<12;i++){ const a = i/12*Math.PI*2, l = mesh(SPH(.1,10,8), glow([0xff5a5f,0xffcc29,0x19c37d,0x4fd1ff][i%4],1), [Math.cos(a)*1.7,.8,Math.sin(a)*1.7]); g.add(l); lights.push(l); }
+   g.add(mesh(new T.SphereGeometry(1.25,32,16,0,Math.PI*2,0,Math.PI/2), glass(.2,0xa6ffcf), [0,1.1,0], [1,1.45,1]));
+   const beam = mesh(CONE(1.2,1.4,24,true), glow(0x9effb0,.25), [0,-.25,0]); g.add(beam);
+   return {g, seat:[0,.7,0], k:.5, es:.75, flame:beam, anim:(t) => lights.forEach((l,i) => l.scale.setScalar(.7 + .5*Math.abs(Math.sin(t*4 + i)))) }; },
+  x8:()=>flyer({c:0x6b3e1e, b:0x8a5a2b, headC:0xffffff, beak:0xffcc29, wingC:0x5a3519}),
+  x9:()=>flyer({c:0x22b573, b:0xffd166, wingC:0x8a4fff, snout:true, bat:true, feet:0x1a8a55}),
+  x10:()=>{ const g = new T.Group();
+   g.add(mesh(new T.IcosahedronGeometry(.9,1), mat(0x8fa3c7,{roughness:.8,flatShading:true}), [0,.85,0], [1.1,.9,1]));
+   g.add(mesh(SPH(1.1,20,14), glow(0x4fd1ff,.18), [0,.85,0]));
+   const fl = new T.Group(); fl.add(mesh(CONE(.9,2.8,24,true), glow(0xff8a1f,.55), [0,-1.1,0], null, [Math.PI,0,0])); fl.add(mesh(CONE(.5,2,20), glow(0xfff36b,.7), [0,-.75,0], null, [Math.PI,0,0])); g.add(fl);
+   return {g, seat:[0,1.15,0], k:.55, flame:fl, alwaysFlame:true}; }
+ };
+
+ let root = null, rig = null, exp = null, ship = null, eyes = [], body = null, head = null, pet = null, sig = '', pop = 1, ride = null, puffs = [], onDone = null;
  function build(a){
   if (root){ scene.remove(root); const keep = new Set(Object.values(geo)); root.traverse(o => { if (o.material?.map) o.material.map.dispose(); o.material?.dispose?.(); if (o.geometry && !keep.has(o.geometry)) o.geometry.dispose(); }); }
   root = new T.Group(); scene.add(root);
@@ -996,7 +1210,8 @@ const AV3D = (() => {
   const dark = mat(0x3a2414, {roughness:.8}), boot = mat(0x5a3519, {roughness:.7});
   // sombra
   root.add(mesh(new T.CircleGeometry(.75, 32), new T.MeshBasicMaterial({map:tex(128,128,(x)=>{ const g=x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,'rgba(0,0,30,.45)'); g.addColorStop(1,'rgba(0,0,30,0)'); x.fillStyle=g; x.fillRect(0,0,128,128); }), transparent:true, depthWrite:false}), [0,.01,0], null, [-Math.PI/2,0,0]));
-  body = new T.Group(); root.add(body);
+  rig = new T.Group(); root.add(rig); exp = new T.Group(); rig.add(exp);
+  body = new T.Group(); exp.add(body);
   // piernas y botas
   [-1,1].forEach(s => { body.add(mesh(new T.CapsuleGeometry(.15,.28,6,14), suit, [s*.18,.42,0])); body.add(mesh(new T.SphereGeometry(.2,20,14), boot, [s*.18,.14,.06], [1,.7,1.25])); });
   // cuerpo
@@ -1011,7 +1226,7 @@ const AV3D = (() => {
   // brazos
   [-1,1].forEach(s => { const arm = new T.Group(); arm.position.set(s*.47,1.2,0); arm.rotation.z = s*.32; arm.add(mesh(new T.CapsuleGeometry(.12,.38,6,12), suit, [0,-.25,0])); arm.add(mesh(new T.SphereGeometry(.13,16,12), skin, [0,-.52,0])); arm.userData.s = s; body.add(arm); });
   // cabeza
-  head = new T.Group(); head.position.set(0,0,0); root.add(head);
+  head = new T.Group(); head.position.set(0,0,0); exp.add(head);
   head.add(mesh(new T.SphereGeometry(.62,40,28), skin, [0,1.78,0], [1,.96,.95]));
   [-1,1].forEach(s => head.add(mesh(new T.SphereGeometry(.13,16,12), skin, [s*.6,1.76,0], [.7,1,1])));
   eyes = [];
@@ -1028,10 +1243,45 @@ const AV3D = (() => {
   // mascota
   const pe = item('pet', a.pet).e;
   pet = null;
-  if (pe){ pet = new T.Sprite(new T.SpriteMaterial({map:emojiTex(pe), transparent:true})); pet.scale.set(.75,.75,.75); pet.position.set(.95,.4,.35); root.add(pet); }
+  if (pe){
+   if (PETS3D[a.pet]){ pet = PETS3D[a.pet](); pet.scale.setScalar(1.15); pet.rotation.y = -.75; }
+   else { pet = new T.Group(); const sp = new T.Sprite(new T.SpriteMaterial({map:emojiTex(pe), transparent:true})); sp.scale.set(.75,.75,.75); sp.position.y = .4; pet.add(sp); }
+   pet.position.set(.95,0,.55); root.add(pet);
+  }
+  // nave (aparece al despegar)
+  const mk = SHIPS3D[a.ship] || SHIPS3D.s0;
+  ship = mk(); ship.g.visible = false; rig.add(ship.g);
+  if (ship.flame) ship.flame.visible = !!ship.alwaysFlame;
+  puffs = [];
+  const pm = new T.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:0, roughness:1, depthWrite:false});
+  for (let i=0;i<10;i++){ const m = mesh(SPH(.35,12,8), pm.clone(), [0,0,0]); m.visible = false; root.add(m); puffs.push(m); }
+  ride = null;
   pop = .6;
  }
 
+ const ease = x => x<0 ? 0 : x>1 ? 1 : x*x*(3-2*x);
+ const lerp = (a,b,p) => a + (b-a)*p;
+ function rideStep(t){
+  const e = t - ride.t0, sh = ship, k = sh.k, es = sh.es || 1, [sx,sy,sz] = sh.seat;
+  const arms = body.children.filter(c => c.userData.s);
+  let rs = 1, ry = 0, ex = 0, ey = 0, ez = 0, esc = 1, ss = 1, tilt = 0, jx = 0;
+  if (e < .7){ const p = ease(e/.7); rs = lerp(1,k,p); ss = p; ex = lerp(0,sx,p); ez = lerp(0,sz,p); ey = lerp(0,sy,p) + Math.sin(Math.PI*p)*1.2; esc = lerp(1,es,p); }
+  else if (e < 4.9){ rs = k; ss = 1; ex = sx; ey = sy; ez = sz; esc = es;
+   if (e < 1.5){ jx = (Math.random()-.5)*.06; }
+   else if (e < 2.7){ const p = (e-1.5)/1.2; ry = p*p*9; tilt = (sh.tilt||0)*Math.min(1,p*3); }
+   else if (e < 3.2){ ry = 9; }
+   else if (e < 4.6){ const p = ease((e-3.2)/1.4); ry = lerp(9,0,p); jx = Math.sin(p*Math.PI*2)*.25*(1-p); }
+   else ry = 0;
+  } else { const p = ease((e-4.9)/.7); rs = lerp(k,1,p); ss = 1-p; ex = lerp(sx,0,p); ez = lerp(sz,0,p); ey = lerp(sy,0,p) + Math.sin(Math.PI*p)*1.2; esc = lerp(es,1,p); }
+  rig.scale.setScalar(rs); rig.position.set(jx, ry, 0); rig.rotation.x = -tilt;
+  exp.position.set(ex, ey, ez); exp.scale.setScalar(esc);
+  ship.g.visible = ss > .01; ship.g.scale.setScalar(Math.max(.001, ss));
+  if (ship.flame) ship.flame.visible = !!ship.alwaysFlame || (e > 1.0 && e < 4.7);
+  const cheer = e > .7 && e < 4.9;
+  arms.forEach(a => a.rotation.z = a.userData.s * (cheer ? 2.5 + Math.sin(t*10)*.25 : .32));
+  puffs.forEach((m,i) => { const d = e - 1.2 - i*.06; m.visible = d > 0 && d < 1.6; if (!m.visible) return; const a = i/puffs.length*Math.PI*2; m.position.set(Math.cos(a)*(.4+d*1.1), .15+d*.25, Math.sin(a)*(.4+d*1.1)*.6); m.scale.setScalar(.4+d*.9); m.material.opacity = .85*(1-d/1.6); });
+  if (e >= 5.6){ ride = null; rig.position.set(0,0,0); rig.scale.setScalar(1); rig.rotation.x = 0; exp.position.set(0,0,0); exp.scale.setScalar(1); ship.g.visible = false; if (ship.flame) ship.flame.visible = !!ship.alwaysFlame; arms.forEach(a => a.rotation.z = a.userData.s*.32); const f = onDone; onDone = null; f?.(); }
+ }
  let host = null, raf = 0, rot = .35, vel = 0, dragX = null, blinkAt = 0, wave = 0;
  function size(){ const w = host.clientWidth || 200, h = host.clientHeight || 240; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
  function loop(now){
@@ -1045,8 +1295,11 @@ const AV3D = (() => {
   if (now > blinkAt){ blinkAt = now + 2500 + Math.random()*3000; }
   const bl = Math.max(0, 1 - Math.abs(blinkAt - now - 2400)/80);
   eyes.forEach(e => e.scale.y = 1 - bl*.9);
-  if (wave > 0){ wave -= .02; body.children.filter(c=>c.userData.s===1).forEach(a => a.rotation.z = .32 + Math.sin(wave*20)*.6 + .9*Math.min(1,wave*3)); }
-  if (pet) pet.position.y = .45 + Math.abs(Math.sin(t*3))*.12;
+  if (wave > 0 && !ride){ wave -= .02; body.children.filter(c=>c.userData.s===1).forEach(a => a.rotation.z = .32 + Math.sin(wave*20)*.6 + .9*Math.min(1,wave*3)); }
+  if (pet){ const sp = ride ? 9 : 3; pet.position.y = Math.abs(Math.sin(t*sp))*(ride ? .3 : .08); pet.userData.anim?.(t); }
+  ship.anim?.(t, !!ride);
+  if (ship.flame?.visible) ship.flame.scale.set(1, .85 + Math.random()*.3, 1);
+  if (ride) rideStep(now/1000);
   renderer.render(scene, camera);
   raf = requestAnimationFrame(loop);
  }
@@ -1062,7 +1315,9 @@ const AV3D = (() => {
    host = el; size();
    if (!raf) raf = requestAnimationFrame(loop);
   },
-  wave(){ wave = 1; }
+  wave(){ wave = 1; },
+  fly(done){ if (ride || !host) return false; ride = {t0: performance.now()/1000}; onDone = done; wave = 0; return true; },
+  flying(){ return !!ride; }
  };
 })();
 addEventListener('resize', () => { if (AV3D && document.querySelector('.av3d canvas')) AV3D.mount(document.querySelector('.av3d canvas').parentNode, save.avatar); });
@@ -1076,10 +1331,10 @@ function renderAvatar(){
  $('walletG').textContent = `💎 ${save.gems}`;
  $('chestBtn').textContent = `🎁 Abrir cofre · 💎 ${CHEST}`;
  $('chestBtn').disabled = save.gems < CHEST;
- $('avStage').innerHTML = `<div id="avBox"></div><div><div class="bigship">${item('ship',save.avatar.ship).e}</div>
+ $('avStage').innerHTML = `<div id="avBox"></div><div>${AV3D ? `<button class="big" id="flyBtn">${item('ship',save.avatar.ship).e} ¡Despegar!</button>` : `<div class="bigship">${item('ship',save.avatar.ship).e}</div>`}
   <b style="font-size:20px">¡Tu explorador está listo para la misión!</b>
   <div class="chips" style="margin-top:10px">${SKINS.map((c,i)=>`<button class="chip${save.avatar.skin===i?' on':''}" data-skin="${i}" aria-label="Tono de piel ${i+1}"><span style="display:block;width:26px;height:26px;border-radius:50%;background:${c};border:2px solid #fff"></span></button>`).join('')}</div>
-  ${AV3D ? '<small style="display:block;margin-top:8px;color:#d7defc">👆 Arrástralo para girarlo · tócalo para que salude</small>' : ''}</div>`;
+  ${AV3D ? '<small style="display:block;margin-top:8px;color:#d7defc">👆 Arrástralo para girarlo · tócalo para que salude · con ¡Despegar! se sube a su nave</small>' : ''}</div>`;
  drawAvatar($('avBox'));
  $('avTabs').innerHTML = TABS.map(([k,n]) => `<button class="tab${avTab===k?' on':''}" data-tab="${k}">${n}</button>`).join('');
  if (avTab==='hair'){
@@ -1102,6 +1357,11 @@ function renderAvatar(){
   return `<button class="item${on?' on':''}${!own && (it.p<0 || save.coins<it.p)?' cant':''}" data-item="${it.id}"><span class="ic">${ic}</span><b>${it.n}</b>${it.r?`<span class="rar ${it.r}">${it.r}</span>`:''}<small>${lbl}</small></button>`;
  }).join('');
 }
+function flyNow(){
+ if (!AV3D || AV3D.flying()) return;
+ const b = $('flyBtn'); if (b) b.disabled = true;
+ if (AV3D.fly(() => { const x = $('flyBtn'); if (x) x.disabled = false; })){ sfx.launch(); }
+}
 function hairIcon(id){ return {corto:'💇',puntas:'⚡',rizado:'🌀',largo:'👱',coleta:'🎀',mohicano:'🦔',rapado:'💈',calvo:'👨‍🦲'}[id] || '💇'; }
 function useItem(id){
  const it = item(avTab,id), own = it.p===0 || save.owned.includes(id);
@@ -1111,6 +1371,7 @@ function useItem(id){
   save.coins -= it.p; save.owned.push(id); sfx.coin(); toast(`¡Compraste: ${it.n}!`);
  } else sfx.click();
  save.avatar[avTab] = id; store(); checkMedals(); renderAvatar();
+ if (avTab==='ship' && AV3D){ $('avStage').scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(flyNow, 500); }
  burst($('avStage'), 16);
 }
 
@@ -1740,7 +2001,7 @@ $('avItems').onclick = e => {
  if (h || hc){ if (h) save.avatar.hair = h.dataset.hair; else save.avatar.hairC = +hc.dataset.hairc; store(); sfx.click(); renderAvatar(); AV3D?.wave(); return; }
  const b = e.target.closest('[data-item]'); if (b) useItem(b.dataset.item);
 };
-$('avStage').onclick = e => { const b = e.target.closest('[data-skin]'); if (!b) return; save.avatar.skin = +b.dataset.skin; store(); sfx.click(); renderAvatar(); };
+$('avStage').onclick = e => { if (e.target.closest('#flyBtn')){ flyNow(); return; } const b = e.target.closest('[data-skin]'); if (!b) return; save.avatar.skin = +b.dataset.skin; store(); sfx.click(); renderAvatar(); };
 $('modal').onclick = e => { if (e.target.id==='modal' && !$('nextBtn')) closeModal(); };
 $('resetBtn').onclick = e => {
  const r = e.currentTarget;
