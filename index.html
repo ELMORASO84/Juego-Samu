@@ -22,9 +22,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
 button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 h1,h2,h3{line-height:1.05;margin:0}
-.wrap{max-width:820px;margin:0 auto;padding:12px 16px 40px;position:relative}
+.wrap{max-width:820px;margin:0 auto;padding:76px 16px 40px;position:relative}
 /* HUD */
-.hud{position:sticky;top:0;z-index:20;background:rgba(15,35,128,.92);backdrop-filter:blur(6px);border-bottom:2px solid rgba(255,255,255,.12)}
+.hud{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(15,35,128,.92);backdrop-filter:blur(6px);border-bottom:2px solid rgba(255,255,255,.12)}
 .hud .in{max-width:820px;margin:0 auto;padding:8px 12px;display:flex;gap:6px;align-items:center}
 .pill{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-weight:700;display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:16px}
 .pill b{color:var(--sun)}
@@ -274,6 +274,7 @@ h1,h2,h3{line-height:1.05;margin:0}
 <body>
 <header class="hud"><div class="in">
  <button class="ib" id="homeBtn" aria-label="Inicio">🏠</button>
+ <button class="ib" id="backBtn" aria-label="Volver" hidden>⬅️</button>
  <span class="brand">Rescate Geo & Turbo 15</span>
  <span class="sp"></span>
  <span class="pill" title="Puntos">⭐ <b id="hScore">0</b></span>
@@ -996,12 +997,26 @@ const AV3D = (() => {
  const BOX = (x, y, z) => new T.BoxGeometry(x, y, z);
  const glass = (o=.22, c=0xbfefff) => new T.MeshStandardMaterial({color:c, transparent:true, opacity:o, roughness:.05, metalness:.2, depthWrite:false, side:T.DoubleSide});
  const glow = (c, o=.9) => new T.MeshStandardMaterial({color:c, emissive:c, emissiveIntensity:1.2, transparent:true, opacity:o, depthWrite:false});
- function cuteEye(p, r=.07){ const e = new T.Group(); e.position.set(...p); e.add(mesh(SPH(r,16,12), mat(0x111426,{roughness:.15}))); e.add(mesh(SPH(r*.36,10,8), mat(0xffffff,{emissive:0xffffff,emissiveIntensity:.7}), [r*.3,r*.35,r*.72])); return e; }
+ // Ojos brillantes: iris de color, pupila grande y dos brillitos (parpadean)
+ let irisC = 0x7a4a1f;
+ const shine = () => new T.MeshBasicMaterial({color:0xffffff});
+ function cuteEye(p, r=.07){
+  r *= 1.25;
+  const e = new T.Group(); e.position.set(...p); e.userData.eye = true;
+  e.add(mesh(SPH(r,20,16), mat(0x14172b,{roughness:.1, metalness:.1}), [0,0,0], [1,1.12,.62]));
+  const z = r*.63;
+  e.add(mesh(new T.CircleGeometry(r*.78,28), mat(irisC,{roughness:.2, emissive:irisC, emissiveIntensity:.25}), [0,-r*.06,z], [1,1.1,1]));
+  e.add(mesh(new T.CircleGeometry(r*.46,24), mat(0x05060c,{roughness:.1}), [0,-r*.04,z+.001], [1,1.1,1]));
+  e.add(mesh(new T.CircleGeometry(r*.3,16), shine(), [r*.28,r*.32,z+.002]));
+  e.add(mesh(new T.CircleGeometry(r*.14,12), shine(), [-r*.26,-r*.3,z+.002]));
+  return e;
+ }
  const wing = (shape, m, d=.03) => mesh(new T.ExtrudeGeometry(shape, {depth:d, bevelEnabled:false}), m);
  function batWing(){ const s = new T.Shape(); s.moveTo(0,0); s.lineTo(.9,.5); s.lineTo(.75,.05); s.lineTo(.6,.25); s.lineTo(.45,-.05); s.lineTo(.3,.12); s.lineTo(.15,-.12); s.lineTo(0,0); return s; }
 
  // Animales de cuatro patas: perro, gato, zorro, panda, león, unicornio, mini dragón
  function quad(o){
+  irisC = o.iris ?? 0x7a4a1f;
   const g = new T.Group(), c = mat(o.c, {roughness:.75}), b = mat(o.b ?? o.c, {roughness:.75}), legM = mat(o.leg ?? o.c, {roughness:.75}), earM = mat(o.earC ?? o.c, {roughness:.75});
   g.add(mesh(CAP(.2,.3), c, [0,.32,0], [1,1,1], [Math.PI/2,0,0]));
   g.add(mesh(SPH(.16), b, [0,.27,.08], [1,.8,1.2]));
@@ -1035,6 +1050,7 @@ const AV3D = (() => {
  }
  // Aves: loro, búho, pingüino
  function bird(o){
+  irisC = o.iris ?? 0x6b3a12;
   const g = new T.Group(), c = mat(o.c, {roughness:.7});
   g.add(mesh(SPH(.26,24,18), c, [0,.36,0], [1,1.15,1]));
   g.add(mesh(SPH(.2), mat(o.b, {roughness:.8}), [0,.3,.15], [.95,1.05,.6]));
@@ -1051,6 +1067,7 @@ const AV3D = (() => {
   return g;
  }
  function turtle(){
+  irisC = 0x3a7a2a;
   const g = new T.Group(), skin = mat(0x8bd35a, {roughness:.7});
   const shell = tex(256,128,(x,w,h)=>{ x.fillStyle='#2f8a3a'; x.fillRect(0,0,w,h); x.strokeStyle='#bfe07a'; x.lineWidth=5; for (let i=0;i<6;i++) for (let j=0;j<3;j++){ const cx=i*48+(j%2)*24, cy=j*48+10; x.beginPath(); for (let k=0;k<6;k++){ const a=k/6*Math.PI*2; x.lineTo(cx+Math.cos(a)*22, cy+Math.sin(a)*22); } x.closePath(); x.stroke(); } });
   g.add(mesh(new T.SphereGeometry(.34,32,16,0,Math.PI*2,0,Math.PI/2), mat(0xffffff,{map:shell, roughness:.5}), [0,.12,0], [1,.85,1.1]));
@@ -1063,6 +1080,7 @@ const AV3D = (() => {
   return g;
  }
  function octopus(){
+  irisC = 0xff5fa8;
   const g = new T.Group(), m = mat(0xb05cff, {roughness:.5});
   g.add(mesh(SPH(.27,28,20), m, [0,.5,0], [1,1.15,1]));
   [-1,1].forEach(s => g.add(cuteEye([s*.1,.52,.23],.06)));
@@ -1080,10 +1098,11 @@ const AV3D = (() => {
   head.add(mesh(SPH(.25,28,20), m, [0,0,0], [1.1,.95,1]));
   [-1,1].forEach(s => head.add(mesh(SPH(.09,16,12), mat(0x0b0b1a,{roughness:.05,metalness:.4}), [s*.11,.0,.19], [1,1.4,.5], [0,0,s*.5])));
   [-1,1].forEach(s => { head.add(mesh(CYL(.012,.012,.22,6), m, [s*.1,.28,0], null, [0,0,-s*.3])); head.add(mesh(SPH(.045,10,8), glow(0xfff36b,1), [s*.14,.39,0])); });
-  g.userData.anim = t => { g.position.y = .08 + Math.sin(t*2.5)*.05; head.rotation.z = Math.sin(t*1.5)*.15; };
+  g.userData.float = .1; g.userData.anim = t => { head.rotation.z = Math.sin(t*1.5)*.15; };
   return g;
  }
  function trex(){
+  irisC = 0xe0a020;
   const g = new T.Group(), m = mat(0x3fbf5a, {roughness:.7}), b = mat(0xc8f08a, {roughness:.8});
   g.add(mesh(CAP(.2,.25), m, [0,.42,0], null, [.5,0,0]));
   g.add(mesh(SPH(.15), b, [0,.42,.12], [1,1.2,.6]));
@@ -1099,24 +1118,25 @@ const AV3D = (() => {
  }
  const PETS3D = {
   p1:()=>quad({c:0xf4d9a8, b:0xfff4e0, ear:'flop', earC:0x9a5b2c, tail:'short', tongue:true}),
-  p2:()=>quad({c:0xffa64d, b:0xffe8cc, ear:'point', tail:'long', nose:0xff7a99, whisk:true}),
-  p3:()=>bird({c:0x22c55e, b:0xfff176, head:0xef4444, beak:0xffcc29, w:0x2b7fff, tailC:0x2b7fff, flap:9}),
+  p2:()=>quad({iris:0x3fbf5a, c:0xffa64d, b:0xffe8cc, ear:'point', tail:'long', nose:0xff7a99, whisk:true}),
+  p3:()=>bird({iris:0xffb020, c:0x22c55e, b:0xfff176, head:0xef4444, beak:0xffcc29, w:0x2b7fff, tailC:0x2b7fff, flap:9}),
   p4:()=>turtle(),
-  p5:()=>bird({c:0x1f2937, b:0xffffff, beak:0xff9f1c, feet:0xff9f1c, flap:4}),
-  p6:()=>quad({c:0xff7a1a, b:0xffffff, ear:'point', earC:0xff7a1a, tail:'bushy', leg:0x3a2a20}),
+  p5:()=>bird({iris:0x2b7fff, c:0x1f2937, b:0xffffff, beak:0xff9f1c, feet:0xff9f1c, flap:4}),
+  p6:()=>quad({iris:0xe0a020, c:0xff7a1a, b:0xffffff, ear:'point', earC:0xff7a1a, tail:'bushy', leg:0x3a2a20}),
   p7:()=>quad({c:0xffffff, b:0xffffff, ear:'round', earC:0x1b1b1b, leg:0x1b1b1b, patch:0x1b1b1b, tail:'short'}),
-  p8:()=>quad({c:0xffffff, b:0xffffff, ear:'point', tail:'tuft', tuftC:0xff7ac8, horn:0xb68cff, longLegs:true, hoof:0xffc0e8}),
+  p8:()=>quad({iris:0x8a4fff, c:0xffffff, b:0xffffff, ear:'point', tail:'tuft', tuftC:0xff7ac8, horn:0xb68cff, longLegs:true, hoof:0xffc0e8}),
   x11:()=>trex(),
   x12:()=>octopus(),
-  x13:()=>bird({c:0x8b5a2b, b:0xe9cfa3, beak:0xffb020, ring:0xfff2b0, tufts:true, flap:3}),
-  x14:()=>quad({c:0x8a4fff, b:0xffd166, ear:'point', earC:0x8a4fff, tail:'spade', horns:true, wings:0xff5fa8}),
-  x15:()=>quad({c:0xf2b84b, b:0xffe3a3, ear:'round', mane:0xb5651d, tail:'tuft'}),
+  x13:()=>bird({iris:0xff9f1c, c:0x8b5a2b, b:0xe9cfa3, beak:0xffb020, ring:0xfff2b0, tufts:true, flap:3}),
+  x14:()=>quad({iris:0xffcc29, c:0x8a4fff, b:0xffd166, ear:'point', earC:0x8a4fff, tail:'spade', horns:true, wings:0xff5fa8}),
+  x15:()=>quad({iris:0xc77d1a, c:0xf2b84b, b:0xffe3a3, ear:'round', mane:0xb5651d, tail:'tuft'}),
   x16:()=>alien()
  };
 
  // ---------- Naves: cada una dice dónde va parado el explorador ----------
  function stripes(cols, horiz=false){ return tex(256,256,(x,w,h)=>{ const n = cols.length*2; for (let i=0;i<n;i++){ x.fillStyle = cols[i%cols.length]; if (horiz) x.fillRect(0,i*h/n,w,h/n+1); else x.fillRect(i*w/n,0,w/n+1,h); } }); }
  function flyer(o){
+  irisC = o.iris ?? 0x7a4a1f;
   // águila o dragón: el explorador va montado en la espalda
   const g = new T.Group(), m = mat(o.c, {roughness:.7});
   g.add(mesh(CAP(.6,1.3,20), m, [0,.9,0], [1,.85,1], [Math.PI/2,0,0]));
@@ -1201,6 +1221,8 @@ const AV3D = (() => {
    return {g, seat:[0,1.15,0], k:.55, flame:fl, alwaysFlame:true}; }
  };
 
+ const PET_HOME = [.88,0,.55], PET_RIDE = [.66,1.3,.2];
+ let petAct = null, petMode = 0, hearts = [];
  let root = null, rig = null, exp = null, ship = null, eyes = [], body = null, head = null, pet = null, sig = '', pop = 1, ride = null, puffs = [], onDone = null;
  function build(a){
   if (root){ scene.remove(root); const keep = new Set(Object.values(geo)); root.traverse(o => { if (o.material?.map) o.material.map.dispose(); o.material?.dispose?.(); if (o.geometry && !keep.has(o.geometry)) o.geometry.dispose(); }); }
@@ -1244,15 +1266,20 @@ const AV3D = (() => {
   const pe = item('pet', a.pet).e;
   pet = null;
   if (pe){
-   if (PETS3D[a.pet]){ pet = PETS3D[a.pet](); pet.scale.setScalar(1.15); pet.rotation.y = -.75; }
-   else { pet = new T.Group(); const sp = new T.Sprite(new T.SpriteMaterial({map:emojiTex(pe), transparent:true})); sp.scale.set(.75,.75,.75); sp.position.y = .4; pet.add(sp); }
-   pet.position.set(.95,0,.55); root.add(pet);
+   let model;
+   if (PETS3D[a.pet]){ model = PETS3D[a.pet](); model.scale.setScalar(1.15); }
+   else { model = new T.Group(); const sp = new T.Sprite(new T.SpriteMaterial({map:emojiTex(pe), transparent:true})); sp.scale.set(.75,.75,.75); sp.position.y = .4; model.add(sp); }
+   pet = new T.Group(); pet.add(model); pet.userData.model = model; pet.rotation.y = -.75;
+   pet.userData.eyes = []; model.traverse(o => { if (o.userData.eye) pet.userData.eyes.push(o); });
+   pet.position.set(...PET_HOME); root.add(pet);
   }
   // nave (aparece al despegar)
   const mk = SHIPS3D[a.ship] || SHIPS3D.s0;
   ship = mk(); ship.g.visible = false; rig.add(ship.g);
   if (ship.flame) ship.flame.visible = !!ship.alwaysFlame;
-  puffs = [];
+  puffs = []; petAct = null;
+  hearts = []; const hm = new T.SpriteMaterial({map:emojiTex('❤️'), transparent:true, depthWrite:false}), wm = new T.SpriteMaterial({map:emojiTex('👋'), transparent:true, depthWrite:false});
+  for (let i=0;i<7;i++){ const h = new T.Sprite(i ? hm : wm); h.visible = false; root.add(h); hearts.push(h); }
   const pm = new T.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:0, roughness:1, depthWrite:false});
   for (let i=0;i<10;i++){ const m = mesh(SPH(.35,12,8), pm.clone(), [0,0,0]); m.visible = false; root.add(m); puffs.push(m); }
   ride = null;
@@ -1274,13 +1301,19 @@ const AV3D = (() => {
    else ry = 0;
   } else { const p = ease((e-4.9)/.7); rs = lerp(k,1,p); ss = 1-p; ex = lerp(sx,0,p); ez = lerp(sz,0,p); ey = lerp(sy,0,p) + Math.sin(Math.PI*p)*1.2; esc = lerp(es,1,p); }
   rig.scale.setScalar(rs); rig.position.set(jx, ry, 0); rig.rotation.x = -tilt;
+  if (pet){
+   if (pet.parent !== exp && e < 4.9){ exp.add(pet); petAct = null; pet.userData.model.rotation.set(0,0,0); hearts.forEach(h => h.visible = false); }
+   let pp = 1; if (e < .45) pp = ease(e/.45); else if (e > 4.9) pp = 1 - ease((e-4.9)/.6);
+   pet.position.set(lerp(PET_HOME[0],PET_RIDE[0],pp), lerp(PET_HOME[1],PET_RIDE[1],pp) + Math.sin(Math.PI*pp)*.6*(pp<1?1:0), lerp(PET_HOME[2],PET_RIDE[2],pp));
+   pet.scale.setScalar(lerp(1,.5,pp)); pet.rotation.y = lerp(-.75,-.2,pp);
+  }
   exp.position.set(ex, ey, ez); exp.scale.setScalar(esc);
   ship.g.visible = ss > .01; ship.g.scale.setScalar(Math.max(.001, ss));
   if (ship.flame) ship.flame.visible = !!ship.alwaysFlame || (e > 1.0 && e < 4.7);
   const cheer = e > .7 && e < 4.9;
   arms.forEach(a => a.rotation.z = a.userData.s * (cheer ? 2.5 + Math.sin(t*10)*.25 : .32));
   puffs.forEach((m,i) => { const d = e - 1.2 - i*.06; m.visible = d > 0 && d < 1.6; if (!m.visible) return; const a = i/puffs.length*Math.PI*2; m.position.set(Math.cos(a)*(.4+d*1.1), .15+d*.25, Math.sin(a)*(.4+d*1.1)*.6); m.scale.setScalar(.4+d*.9); m.material.opacity = .85*(1-d/1.6); });
-  if (e >= 5.6){ ride = null; rig.position.set(0,0,0); rig.scale.setScalar(1); rig.rotation.x = 0; exp.position.set(0,0,0); exp.scale.setScalar(1); ship.g.visible = false; if (ship.flame) ship.flame.visible = !!ship.alwaysFlame; arms.forEach(a => a.rotation.z = a.userData.s*.32); const f = onDone; onDone = null; f?.(); }
+  if (e >= 5.6){ ride = null; if (pet){ root.add(pet); pet.position.set(...PET_HOME); pet.scale.setScalar(1); pet.rotation.y = -.75; } rig.position.set(0,0,0); rig.scale.setScalar(1); rig.rotation.x = 0; exp.position.set(0,0,0); exp.scale.setScalar(1); ship.g.visible = false; if (ship.flame) ship.flame.visible = !!ship.alwaysFlame; arms.forEach(a => a.rotation.z = a.userData.s*.32); const f = onDone; onDone = null; f?.(); }
  }
  let host = null, raf = 0, rot = .35, vel = 0, dragX = null, blinkAt = 0, wave = 0;
  function size(){ const w = host.clientWidth || 200, h = host.clientHeight || 240; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
@@ -1296,7 +1329,26 @@ const AV3D = (() => {
   const bl = Math.max(0, 1 - Math.abs(blinkAt - now - 2400)/80);
   eyes.forEach(e => e.scale.y = 1 - bl*.9);
   if (wave > 0 && !ride){ wave -= .02; body.children.filter(c=>c.userData.s===1).forEach(a => a.rotation.z = .32 + Math.sin(wave*20)*.6 + .9*Math.min(1,wave*3)); }
-  if (pet){ const sp = ride ? 9 : 3; pet.position.y = Math.abs(Math.sin(t*sp))*(ride ? .3 : .08); pet.userData.anim?.(t); }
+  if (pet){
+   const m = pet.userData.model, base = m.userData.float || 0;
+   m.userData.anim?.(t);
+   let closed = false;
+   if (petAct){
+    const e = t - petAct.t0, d = petAct.mode ? 2.8 : 1.8, p = e/d, inn = Math.min(1, e*4, (d-e)*4);
+    if (petAct.mode === 0){ // saludo: se para, salta y mueve la cabeza
+     m.rotation.set(-.55*inn, 0, Math.sin(e*14)*.25*inn); m.position.y = base + Math.abs(Math.sin(e*7))*.2*inn;
+     const h = hearts[0]; h.visible = true; h.position.set(pet.position.x + .3, 1.45 + Math.sin(e*6)*.05, pet.position.z); h.scale.setScalar(.4*inn); h.material.rotation = Math.sin(e*12)*.4;
+    } else { // mimos: se acuesta panza arriba, cierra los ojos y salen corazones
+     m.rotation.set(0, 0, 1.45*inn); m.position.y = base + .12*inn + Math.sin(e*10)*.02; closed = inn > .5;
+     m.userData.anim?.(t*2.5);
+     hearts.slice(1).forEach((h,i) => { const q = (e*.7 + i/6) % 1; h.visible = e < d-.2; h.position.set(pet.position.x + Math.sin(i*2.1+q*4)*.3, .5 + q*1.3, pet.position.z); h.scale.setScalar(.32*(1-q*.5)); h.material.opacity = 1; });
+    }
+    if (e >= d){ petAct = null; m.rotation.set(0,0,0); hearts.forEach(h => h.visible = false); }
+   } else if (!ride) m.position.y = base + Math.abs(Math.sin(t*3))*.08;
+   else m.position.y = base + Math.abs(Math.sin(t*8))*.06;
+   const pb = Math.max(0, 1 - Math.abs(blinkAt - now - 2250)/80);
+   pet.userData.eyes.forEach(o => o.scale.y = closed ? .12 : 1 - pb*.9);
+  }
   ship.anim?.(t, !!ride);
   if (ship.flame?.visible) ship.flame.scale.set(1, .85 + Math.random()*.3, 1);
   if (ride) rideStep(now/1000);
@@ -1305,7 +1357,17 @@ const AV3D = (() => {
  }
  canvas.addEventListener('pointerdown', e => { dragX = e.clientX; vel = 0; canvas.setPointerCapture?.(e.pointerId); canvas.style.cursor='grabbing'; });
  canvas.addEventListener('pointermove', e => { if (dragX === null) return; const d = (e.clientX - dragX) * .012; rot += d; vel = d; dragX = e.clientX; });
- const up = e => { if (dragX !== null && Math.abs(vel) < .002){ wave = 1; } dragX = null; canvas.style.cursor='grab'; };
+ const ray = new T.Raycaster(), ndc = new T.Vector2();
+ function petTap(e){
+  if (!pet || ride) return false;
+  const r = canvas.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc, camera);
+  if (!ray.intersectObject(pet, true).length) return false;
+  if (!petAct){ petAct = {t0: performance.now()/1000, mode: petMode}; petMode = 1 - petMode; hearts.forEach(h => h.visible = false); petCb?.(petAct.mode); }
+  return true;
+ }
+ let petCb = null;
+ const up = e => { if (dragX !== null && Math.abs(vel) < .002){ if (!petTap(e)) wave = 1; } dragX = null; canvas.style.cursor='grab'; };
  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
  return {
   mount(el, a){
@@ -1317,12 +1379,14 @@ const AV3D = (() => {
   },
   wave(){ wave = 1; },
   fly(done){ if (ride || !host) return false; ride = {t0: performance.now()/1000}; onDone = done; wave = 0; return true; },
-  flying(){ return !!ride; }
+  flying(){ return !!ride; },
+  onPet(f){ petCb = f; }
  };
 })();
 addEventListener('resize', () => { if (AV3D && document.querySelector('.av3d canvas')) AV3D.mount(document.querySelector('.av3d canvas').parentNode, save.avatar); });
 
 // Dibuja el explorador: en 3D si se puede, si no el dibujo 2D de siempre
+AV3D?.onPet(m => { if (m) [784,988,1175].forEach((f,i)=>tone(f,.25,'triangle',i*.15,.05)); else sfx.coin(); });
 function drawAvatar(el){ if (AV3D){ el.classList.add('av3d'); AV3D.mount(el, save.avatar); } else el.innerHTML = avatarSVG(); }
 const TABS = [['suit','Trajes'],['hair','Cabello'],['glasses','Gafas'],['hat','Gorros'],['ship','Naves'],['pet','Compañeros'],['flag','Mi país']];
 const flagChoices = () => ['CO', ...PAISES.filter(p => p.code!=='CO').sort((a,b)=>a.pais.localeCompare(b.pais,'es')).map(p=>p.code)];
@@ -1334,7 +1398,7 @@ function renderAvatar(){
  $('avStage').innerHTML = `<div id="avBox"></div><div>${AV3D ? `<button class="big" id="flyBtn">${item('ship',save.avatar.ship).e} ¡Despegar!</button>` : `<div class="bigship">${item('ship',save.avatar.ship).e}</div>`}
   <b style="font-size:20px">¡Tu explorador está listo para la misión!</b>
   <div class="chips" style="margin-top:10px">${SKINS.map((c,i)=>`<button class="chip${save.avatar.skin===i?' on':''}" data-skin="${i}" aria-label="Tono de piel ${i+1}"><span style="display:block;width:26px;height:26px;border-radius:50%;background:${c};border:2px solid #fff"></span></button>`).join('')}</div>
-  ${AV3D ? '<small style="display:block;margin-top:8px;color:#d7defc">👆 Arrástralo para girarlo · tócalo para que salude · con ¡Despegar! se sube a su nave</small>' : ''}</div>`;
+  ${AV3D ? '<small style="display:block;margin-top:8px;color:#d7defc">👆 Arrástralo para girarlo · tócalo para que salude · toca a tu mascota para que salude o se acueste a recibir mimos · con ¡Despegar! viajan juntos en la nave</small>' : ''}</div>`;
  drawAvatar($('avBox'));
  $('avTabs').innerHTML = TABS.map(([k,n]) => `<button class="tab${avTab===k?' on':''}" data-tab="${k}">${n}</button>`).join('');
  if (avTab==='hair'){
@@ -1394,9 +1458,28 @@ function addPoints(n){ n = Math.round(n); run.score += n; save.total += n; save.
 /* ======================= PANTALLAS ======================= */
 let T = null, B = null, Z = null;
 function stopTimers(){ if (Z){ clearInterval(Z.clock); Z=null; } if (T){ T.done=true; cancelAnimationFrame(T.raf); T=null; } if (B){ B.done=true; cancelAnimationFrame(B.raf); B=null; } }
-function show(id){
+// Navegación: el botón ⬅️ (y el botón atrás del celular) vuelve a la sección anterior
+const MENUS = ['home','passport','medals','map','avatar','bosses','daily','modes'];
+let navStack = [];
+const curScreen = () => document.querySelector('.screen.on')?.id || 'home';
+function navPush(st){ navStack.push(st); if (navStack.length > 30) navStack.shift(); try { history.pushState({n:navStack.length}, ''); } catch(e) {} navBtn(); }
+function navBtn(){ $('backBtn').hidden = !navStack.length && curScreen()==='home'; }
+function goBack(){
+ stopTimers(); closeModal(); sfx.click();
+ let st = navStack.pop();
+ while (st && !MENUS.includes(st.s)) st = navStack.pop();
+ if (!st) st = {s:'home', y:0};
+ if (st.tab) avTab = st.tab;
+ show(st.s, true);
+ setTimeout(() => scrollTo({top: st.y || 0}), 60);
+}
+addEventListener('popstate', () => goBack());
+function show(id, back){
+ const cur = curScreen();
+ if (!back && cur !== id){ if (id==='home') navStack = []; else if (MENUS.includes(cur)) navPush({s:cur, tab: cur==='avatar' ? avTab : null, y:scrollY}); }
  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id===id));
- scrollTo({top:0, behavior:'smooth'});
+ if (!back) scrollTo({top:0, behavior:'smooth'});
+ navBtn();
  ({home:renderHome, passport:renderPassport, medals:renderMedals, map:renderMap, avatar:renderAvatar, bosses:renderBosses, daily:renderDaily, modes:renderModes})[id]?.();
 }
 
@@ -1951,6 +2034,7 @@ function modal(html){ $('mBox').innerHTML = html; $('modal').classList.add('on')
 function closeModal(){ $('modal').classList.remove('on'); }
 
 /* ======================= EVENTOS ======================= */
+$('backBtn').onclick = () => goBack();
 $('homeBtn').onclick = () => { sfx.click(); stopTimers(); closeModal(); show('home'); };
 $('muteBtn').onclick = () => { save.muted = !save.muted; store(); hud(); sfx.click(); };
 $('playBtn').onclick = startGame;
@@ -1993,7 +2077,7 @@ $('mapBox').onclick = e => {
  const t = e.target.closest('[data-c]'); if (!t) return; const p = BY[t.dataset.c];
  if (save.passport[p.code]) countryModal(p); else toast('Aún no rescatas este país. ¡Juega para pintarlo!');
 };
-$('avTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; avTab = b.dataset.tab; sfx.click(); renderAvatar(); };
+$('avTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab===avTab) return; navPush({s:'avatar', tab:avTab, y:scrollY}); avTab = b.dataset.tab; sfx.click(); renderAvatar(); };
 $('avItems').onclick = e => {
  const f = e.target.closest('[data-flag]');
  if (f){ save.avatar.flag = f.dataset.flag; store(); sfx.click(); renderAvatar(); burst($('avStage'), 12); return; }
